@@ -265,6 +265,23 @@ class FoldMotionTest {
         assertEquals(0f, motion.degrees(false, 650 + FoldMotion.FINISH_MS + 10), 0f)
     }
 
+    @Test fun stallCompensationPreservesCoverRevealWithoutRevivingFinishedReveal() {
+        val motion = FoldMotion()
+        motion.sample(175f, 0)
+        motion.sample(35f, 200)
+        motion.sample(0f, 250)
+        motion.panelShown(inner = false, now = 300)
+        // A 750 ms SurfaceFlinger stall shifts the reveal forward so it plays smoothly once unfrozen.
+        motion.compensateRevealStall(stalledMs = 750, now = 1050)
+        assertEquals(90f, motion.degrees(false, 1050), 0f)
+        assertTrue(motion.degrees(false, 1050 + FoldMotion.FINISH_MS / 2) in 40f..50f)
+        val done = 1050 + FoldMotion.FINISH_MS + 10
+        assertEquals(0f, motion.degrees(false, done), 0f)
+        // A stall occurring after the reveal has already finished does not revive it.
+        motion.compensateRevealStall(stalledMs = 500, now = done + 600)
+        assertEquals(0f, motion.degrees(false, done + 600), 0f)
+    }
+
     @Test fun reopeningCancelsTheCoverReveal() {
         val motion = FoldMotion()
         motion.sample(175f, 0)

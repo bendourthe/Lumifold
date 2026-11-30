@@ -1,5 +1,6 @@
 package com.lumifold.wallpaper.service
 
+import android.app.KeyguardManager
 import android.app.WallpaperManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -60,6 +61,7 @@ class FoldWallpaperService : WallpaperService() {
         private val prefs = Repo.getPrefs(ctx)
         private val mainHandler = Handler(Looper.getMainLooper())
         private val displays = ctx.getSystemService(DisplayManager::class.java)
+        private val keyguards = ctx.getSystemService(KeyguardManager::class.java)
         private val hinge = HingeTracker(ctx) { onHingeChanged() }
         private val awake = CoverAwakeKeeper(ctx)
         private var both: BothScreens? = null
@@ -89,6 +91,8 @@ class FoldWallpaperService : WallpaperService() {
         private var panelShownInner: Boolean? = null
         private var wasDisplayOn = true
         private var currentFrameRate = -1f
+        private var currentFrameRateCompat = -1
+        private var lastDrawMs = 0L
 
         // When the system moves the wallpaper to the other display, that display starts from the
         // shared midpoint of the effect and eases to the hinge, wherever the switch happened.
@@ -127,11 +131,15 @@ class FoldWallpaperService : WallpaperService() {
                 val on = displays?.getDisplay(Display.DEFAULT_DISPLAY)?.state == Display.STATE_ON
                 val turnedOn = on && !wasDisplayOn
                 wasDisplayOn = on
-                if (turnedOn && visible && spec?.isInner == false) {
-                    val now = SystemClock.uptimeMillis()
+                if (!visible || spec?.isInner != false) return
+                val now = SystemClock.uptimeMillis()
+                if (turnedOn) {
                     foldMotion.restartReveal(now)
-                    updateSurfaceFrameRate(isFoldAnimating(now))
+                    updateSurfaceFrameRate(isFoldAnimating(now), force = true)
                     drawFrame()
+                    requestFrame()
+                } else if (on && isFoldAnimating(now)) {
+                    updateSurfaceFrameRate(true, force = true)
                     requestFrame()
                 }
             }
@@ -316,6 +324,8 @@ class FoldWallpaperService : WallpaperService() {
             val texChanged = spec?.let { it.planeHeight != next.planeHeight } ?: false
             spec = next
             currentFrameRate = -1f
+            currentFrameRateCompat = -1
+            lastDrawMs = 0L
             val now = SystemClock.uptimeMillis()
             notifyPanelShown(inner, now)
             spring.clear()
@@ -324,7 +334,7 @@ class FoldWallpaperService : WallpaperService() {
             ensureShader()
             updateAwake()
             val animating = isFoldAnimating(now)
-            updateSurfaceFrameRate(animating)
+            updateSurfaceFrameRate(animating, force = true)
             drawFrame()
             if (animating || motion) requestFrame()
         }
@@ -336,6 +346,8 @@ class FoldWallpaperService : WallpaperService() {
 
         override fun onSurfaceDestroyed(holder: SurfaceHolder) {
             currentFrameRate = -1f
+            currentFrameRateCompat = -1
+            lastDrawMs = 0L
             mainHandler.removeCallbacks(frameWatchdog)
             super.onSurfaceDestroyed(holder)
         }
@@ -367,6 +379,7 @@ class FoldWallpaperService : WallpaperService() {
                 // A panel switch hides the wallpaper for a moment; keep following the hinge so
                 // the next panel starts from the current pose instead of the one before the switch.
                 panelShownInner = null
+                lastDrawMs = 0L
                 mainHandler.removeCallbacks(stopHinge)
                 mainHandler.postDelayed(stopHinge, HINGE_LINGER_MS)
                 mainHandler.removeCallbacks(frameWatchdog)
@@ -573,23 +586,29 @@ class FoldWallpaperService : WallpaperService() {
                 foldMotion.isActive(now)
         }
 
-        private fun updateSurfaceFrameRate(activeFold: Boolean) {
+        private fun updateSurfaceFrameRate(activeFold: Boolean, force: Boolean = false) {
             val desired = when {
                 !visible -> 0f
                 activeFold -> ACTIVE_FRAME_RATE
                 motion -> AMBIENT_FRAME_RATE
                 else -> 0f
             }
-            if (desired == currentFrameRate) return
+            val compat = if (activeFold && visible) {
+                Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE
+            } else {
+                Surface.FRAME_RATE_COMPATIBILITY_DEFAULT
+            }
+            if (!force && desired == currentFrameRate && compat == currentFrameRateCompat) return
             val surface = surfaceHolder.surface
             if (surface == null || !surface.isValid) return
             runCatching {
                 surface.setFrameRate(
                     desired,
-                    Surface.FRAME_RATE_COMPATIBILITY_DEFAULT,
+                    compat,
                     Surface.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS
                 )
                 currentFrameRate = desired
+                currentFrameRateCompat = compat
             }
         }
 
@@ -622,10 +641,14 @@ class FoldWallpaperService : WallpaperService() {
             if (!settling) settle = goal
 
             val now = SystemClock.uptimeMillis()
+            val stallMs = if (lastDrawMs > 0L) now - lastDrawMs else 0L
+            if (stallMs >= REVEAL_STALL_MS) {
+                foldMotion.compensateRevealStall(stallMs, now)
+            }
             val handingOff = handoffWeight() > 0f
             val foldActive = foldMotion.isActive(now)
             val animating = hingeMoving || settling || handingOff || foldActive
-            updateSurfaceFrameRate(animating)
+            updateSurfaceFrameRate(animating, force = stallMs >= REVEAL_STALL_MS && animating)
             oddFrame = !oddFrame
             if (animating || !motion || oddFrame) drawFrame()
             if (animating || motion) requestFrame()
@@ -633,7 +656,15 @@ class FoldWallpaperService : WallpaperService() {
 
         /** Use the current hinge pose even when this surface became available late. */
         private fun effectAngle(s: SurfaceSpec): Float {
-            return foldMotion.degrees(s.isInner, SystemClock.uptimeMillis())
+            val now = SystemClock.uptimeMillis()
+            // On an unlocked Home close, FoldAccessibilityService draws the cover reveal above
+            // Pixel Launcher so it is not frozen behind Android's wallpaper transition snapshot.
+            if (!isPreview && !s.isInner && foldMotion.isRevealing(now) &&
+                FoldAccessibilityService.isOverlayAvailable && keyguards?.isKeyguardLocked != true
+            ) {
+                return 0f
+            }
+            return foldMotion.degrees(s.isInner, now)
         }
 
         private fun targetAngle(): Float {
@@ -665,6 +696,7 @@ class FoldWallpaperService : WallpaperService() {
                 }
             } finally {
                 runCatching { holder.unlockCanvasAndPost(canvas) }
+                lastDrawMs = SystemClock.uptimeMillis()
             }
         }
 
@@ -732,6 +764,9 @@ class FoldWallpaperService : WallpaperService() {
 
         /** Fallback frame step when SurfaceFlinger delays VSync delivery across a panel switch. */
         const val WATCHDOG_MS = 34L
+
+        /** Minimum frame gap treated as a SurfaceFlinger display-switch stall during cover reveal. */
+        const val REVEAL_STALL_MS = 120L
 
         private const val TAG = "Lumifold"
     }
