@@ -44,10 +44,10 @@ Live wallpaper for book-style Android foldables (Pixel Fold, Pixel 9 Pro Fold an
   </tr>
 </table>
 
-## What's New in 0.5.2
+## What's New in 0.5.3
 
-- The 3D preview on the home page keeps animating after the screen turns off and the phone is unlocked.
-- This README now shows the app, the fold and the effect over apps.
+- Folding shut on the Home screen no longer freezes the cover display on a dimmed wallpaper before cutting off the reveal: the wallpaper service holds a fixed 60 Hz frame-rate vote during active folds and hands the unlocked cover reveal to the overlay above the launcher so it behaves the same as over apps.
+- The README now presents the app in one Features section with rounded preview frames and an illustration of the effect over apps on the 3D phone model.
 
 Earlier releases: [CHANGELOG.md](CHANGELOG.md).
 
@@ -90,5 +90,5 @@ app/src/main/java/com/lumifold/wallpaper/
 ```
 
 - Architecture details: [docs/handbooks/architecture.md](docs/handbooks/architecture.md)
-- Known limits of this release: [docs/releases/v0/v0.5/development/v0.5.2-known-gaps.md](docs/releases/v0/v0.5/development/v0.5.2-known-gaps.md)
+- Known limits of this release: [docs/releases/v0/v0.5/development/v0.5.3-known-gaps.md](docs/releases/v0/v0.5/development/v0.5.3-known-gaps.md)
 - Photo sources and licenses: [docs/reference/photo-credits.md](docs/reference/photo-credits.md)

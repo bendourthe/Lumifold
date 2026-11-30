@@ -1,0 +1,59 @@
+Source: adb shell dumpsys dropbox --print system_server_crash
+Device: Pixel 11 Pro Fold (yogi), read on 2026-11-10
+
+========================================
+2026-11-10 21:08:09 system_server_crash (text, 3540 bytes)
+SystemUptimeMs: 130622
+Process: system_server
+Timestamp: 2026-11-10 21:08:09.427-0800
+Build: google/yogi/yogi:17/CP4A.261105.040.D1/16731845:user/release-keys
+DefaultScreen-State: ON
+Keyguard-Locked: false
+Crash-Handler: com.android.internal.os.RuntimeInit$KillApplicationHandler
+Loading-Progress: 1.0
+Dropped-Count: 0
+
+java.lang.SecurityException: Permission Denial: starting Intent { act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10000100 pkg=com.google.android.apps.nexuslauncher cmp=com.google.android.apps.nexuslauncher/com.android.launcher3.secondarydisplay.SecondaryDisplayLauncher (has extras) } from null (pid=1737, uid=1000) with launchTaskDisplayArea=DefaultTaskDisplayArea@114513127
+	at com.android.server.wm.Session$$ExternalSyntheticBUOutline1.m(R8$$SyntheticClass:0)
+	at com.android.server.wm.SafeActivityOptions.checkPermissions(SafeActivityOptions.java:303)
+	at com.android.server.wm.SafeActivityOptions.getOptions(SafeActivityOptions.java:179)
+	at com.android.server.wm.ActivityStarter.executeRequest(ActivityStarter.java:1322)
+	at com.android.server.wm.ActivityStarter.execute(ActivityStarter.java:945)
+	at com.android.server.wm.ActivityStartController.startHomeActivity(ActivityStartController.java:205)
+	at com.android.server.wm.RootWindowContainer.startHomeOnTaskDisplayArea(RootWindowContainer.java:1523)
+	at com.android.server.wm.RootWindowContainer.lambda$startHomeOnDisplay$0(RootWindowContainer.java:1449)
+	at com.android.server.wm.RootWindowContainer.$r8$lambda$cr73WGHoyWV6_otNGrjnPAyG5nw(RootWindowContainer.java:0)
+	at com.android.server.wm.RootWindowContainer$$ExternalSyntheticLambda33.apply(R8$$SyntheticClass:0)
+	at com.android.server.wm.TaskDisplayArea.reduceOnAllTaskDisplayAreas(TaskDisplayArea.java:510)
+	at com.android.server.wm.DisplayArea.reduceOnAllTaskDisplayAreas(DisplayArea.java:574)
+	at com.android.server.wm.DisplayArea.reduceOnAllTaskDisplayAreas(DisplayArea.java:574)
+	at com.android.server.wm.WindowContainer.reduceOnAllTaskDisplayAreas(WindowContainer.java:2480)
+	at com.android.server.wm.RootWindowContainer.startHomeOnDisplay(RootWindowContainer.java:1446)
+	at com.android.server.wm.RootWindowContainer.startHomeOnDisplay(RootWindowContainer.java:1425)
+	at com.android.server.wm.RootWindowContainer.startSystemDecorations(RootWindowContainer.java:2867)
+	at com.android.server.wm.RootWindowContainer.onDisplayAdded(RootWindowContainer.java:2841)
+	at android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate.handleDisplayEventInner(DisplayManagerGlobal.java:1859)
+	at android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate.handleDisplayEventsInner(DisplayManagerGlobal.java:1834)
+	at android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate.lambda$sendDisplayEvents$0(DisplayManagerGlobal.java:1798)
+	at android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate.$r8$lambda$5RUwejFQw4H9XtWCB7b9FjjYKmA(DisplayManagerGlobal.java:0)
+	at android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+	at android.os.Handler.handleCallback(Handler.java:1080)
+	at android.os.Handler.dispatchMessageImpl(Handler.java:135)
+	at android.os.Handler.dispatchMessage(Handler.java:126)
+	at android.os.Looper.loopOnce(Looper.java:285)
+	at android.os.Looper.loop(Looper.java:390)
+	at android.os.HandlerThread.run(HandlerThread.java:143)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+	at com.android.server.UiThread.run(UiThread.java:46)
+
+========================================
+Log lines from the previous occurrence (2026-11-01, build CD1A.261005.003), system_server pid 18431,
+in order, showing the transition that leads to the crash:
+
+11-01 06:19:13.418 18431 18472 I LogicalDisplayMapper: Requesting Transition to state: 5, from state=2, interactive=true, mBootCompleted=true, wakeDevice=false, sleepDevice=false
+11-01 06:19:13.462 18431 18472 I LogicalDisplayMapper: Setting new display group 0 for display 6, from previous group: null, for reason: 0, with flags: 0
+11-01 06:19:13.464 18431 18472 I LogicalDisplay: Set canHostTasks for display 6: true
+11-01 06:19:13.527 18431 18470 D DisplayTopologyCoordinator: Display 6 not allowed in topology because it is a non-default internal display
+11-01 06:19:13.528 18431 18470 W ActivityTaskManager: Launch on display check: activity launch is not allowed on rear display
+11-01 06:19:13.528 18431 18470 W ActivityTaskManager: Permission Denial: starting Intent { act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10000100 pkg=com.google.android.apps.nexuslauncher cmp=com.google.android.apps.nexuslauncher/com.android.launcher3.secondarydisplay.SecondaryDisplayLauncher (has extras) } from null (pid=18431, uid=1000) with launchTaskDisplayArea=DefaultTaskDisplayArea@152394243
+11-01 06:19:13.529 18431 18470 E AndroidRuntime: *** FATAL EXCEPTION IN SYSTEM PROCESS: android.ui

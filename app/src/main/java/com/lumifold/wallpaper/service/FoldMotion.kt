@@ -61,13 +61,27 @@ class FoldMotion {
         lastMove = now
     }
 
+    /** Re-anchors an active cover reveal when the panel powers on after resizing while off. */
+    fun restartReveal(now: Long) {
+        if (isRevealing(now)) revealAt = now
+    }
+
+    /** Shifts an active cover reveal forward when SurfaceFlinger stalls frame delivery. */
+    fun compensateRevealStall(stalledMs: Long, now: Long) {
+        if (stalledMs <= 0L || revealAt == Long.MIN_VALUE) return
+        if (now - stalledMs < revealAt + FINISH_MS) {
+            revealAt = (revealAt + stalledMs).coerceAtMost(now)
+        }
+    }
+
     /** Whether this fold is a close that started on the inner screen, which the cover joins late. */
     val isCloseFromInner: Boolean get() = closing && closingFromInner
 
-    private fun revealing(now: Long) = revealAt != Long.MIN_VALUE && now < revealAt + FINISH_MS
+    /** Whether the cover-screen post-close reveal animation is currently running. */
+    fun isRevealing(now: Long): Boolean = revealAt != Long.MIN_VALUE && now < revealAt + FINISH_MS
 
     fun isActive(now: Long): Boolean {
-        if (revealing(now)) return true
+        if (isRevealing(now)) return true
         latchFinished(now)
         return !finished && angle > 1f && angle < 174f && age(now, lastMove) < IDLE_MS
     }

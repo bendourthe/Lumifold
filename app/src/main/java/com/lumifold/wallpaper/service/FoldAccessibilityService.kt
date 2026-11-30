@@ -84,6 +84,7 @@ class FoldAccessibilityService : AccessibilityService() {
         hinge?.stop()
         glass?.hide()
         glass = FoldGlass(this)
+        isOverlayAvailable = true
         awake?.release()
         awake = CoverAwakeKeeper(this)
         holding = false
@@ -204,13 +205,17 @@ class FoldAccessibilityService : AccessibilityService() {
         else if (active && !overWallpaper && FoldWallpaperService.isWallpaperShowing) overWallpaper = true
         wasActive = active
         // The overlay itself emits window events. It must not be mistaken for a foreground app.
-        val show = Repo.isFoldEffectEnabled(this) && active && !overWallpaper
+        // On a Home-screen close, let FoldGlass drive the cover-screen reveal above Pixel Launcher
+        // so the reveal is not frozen behind Android's wallpaper transition snapshot.
+        val coverRevealOverHome = !inner && motion.isRevealing(now)
+        val show = Repo.isFoldEffectEnabled(this) && active && (!overWallpaper || coverRevealOverHome)
         traceRoute("panel=${metrics.widthPixels}x${metrics.heightPixels} inner=$inner enabled=${Repo.isFoldEffectEnabled(this)} active=$active wallpaper=$overWallpaper show=$show")
         glass?.update(show, motion.degrees(inner, now), inner, Repo.getOpeningEffect(this), Repo.getIntensity(this))
         if (motion.isActive(now)) main.postDelayed(frame, 16L)
     }
 
     override fun onDestroy() {
+        isOverlayAvailable = false
         hinge?.stop()
         glass?.hide()
         awake?.release()
@@ -239,7 +244,9 @@ class FoldAccessibilityService : AccessibilityService() {
         }
     }
 
-    private companion object {
-        const val TAG = "LumifoldGlass"
+    companion object {
+        @Volatile internal var isOverlayAvailable: Boolean = false
+
+        private const val TAG = "LumifoldGlass"
     }
 }

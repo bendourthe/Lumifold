@@ -7,8 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-11-30
+
 ### Changed
 - The README describes the app in one Features section with a short What's New, shows the logo and the fold preview in rounded frames, and shows the effect over apps on the 3D phone model.
+
+### Fixed
+- Folding shut on the Home screen no longer freezes the front screen on a dimmed wallpaper before cutting off the reveal: `FoldWallpaperService` now votes 60 Hz with `Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE` during active folds (preventing Android 17 SurfaceFlinger ARR from throttling the wallpaper surface to 1 Hz on wake), compensates display-switch frame stalls, and lets `FoldAccessibilityService`'s `FoldGlass` overlay drive the unlocked Home cover-screen reveal above Pixel Launcher so it matches the inner display and over-app behavior.
+
+This release changes no opt-in capability, installer flag, or host surface.
 
 ## [0.5.2] - 2026-10-29
 
