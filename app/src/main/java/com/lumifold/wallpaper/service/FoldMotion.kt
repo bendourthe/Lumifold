@@ -61,6 +61,11 @@ class FoldMotion {
         lastMove = now
     }
 
+    /** Re-anchors an active cover reveal when the panel powers on after resizing while off. */
+    fun restartReveal(now: Long) {
+        if (revealing(now)) revealAt = now
+    }
+
     /** Whether this fold is a close that started on the inner screen, which the cover joins late. */
     val isCloseFromInner: Boolean get() = closing && closingFromInner
 

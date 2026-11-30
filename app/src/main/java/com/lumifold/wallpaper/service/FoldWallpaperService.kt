@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.graphics.Color
 import android.graphics.Paint
+import android.hardware.display.DisplayManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -18,6 +19,7 @@ import android.util.Log
 import android.view.Choreographer
 import android.view.Display
 import android.view.MotionEvent
+import android.view.Surface
 import android.view.SurfaceHolder
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
@@ -57,6 +59,7 @@ class FoldWallpaperService : WallpaperService() {
         private val ctx: Context = this@FoldWallpaperService
         private val prefs = Repo.getPrefs(ctx)
         private val mainHandler = Handler(Looper.getMainLooper())
+        private val displays = ctx.getSystemService(DisplayManager::class.java)
         private val hinge = HingeTracker(ctx) { onHingeChanged() }
         private val awake = CoverAwakeKeeper(ctx)
         private var both: BothScreens? = null
@@ -83,6 +86,9 @@ class FoldWallpaperService : WallpaperService() {
         private var spec: SurfaceSpec? = null
         private var reloadPhoto = false
         private var lastSurfaceInner: Boolean? = null
+        private var panelShownInner: Boolean? = null
+        private var wasDisplayOn = true
+        private var currentFrameRate = -1f
 
         // When the system moves the wallpaper to the other display, that display starts from the
         // shared midpoint of the effect and eases to the hinge, wherever the switch happened.
@@ -102,6 +108,34 @@ class FoldWallpaperService : WallpaperService() {
         private var settle = 0f
         private val settleCheck = Runnable { requestFrame() }
         private val stopHinge = Runnable { if (!visible) hinge.stop() }
+        private val frameWatchdog: Runnable = object : Runnable {
+            override fun run() {
+                if (!visible || !frameScheduled) return
+                if (displays?.getDisplay(Display.DEFAULT_DISPLAY)?.state != Display.STATE_ON) {
+                    mainHandler.postDelayed(this, WATCHDOG_MS)
+                    return
+                }
+                Choreographer.getInstance().removeFrameCallback(this@FoldEngine)
+                doFrame(System.nanoTime())
+            }
+        }
+        private val displayListener = object : DisplayManager.DisplayListener {
+            override fun onDisplayAdded(displayId: Int) = Unit
+            override fun onDisplayRemoved(displayId: Int) = Unit
+            override fun onDisplayChanged(displayId: Int) {
+                if (isPreview || displayId != Display.DEFAULT_DISPLAY) return
+                val on = displays?.getDisplay(Display.DEFAULT_DISPLAY)?.state == Display.STATE_ON
+                val turnedOn = on && !wasDisplayOn
+                wasDisplayOn = on
+                if (turnedOn && visible && spec?.isInner == false) {
+                    val now = SystemClock.uptimeMillis()
+                    foldMotion.restartReveal(now)
+                    updateSurfaceFrameRate(isFoldAnimating(now))
+                    drawFrame()
+                    requestFrame()
+                }
+            }
+        }
         private var previousHinge = Float.NaN
         private var closingHinge = false
 
@@ -133,6 +167,8 @@ class FoldWallpaperService : WallpaperService() {
             setTouchEventsEnabled(true)
             prefs.registerOnSharedPreferenceChangeListener(this)
             if (!isPreview) {
+                wasDisplayOn = displays?.getDisplay(Display.DEFAULT_DISPLAY)?.state == Display.STATE_ON
+                displays?.registerDisplayListener(displayListener, mainHandler)
                 both = BothScreens(ctx) {
                     BothScreens.PanelContent(shader, effect, intensity, motion, foldEffect)
                 }
@@ -161,6 +197,7 @@ class FoldWallpaperService : WallpaperService() {
                 motion = next
                 updateVideoPlayback()
                 if (!motion) showPoster()
+                updateSurfaceFrameRate(isFoldAnimating())
                 requestFrame()
             }
         }
@@ -215,6 +252,8 @@ class FoldWallpaperService : WallpaperService() {
             Choreographer.getInstance().removeFrameCallback(this)
             mainHandler.removeCallbacks(settleCheck)
             mainHandler.removeCallbacks(stopHinge)
+            mainHandler.removeCallbacks(frameWatchdog)
+            if (!isPreview) displays?.unregisterDisplayListener(displayListener)
             prefs.unregisterOnSharedPreferenceChangeListener(this)
             ctx.unregisterReceiver(screenReceiver)
             ctx.unregisterReceiver(batteryReceiver)
@@ -276,12 +315,18 @@ class FoldWallpaperService : WallpaperService() {
             Log.d(TAG, "surface ${width}x$height rot=$rotation inner=$inner preview=$isPreview plane=${next.planeHeight}")
             val texChanged = spec?.let { it.planeHeight != next.planeHeight } ?: false
             spec = next
+            currentFrameRate = -1f
+            val now = SystemClock.uptimeMillis()
+            notifyPanelShown(inner, now)
             spring.clear()
             // A photo is cropped to the plane when loaded; rebuild it if the plane changed since.
             if (texChanged && (item.source as? WallpaperSource.Photo)?.globe == null) reloadPhoto = true
             ensureShader()
             updateAwake()
+            val animating = isFoldAnimating(now)
+            updateSurfaceFrameRate(animating)
             drawFrame()
+            if (animating || motion) requestFrame()
         }
 
         override fun onSurfaceRedrawNeeded(holder: SurfaceHolder) {
@@ -290,6 +335,8 @@ class FoldWallpaperService : WallpaperService() {
         }
 
         override fun onSurfaceDestroyed(holder: SurfaceHolder) {
+            currentFrameRate = -1f
+            mainHandler.removeCallbacks(frameWatchdog)
             super.onSurfaceDestroyed(holder)
         }
 
@@ -307,18 +354,23 @@ class FoldWallpaperService : WallpaperService() {
             if (isVisible) {
                 mainHandler.removeCallbacks(stopHinge)
                 hinge.start()
-                foldMotion.panelShown(spec?.isInner == true, SystemClock.uptimeMillis())
+                val now = SystemClock.uptimeMillis()
+                spec?.let { notifyPanelShown(it.isInner, now) }
                 spring.clear()
                 anchorAngle = Float.NaN
                 settle = settleTarget()
                 updateAwake()
+                updateSurfaceFrameRate(isFoldAnimating(now))
                 drawFrame()
                 requestFrame()
             } else {
                 // A panel switch hides the wallpaper for a moment; keep following the hinge so
                 // the next panel starts from the current pose instead of the one before the switch.
+                panelShownInner = null
                 mainHandler.removeCallbacks(stopHinge)
                 mainHandler.postDelayed(stopHinge, HINGE_LINGER_MS)
+                mainHandler.removeCallbacks(frameWatchdog)
+                updateSurfaceFrameRate(false)
                 updateAwake()
                 Choreographer.getInstance().removeFrameCallback(this)
                 frameScheduled = false
@@ -346,7 +398,8 @@ class FoldWallpaperService : WallpaperService() {
 
         private fun onHingeChanged() {
             val angle = hinge.angle
-            foldMotion.sample(angle, SystemClock.uptimeMillis())
+            val now = SystemClock.uptimeMillis()
+            foldMotion.sample(angle, now)
             if (!angle.isNaN() && !previousHinge.isNaN() && abs(angle - previousHinge) > 1f) {
                 closingHinge = angle < previousHinge
             }
@@ -355,13 +408,14 @@ class FoldWallpaperService : WallpaperService() {
                 anchorAngle = angle
             } else if (abs(angle - anchorAngle) > SETTLE_MOVE_DEG) {
                 anchorAngle = angle
-                lastMoveMs = SystemClock.uptimeMillis()
+                lastMoveMs = now
                 mainHandler.removeCallbacks(settleCheck)
                 mainHandler.postDelayed(settleCheck, SETTLE_DELAY_MS + 20L)
             }
             both?.update(coverAwakeEnabled && !isPreview, angle)
             if (!visible) both?.shownDegrees = angle
             updateAwake()
+            updateSurfaceFrameRate(isFoldAnimating(now))
             requestFrame()
         }
 
@@ -504,14 +558,54 @@ class FoldWallpaperService : WallpaperService() {
             requestFrame()
         }
 
+        private fun notifyPanelShown(inner: Boolean, now: Long) {
+            if (isPreview || !visible || panelShownInner == inner) return
+            panelShownInner = inner
+            foldMotion.panelShown(inner, now)
+        }
+
+        private fun isFoldAnimating(now: Long = SystemClock.uptimeMillis()): Boolean {
+            val target = targetAngle()
+            val goal = settleTarget()
+            return !spring.isSettled(target) ||
+                abs(goal - settle) > 0.002f ||
+                handoffWeight() > 0f ||
+                foldMotion.isActive(now)
+        }
+
+        private fun updateSurfaceFrameRate(activeFold: Boolean) {
+            val desired = when {
+                !visible -> 0f
+                activeFold -> ACTIVE_FRAME_RATE
+                motion -> AMBIENT_FRAME_RATE
+                else -> 0f
+            }
+            if (desired == currentFrameRate) return
+            val surface = surfaceHolder.surface
+            if (surface == null || !surface.isValid) return
+            runCatching {
+                surface.setFrameRate(
+                    desired,
+                    Surface.FRAME_RATE_COMPATIBILITY_DEFAULT,
+                    Surface.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS
+                )
+                currentFrameRate = desired
+            }
+        }
+
         private fun requestFrame() {
             if (!visible || frameScheduled) return
             frameScheduled = true
             Choreographer.getInstance().postFrameCallback(this)
+            if (isFoldAnimating()) {
+                mainHandler.removeCallbacks(frameWatchdog)
+                mainHandler.postDelayed(frameWatchdog, WATCHDOG_MS)
+            }
         }
 
         override fun doFrame(frameTimeNanos: Long) {
             frameScheduled = false
+            mainHandler.removeCallbacks(frameWatchdog)
             if (!visible) return
             val dt = if (lastFrameNanos == 0L) 0.016f
             else ((frameTimeNanos - lastFrameNanos) / 1e9f).coerceIn(0f, 0.1f)
@@ -527,10 +621,14 @@ class FoldWallpaperService : WallpaperService() {
             val settling = abs(goal - settle) > 0.002f
             if (!settling) settle = goal
 
+            val now = SystemClock.uptimeMillis()
             val handingOff = handoffWeight() > 0f
+            val foldActive = foldMotion.isActive(now)
+            val animating = hingeMoving || settling || handingOff || foldActive
+            updateSurfaceFrameRate(animating)
             oddFrame = !oddFrame
-            if (hingeMoving || settling || handingOff || !motion || oddFrame) drawFrame()
-            if (hingeMoving || settling || handingOff || motion || foldMotion.isActive(SystemClock.uptimeMillis())) requestFrame()
+            if (animating || !motion || oddFrame) drawFrame()
+            if (animating || motion) requestFrame()
         }
 
         /** Use the current hinge pose even when this surface became available late. */
@@ -553,6 +651,7 @@ class FoldWallpaperService : WallpaperService() {
             try {
                 val ws = shader
                 val s = specFor(canvas.width, canvas.height)
+                if (s != null) notifyPanelShown(s.isInner, SystemClock.uptimeMillis())
                 if (ws != null && ws.isReady && s != null) {
                     val angle = effectAngle(s)
                     both?.shownDegrees = angle
@@ -626,6 +725,13 @@ class FoldWallpaperService : WallpaperService() {
 
         /** Ease from the effect midpoint to the hinge state after a display switch. */
         const val HANDOFF_MS = 160L
+
+        /** Explicit surface frame-rate votes so LTPO/ARR never throttles a fold reveal to 1 Hz. */
+        const val ACTIVE_FRAME_RATE = 60f
+        const val AMBIENT_FRAME_RATE = 30f
+
+        /** Fallback frame step when SurfaceFlinger delays VSync delivery across a panel switch. */
+        const val WATCHDOG_MS = 34L
 
         private const val TAG = "Lumifold"
     }
