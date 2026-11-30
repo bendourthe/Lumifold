@@ -13,8 +13,13 @@ import android.content.SharedPreferences
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.hardware.camera2.CaptureRequest
 import android.hardware.display.DisplayManager
+import kotlin.math.sqrt
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -63,7 +68,26 @@ class PrivacyCameraService : LifecycleService() {
     private val displays by lazy { getSystemService(DisplayManager::class.java) }
     private val powerManager by lazy { getSystemService(PowerManager::class.java) }
     private val notifications by lazy { getSystemService(NotificationManager::class.java) }
+    private val sensorManager by lazy { getSystemService(SensorManager::class.java) }
     private val prefs by lazy { Repo.getPrefs(this) }
+
+    @Volatile private var lastMotionMs = 0L
+    @Volatile private var steadyShownSinceMs = Long.MIN_VALUE
+    private val gyroListener = object : SensorEventListener {
+        override fun onSensorChanged(event: SensorEvent) {
+            if (event.sensor.type != Sensor.TYPE_GYROSCOPE || event.values.size < 3) return
+            val mag = sqrt(
+                event.values[0] * event.values[0] +
+                    event.values[1] * event.values[1] +
+                    event.values[2] * event.values[2]
+            )
+            if (mag >= MOTION_RAD_PER_SEC) {
+                lastMotionMs = SystemClock.uptimeMillis()
+                steadyShownSinceMs = Long.MIN_VALUE
+            }
+        }
+        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+    }
 
     private var analyzerExecutor: ExecutorService? = null
     private var detector: FaceDetector? = null
@@ -176,6 +200,9 @@ class PrivacyCameraService : LifecycleService() {
                 ContextCompat.RECEIVER_NOT_EXPORTED
             )
             prefs.registerOnSharedPreferenceChangeListener(prefListener)
+            sensorManager?.getDefaultSensor(Sensor.TYPE_GYROSCOPE)?.let { gyro ->
+                sensorManager?.registerListener(gyroListener, gyro, SensorManager.SENSOR_DELAY_NORMAL)
+            }
             registered = true
         }
     }
@@ -234,6 +261,17 @@ class PrivacyCameraService : LifecycleService() {
             if (shouldCameraRun() && boundCamera == null) {
                 bindCameraIfReady("unlockedWindowEvent")
             }
+        }
+    }
+
+    /** Called by [com.lumifold.wallpaper.service.FoldAccessibilityService] when user taps a dimmed screen. */
+    fun onUserTapRestore() {
+        main.post {
+            val now = SystemClock.uptimeMillis()
+            lastMotionMs = now
+            steadyShownSinceMs = Long.MIN_VALUE
+            policy.onUserTapRestore(now)
+            publishSnapshot(PrivacyDecision.Shown, FaceSummary(panel = currentPanel, timestampMs = now), now, activePauseReason())
         }
     }
 
@@ -412,7 +450,20 @@ class PrivacyCameraService : LifecycleService() {
             lastThermalPause = false
             main.post { updateNotification(null) }
         }
-        if (thermal.minAnalyzeIntervalMs > 0L && now - lastAnalyzedMs < thermal.minAnalyzeIntervalMs) {
+        // Adaptive FPS: when the phone is still and the owner is clearly facing the screen for
+        // >1.5 s, throttle ML Kit inference to ~2 fps (500 ms) to save battery; ramp back to 15 fps
+        // immediately on gyroscope motion or when dimming/hiding.
+        val adaptiveIntervalMs = if (
+            steadyShownSinceMs != Long.MIN_VALUE &&
+            now - steadyShownSinceMs >= STEADY_DELAY_MS &&
+            now - lastMotionMs >= STEADY_DELAY_MS
+        ) {
+            ADAPTIVE_LOW_FPS_INTERVAL_MS
+        } else {
+            0L
+        }
+        val effectiveIntervalMs = maxOf(thermal.minAnalyzeIntervalMs, adaptiveIntervalMs)
+        if (effectiveIntervalMs > 0L && now - lastAnalyzedMs < effectiveIntervalMs) {
             imageProxy.close()
             return
         }
@@ -463,6 +514,11 @@ class PrivacyCameraService : LifecycleService() {
                         )
                     }
                     val decision = policy.evaluate(frameNow, currentPanel, mapped)
+                    if (decision is PrivacyDecision.Shown && mapped.size == 1) {
+                        if (steadyShownSinceMs == Long.MIN_VALUE) steadyShownSinceMs = frameNow
+                    } else {
+                        steadyShownSinceMs = Long.MIN_VALUE
+                    }
                     val primary = mapped.maxByOrNull { it.area }
                     val summary = FaceSummary(
                         count = mapped.size,
@@ -626,6 +682,7 @@ class PrivacyCameraService : LifecycleService() {
             displays?.unregisterDisplayListener(displayListener)
             unregisterReceiver(screenReceiver)
             prefs.unregisterOnSharedPreferenceChangeListener(prefListener)
+            sensorManager?.unregisterListener(gyroListener)
             registered = false
         }
         PrivacyState.markStopped(SystemClock.uptimeMillis())
@@ -641,6 +698,9 @@ class PrivacyCameraService : LifecycleService() {
         private const val CHANNEL_ID = "lumifold_privacy"
         private const val NOTIFICATION_ID = 4101
         private const val TAG = "LumifoldPrivacy"
+        private const val MOTION_RAD_PER_SEC = 0.25f
+        private const val STEADY_DELAY_MS = 1500L
+        private const val ADAPTIVE_LOW_FPS_INTERVAL_MS = 500L
 
         @Volatile
         internal var activeInstance: PrivacyCameraService? = null

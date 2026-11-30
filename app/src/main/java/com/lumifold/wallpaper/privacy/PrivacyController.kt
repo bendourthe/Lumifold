@@ -10,9 +10,10 @@ import androidx.core.content.ContextCompat
 import com.lumifold.wallpaper.model.WallpaperRepository as Repo
 import com.lumifold.wallpaper.service.FoldAccessibilityService
 
-/** User-visible status derived from preference, permissions, and live service state. */
+/** User-visible status derived from preference, mode, permissions, and live service state. */
 enum class PrivacyStatusMessage {
     OFF,
+    RUNNING_TILT,
     RUNNING,
     PAUSED_USER,
     PAUSED_CAMERA_IN_USE,
@@ -31,8 +32,8 @@ sealed class PrivacyStartResult {
 }
 
 /**
- * Serializes start and stop requests for [PrivacyCameraService], keeping user preference separate
- * from running state and never silently restarting from disallowed background contexts.
+ * Serializes start and stop requests for Virtual Privacy Screen across both [PrivacyMode.TILT]
+ * (zero camera, driven by [FoldAccessibilityService]) and [PrivacyMode.CAMERA] (foreground service).
  */
 object PrivacyController {
     private const val TAG = "LumifoldPrivacy"
@@ -48,15 +49,21 @@ object PrivacyController {
         lastStartFailure = null
     }
 
-    /** Pure status computation unit-tested across all preference/permission/service combinations. */
+    /** Pure status computation unit-tested across all mode/preference/permission/service combinations. */
     fun evaluateStatus(
         enabledPref: Boolean,
         hasCameraPermission: Boolean,
         isAccessibilityEnabled: Boolean,
         isServiceRunning: Boolean,
         pausedReason: PauseReason?,
-        backgroundStartDenied: Boolean = false
+        backgroundStartDenied: Boolean = false,
+        mode: PrivacyMode = PrivacyMode.CAMERA
     ): PrivacyStatusMessage = when {
+        mode == PrivacyMode.TILT -> when {
+            !enabledPref -> PrivacyStatusMessage.OFF
+            !isAccessibilityEnabled -> PrivacyStatusMessage.NEEDS_ACCESSIBILITY_SERVICE
+            else -> PrivacyStatusMessage.RUNNING_TILT
+        }
         backgroundStartDenied -> PrivacyStatusMessage.OPEN_APP_TO_START
         !enabledPref && !isServiceRunning -> PrivacyStatusMessage.OFF
         !hasCameraPermission -> PrivacyStatusMessage.NEEDS_CAMERA_PERMISSION
@@ -69,7 +76,16 @@ object PrivacyController {
         else -> PrivacyStatusMessage.RUNNING
     }
 
+    fun isActive(context: Context): Boolean {
+        val mode = Repo.getPrivacyMode(context)
+        return when (mode) {
+            PrivacyMode.TILT -> Repo.isPrivacyEnabled(context) && FoldAccessibilityService.isOverlayAvailable
+            PrivacyMode.CAMERA -> PrivacyState.isRunning
+        }
+    }
+
     fun currentStatus(context: Context): PrivacyStatusMessage {
+        val mode = Repo.getPrivacyMode(context)
         val snap = PrivacyState.snapshot.value
         val hasCamera = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
         return evaluateStatus(
@@ -78,18 +94,26 @@ object PrivacyController {
             isAccessibilityEnabled = FoldAccessibilityService.isOverlayAvailable,
             isServiceRunning = snap.running,
             pausedReason = snap.pausedReason,
-            backgroundStartDenied = lastStartFailure == "background_start_denied"
+            backgroundStartDenied = lastStartFailure == "background_start_denied",
+            mode = mode
         )
     }
 
     @Synchronized
-    fun start(context: Context): PrivacyStartResult {
+    fun start(context: Context, mode: PrivacyMode = Repo.getPrivacyMode(context)): PrivacyStartResult {
+        if (!FoldAccessibilityService.isOverlayAvailable) {
+            return PrivacyStartResult.Refused(PrivacyStatusMessage.NEEDS_ACCESSIBILITY_SERVICE)
+        }
+        Repo.setPrivacyMode(context, mode)
+        if (mode == PrivacyMode.TILT) {
+            stopCameraServiceOnly(context)
+            Repo.setPrivacyEnabled(context, true)
+            clearStartFailure()
+            return PrivacyStartResult.Started
+        }
         val hasCamera = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
         if (!hasCamera) {
             return PrivacyStartResult.Refused(PrivacyStatusMessage.NEEDS_CAMERA_PERMISSION)
-        }
-        if (!FoldAccessibilityService.isOverlayAvailable) {
-            return PrivacyStartResult.Refused(PrivacyStatusMessage.NEEDS_ACCESSIBILITY_SERVICE)
         }
         Repo.setPrivacyEnabled(context, true)
         clearStartFailure()
@@ -112,6 +136,10 @@ object PrivacyController {
     fun stop(context: Context) {
         Repo.setPrivacyEnabled(context, false)
         clearStartFailure()
+        stopCameraServiceOnly(context)
+    }
+
+    private fun stopCameraServiceOnly(context: Context) {
         val intent = Intent(context, PrivacyCameraService::class.java).setAction(PrivacyCameraService.ACTION_STOP)
         runCatching { context.stopService(intent) }
     }

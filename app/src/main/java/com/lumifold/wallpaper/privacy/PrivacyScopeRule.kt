@@ -21,12 +21,28 @@ object PrivacyScopeRule {
     }
 
     /**
-     * Returns true when [PrivacyShade] should black out the lit panel.
-     * Per the 2026-11-30 grill decisions:
+     * Returns target shade alpha (`0f..1f`) for [PrivacyShade].
+     * Per the 2026-11-30 grill decisions and user feedback:
      * - Keyguard (lock screen) stays visible so Face Unlock and PIN entry work normally.
-     * - Camera-busy / paused states fail open (returns false).
-     * - Stale frames while hidden keep the shade up; stale frames while shown fail open.
+     * - Camera-busy / paused states fail open (`0f`).
+     * - Returns continuous proportional dim level (`0f..1f`) instead of binary on/off.
      */
+    fun targetDimLevel(
+        running: Boolean,
+        pausedReason: PauseReason?,
+        decision: PrivacyDecision,
+        innerPanel: Boolean,
+        scope: PrivacyScope,
+        keyguardLocked: Boolean,
+        displayOn: Boolean,
+        interactive: Boolean
+    ): Float {
+        if (!running || pausedReason != null) return 0f
+        if (!displayOn || !interactive || keyguardLocked) return 0f
+        if (!isPanelInScope(innerPanel, scope)) return 0f
+        return decision.dimLevel.coerceIn(0f, 1f)
+    }
+
     fun shouldShade(
         running: Boolean,
         pausedReason: PauseReason?,
@@ -36,10 +52,7 @@ object PrivacyScopeRule {
         keyguardLocked: Boolean,
         displayOn: Boolean,
         interactive: Boolean
-    ): Boolean {
-        if (!running || pausedReason != null) return false
-        if (!displayOn || !interactive || keyguardLocked) return false
-        if (!isPanelInScope(innerPanel, scope)) return false
-        return decision is PrivacyDecision.Hidden
-    }
+    ): Boolean = targetDimLevel(
+        running, pausedReason, decision, innerPanel, scope, keyguardLocked, displayOn, interactive
+    ) > 0.01f
 }

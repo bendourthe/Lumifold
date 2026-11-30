@@ -7,6 +7,8 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import com.lumifold.wallpaper.model.WallpaperRepository
 import com.lumifold.wallpaper.privacy.PrivacyController
+import com.lumifold.wallpaper.privacy.PrivacyMode
+import com.lumifold.wallpaper.privacy.PrivacyStartResult
 import com.lumifold.wallpaper.privacy.PrivacyState
 import com.lumifold.wallpaper.ui.MainActivity
 
@@ -62,8 +64,13 @@ class PrivacyScreenTileService : TileService() {
     }
 
     override fun onClick() {
-        if (PrivacyState.isRunning) {
+        if (PrivacyController.isActive(this)) {
             PrivacyController.stop(this)
+            refresh()
+            return
+        }
+        val mode = WallpaperRepository.getPrivacyMode(this)
+        if (mode == PrivacyMode.TILT && PrivacyController.start(this, PrivacyMode.TILT) is PrivacyStartResult.Started) {
             refresh()
             return
         }
@@ -85,12 +92,15 @@ class PrivacyScreenTileService : TileService() {
 
     private fun refresh() {
         val tile = qsTile ?: return
+        val active = PrivacyController.isActive(this)
+        val mode = WallpaperRepository.getPrivacyMode(this)
         val snap = PrivacyState.snapshot.value
-        tile.state = if (snap.running) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+        tile.state = if (active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.subtitle = when {
-            !snap.running -> "Off"
+            !active -> "Off"
+            mode == PrivacyMode.TILT -> "On, Tilt"
             snap.pausedReason != null -> "Paused"
-            else -> "On"
+            else -> "On, Camera"
         }
         tile.updateTile()
     }

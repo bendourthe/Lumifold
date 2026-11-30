@@ -24,6 +24,7 @@ object WallpaperRepository {
     const val KEY_COVER_W = "pref_cover_natural_w"
     const val KEY_COVER_H = "pref_cover_natural_h"
     const val KEY_PRIVACY_ENABLED = "pref_privacy_enabled"
+    const val KEY_PRIVACY_MODE = "pref_privacy_mode"
     const val KEY_PRIVACY_SCOPE = "pref_privacy_scope"
     const val KEY_PRIVACY_SENSITIVITY = "pref_privacy_sensitivity"
     const val KEY_PRIVACY_HIDE_DELAY_MS = "pref_privacy_hide_delay_ms"
@@ -1380,6 +1381,13 @@ object WallpaperRepository {
         getPrefs(context).edit { putBoolean(KEY_PRIVACY_ENABLED, enabled) }
     }
 
+    fun getPrivacyMode(context: Context): com.lumifold.wallpaper.privacy.PrivacyMode =
+        com.lumifold.wallpaper.privacy.PrivacyMode.fromKey(getPrefs(context).getString(KEY_PRIVACY_MODE, null))
+
+    fun setPrivacyMode(context: Context, mode: com.lumifold.wallpaper.privacy.PrivacyMode) {
+        getPrefs(context).edit { putString(KEY_PRIVACY_MODE, mode.key) }
+    }
+
     fun getPrivacyScope(context: Context): String =
         getPrefs(context).getString(KEY_PRIVACY_SCOPE, "BOTH") ?: "BOTH"
 
@@ -1447,16 +1455,18 @@ object WallpaperRepository {
     }
 
     fun buildPrivacyConfig(context: Context): com.lumifold.wallpaper.privacy.PrivacyConfig {
-        val halfAngle = when (getPrivacySensitivity(context)) {
-            "NARROW" -> 14f
-            "WIDE" -> 28f
-            else -> com.lumifold.wallpaper.privacy.PrivacyConfig.DEFAULT_YAW_HALF_ANGLE_DEG
+        val (clearAngle, fullAngle) = when (getPrivacySensitivity(context)) {
+            "NARROW" -> 18f to 42f
+            "WIDE" -> 34f to 65f
+            else -> com.lumifold.wallpaper.privacy.PrivacyConfig.DEFAULT_YAW_HALF_ANGLE_DEG to
+                com.lumifold.wallpaper.privacy.PrivacyConfig.DEFAULT_FULL_DIM_ANGLE_DEG
         }
         val (yawInner, pitchInner) = getPrivacyCalibration(context, inner = true)
         val (yawCover, pitchCover) = getPrivacyCalibration(context, inner = false)
         return com.lumifold.wallpaper.privacy.PrivacyConfig(
-            yawHalfAngleDeg = halfAngle,
-            pitchHalfAngleDeg = halfAngle,
+            yawHalfAngleDeg = clearAngle,
+            pitchHalfAngleDeg = clearAngle,
+            fullDimAngleDeg = fullAngle,
             centerYawInnerDeg = yawInner,
             centerPitchInnerDeg = pitchInner,
             centerYawCoverDeg = yawCover,
@@ -1464,5 +1474,12 @@ object WallpaperRepository {
             hideDelayMs = getPrivacyHideDelayMs(context),
             hideOnOnlooker = isPrivacyHideOnOnlooker(context)
         )
+    }
+
+    fun privacyTiltAngles(context: Context): Pair<Float, Float> = when (getPrivacySensitivity(context)) {
+        "NARROW" -> 15f to 42f
+        "WIDE" -> 30f to 65f
+        else -> com.lumifold.wallpaper.privacy.PrivacyTiltPolicy.DEFAULT_CLEAR_ANGLE_DEG to
+            com.lumifold.wallpaper.privacy.PrivacyTiltPolicy.DEFAULT_FULL_DIM_ANGLE_DEG
     }
 }

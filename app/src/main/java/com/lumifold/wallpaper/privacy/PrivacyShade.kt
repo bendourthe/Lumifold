@@ -13,41 +13,49 @@ import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import kotlin.math.abs
 
 /**
  * Full-screen true-OLED-black overlay owned by [com.lumifold.wallpaper.service.FoldAccessibilityService].
  * Uses [WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY] exclusively (no application-overlay
  * fallback, because Android 12+ blocks pass-through touches above 80% opacity on application overlays).
- * Attached only while hidden or fading so an idle shown state has zero compositor cost.
+ * Supports continuous proportional dim levels (`0f..1f`) like a physical privacy film, and stays
+ * detached whenever `alpha <= 0.01f` so an idle clear screen has zero compositor cost.
  */
 class PrivacyShade(private val service: AccessibilityService) {
     private val main = Handler(Looper.getMainLooper())
     private val windowManager = service.getSystemService(WindowManager::class.java)
     private var view: View? = null
     private var animator: ValueAnimator? = null
-    private var targetHidden = false
+    private var targetAlpha = 0f
     private var attachErrorLogged = false
 
     val isAttached: Boolean get() = view != null
+    val currentAlpha: Float get() = view?.alpha ?: 0f
 
-    /** Updates target shade visibility, smoothly reversing mid-fade if needed. */
-    fun setHidden(hidden: Boolean) {
-        if (Looper.myLooper() == Looper.getMainLooper()) applyHidden(hidden, immediate = false)
-        else main.post { applyHidden(hidden, immediate = false) }
+    /** Updates target shade dimness (`0f` clear .. `1f` opaque black), gliding smoothly from current alpha. */
+    fun setDimLevel(level: Float) {
+        val clamped = level.coerceIn(0f, 1f)
+        if (Looper.myLooper() == Looper.getMainLooper()) applyDimLevel(clamped, immediate = false)
+        else main.post { applyDimLevel(clamped, immediate = false) }
     }
 
+    /** Convenience wrapper for binary hide/show callers. */
+    fun setHidden(hidden: Boolean) = setDimLevel(if (hidden) 1f else 0f)
+
     /**
-     * Handles a panel switch: detaches from the outgoing panel and, when [stayHiddenImmediately] is
-     * true, re-attaches at full black on the incoming panel so content never flashes during rebind.
+     * Handles a panel switch: detaches from the outgoing panel and, when [stayDimLevel] > 0.01f,
+     * re-attaches immediately at [stayDimLevel] on the incoming panel so content never flashes.
      */
-    fun onPanelSwitch(stayHiddenImmediately: Boolean) {
+    fun onPanelSwitch(stayDimLevel: Float) {
+        val clamped = stayDimLevel.coerceIn(0f, 1f)
         if (Looper.myLooper() == Looper.getMainLooper()) {
             detachImmediately()
-            if (stayHiddenImmediately) applyHidden(true, immediate = true)
+            if (clamped > 0.01f) applyDimLevel(clamped, immediate = true)
         } else {
             main.post {
                 detachImmediately()
-                if (stayHiddenImmediately) applyHidden(true, immediate = true)
+                if (clamped > 0.01f) applyDimLevel(clamped, immediate = true)
             }
         }
     }
@@ -59,12 +67,12 @@ class PrivacyShade(private val service: AccessibilityService) {
             return
         }
         val current = view ?: return
-        val currentAlpha = current.alpha
+        val alphaNow = current.alpha
         val manager = windowManager ?: return
         runCatching { manager.removeViewImmediate(current) }
         val params = buildLayoutParams()
         runCatching {
-            current.alpha = currentAlpha
+            current.alpha = alphaNow
             manager.addView(current, params)
         }.onFailure { err ->
             view = null
@@ -80,7 +88,7 @@ class PrivacyShade(private val service: AccessibilityService) {
         }
         animator?.cancel()
         animator = null
-        targetHidden = false
+        targetAlpha = 0f
         val existing = view
         view = null
         if (existing != null) {
@@ -89,45 +97,47 @@ class PrivacyShade(private val service: AccessibilityService) {
         }
     }
 
-    private fun applyHidden(hidden: Boolean, immediate: Boolean) {
-        if (hidden == targetHidden && (hidden == (view != null))) return
-        targetHidden = hidden
+    private fun applyDimLevel(desired: Float, immediate: Boolean) {
+        if (abs(desired - targetAlpha) < 0.015f && ((desired > 0.01f) == (view != null))) return
+        targetAlpha = desired
         animator?.cancel()
         animator = null
 
-        if (hidden) {
-            val shade = view ?: attach(initialAlpha = if (immediate) 1f else 0f) ?: return
-            if (immediate || shade.alpha >= 0.99f) {
-                shade.alpha = 1f
-                return
-            }
-            val startAlpha = shade.alpha
-            val remainingMs = ((1f - startAlpha) * FADE_TO_BLACK_MS).toLong().coerceAtLeast(16L)
-            animator = ValueAnimator.ofFloat(startAlpha, 1f).apply {
-                duration = remainingMs
-                addUpdateListener { shade.alpha = it.animatedValue as Float }
-                start()
-            }
-        } else {
+        if (desired <= 0.01f) {
             val shade = view ?: return
             if (immediate || shade.alpha <= 0.01f) {
                 detachImmediately()
                 return
             }
             val startAlpha = shade.alpha
-            val remainingMs = (startAlpha * FADE_TO_CLEAR_MS).toLong().coerceAtLeast(16L)
+            val durationMs = (startAlpha * FADE_TO_CLEAR_MS).toLong().coerceAtLeast(32L)
             animator = ValueAnimator.ofFloat(startAlpha, 0f).apply {
-                duration = remainingMs
+                duration = durationMs
                 addUpdateListener { shade.alpha = it.animatedValue as Float }
                 addListener(object : AnimatorListenerAdapter() {
                     override fun onAnimationEnd(animation: Animator) {
-                        if (!targetHidden && view === shade) {
+                        if (targetAlpha <= 0.01f && view === shade) {
                             detachImmediately()
                         }
                     }
                 })
                 start()
             }
+            return
+        }
+
+        val shade = view ?: attach(initialAlpha = if (immediate) desired else 0f) ?: return
+        if (immediate || abs(shade.alpha - desired) < 0.015f) {
+            shade.alpha = desired
+            return
+        }
+        val startAlpha = shade.alpha
+        val baseDuration = if (desired > startAlpha) FADE_TO_BLACK_MS else FADE_TO_CLEAR_MS
+        val durationMs = (abs(desired - startAlpha) * baseDuration).toLong().coerceIn(48L, baseDuration)
+        animator = ValueAnimator.ofFloat(startAlpha, desired).apply {
+            duration = durationMs
+            addUpdateListener { shade.alpha = it.animatedValue as Float }
+            start()
         }
     }
 
@@ -176,7 +186,7 @@ class PrivacyShade(private val service: AccessibilityService) {
 
     companion object {
         const val WINDOW_TITLE = "Lumifold privacy"
-        const val FADE_TO_BLACK_MS = 120L
+        const val FADE_TO_BLACK_MS = 140L
         const val FADE_TO_CLEAR_MS = 180L
         private const val TAG = "LumifoldPrivacy"
     }
