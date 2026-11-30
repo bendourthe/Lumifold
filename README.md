@@ -69,12 +69,15 @@ On Home, the wallpaper draws the effect itself. Over an app, the optional Lumifo
 
 ## Privacy Screen
 
-Virtual Privacy Screen is an on-device attention gate. When enabled from the home page, Lumifold runs a foreground camera service using bundled offline ML Kit face detection on the active front camera and blacks out the lit panel through Lumifold's accessibility overlay when you look away, leave, or a second face turns toward the screen. No image is ever stored, logged, or sent off the device, and Android's green camera indicator and a persistent notification (with Pause and Stop actions) remain visible while it runs.
+Virtual Privacy Screen dims the lit display gradually as the viewing angle widens, similar to a physical privacy film, and restores full brightness immediately whenever you tap the screen. Two modes are available from the home-page guide and Advanced settings:
+
+- **Tilt mode** (default, zero camera): uses Android's 3D motion sensor (`TYPE_GAME_ROTATION_VECTOR`) re-anchored on every screen tap. No camera permission, no green camera indicator, and negligible battery impact. Because it tracks phone orientation rather than faces, it does not detect onlookers if the phone stays still.
+- **Camera mode** (optional, on-device front camera): runs bundled offline ML Kit face detection with gyroscope-assisted Adaptive FPS (~2 fps while steady and facing, ramping to 15 fps on motion or dimming) to track your actual viewing angle and black out when a second face turns toward the screen. No image is ever stored, logged, or sent off the device, and Android's green camera indicator and persistent notification (Pause and Stop actions) remain visible while active.
 
 Limits:
-- It does not narrow the display's viewing angle. A person outside the front camera's field of view, or whose head is not turned toward the screen, can still see the display while you look at it. For true side-angle privacy, use a louver privacy film.
-- It does not perform owner face recognition. Whoever faces the screen first when the gate opens is treated as the owner.
-- Android does not allow camera foreground services to restart automatically after a reboot or process death; open Lumifold and tap the toggle to resume.
+- Neither mode narrows the display's hardware viewing angle; for true optical side-angle blocking while you look at the screen, use a louver privacy film.
+- Camera mode does not perform owner face recognition and does not detect onlookers outside the front camera's field of view.
+- Android does not allow camera foreground services to restart automatically after a reboot or process death; open Lumifold and tap the toggle to resume Camera mode.
 
 ## Build
 
@@ -93,8 +96,8 @@ A signed release build reads `keystore.properties` at the repository root (git-i
 ```
 app/src/main/java/com/lumifold/wallpaper/
   model/     WallpaperItem, OpeningEffect, WallpaperRepository (catalog and preferences)
-  privacy/   PrivacyPolicy, PrivacyState, PrivacyFaceMapper, PrivacyCameraService, PrivacyController,
-             PrivacyScopeRule, PrivacyShade, PrivacyCalibration (Virtual Privacy Screen)
+  privacy/   PrivacyPolicy, PrivacyTiltPolicy, PrivacyState, PrivacyFaceMapper, PrivacyCameraService,
+             PrivacyController, PrivacyScopeRule, PrivacyShade, PrivacyCalibration (Virtual Privacy Screen)
   render/    FoldShaders (AGSL), FoldOptics (geometry spec), BlurPyramid, WallpaperShader, VideoFrames, ShaderSnapshots
   service/   FoldWallpaperService, FoldMotion (hold, finish and per-panel ranges), HingeTracker, CoverAwakeKeeper,
              FoldAccessibilityService and FoldGlass (effect over apps)
