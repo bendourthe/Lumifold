@@ -4,6 +4,7 @@ Index of development logs across project releases.
 
 | Version | Release Date | Summary | Log Document |
 |---|---|---|---|
+| v0.5.3 | 2026-11-30 | Smooth Home-screen cover reveal on fold (60 Hz fixed-source vote and FoldGlass cover reveal above launcher) and README polish | [v0.5.3 Known Gaps](releases/v0/v0.5/development/v0.5.3-known-gaps.md) |
 | v0.5.2 | 2026-10-29 | Home-page 3D preview no longer freezes after unlocking, and an illustrated README | [v0.5.2 Known Gaps](releases/v0/v0.5/development/v0.5.2-known-gaps.md) |
 | v0.5.1 | 2026-10-29 | First-run setup prompt, a stronger default strength, a Full swipe that reads on bright wallpapers, and a cover reveal after closing | [v0.5.1 Known Gaps](releases/v0/v0.5/development/v0.5.1-known-gaps.md) |
 | v0.5.0 | 2026-10-28 | Duo fold overhaul: Full swipe, a live dim sweep over apps, per-panel effect ranges with hold and finish, 234 designs with video loops, and no screen capture | [v0.5.0 Known Gaps](releases/v0/v0.5/development/v0.5.0-known-gaps.md), [Hardware Evidence](releases/v0/v0.5/evidence/2026-10-27-fold-handoff.md) |
