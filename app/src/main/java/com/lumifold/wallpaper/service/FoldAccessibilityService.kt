@@ -25,7 +25,19 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import androidx.core.content.ContextCompat
 import com.lumifold.wallpaper.model.WallpaperRepository as Repo
+import com.lumifold.wallpaper.privacy.PrivacyCameraService
+import com.lumifold.wallpaper.privacy.PrivacyController
+import com.lumifold.wallpaper.privacy.PrivacyScope
+import com.lumifold.wallpaper.privacy.PrivacyScopeRule
+import com.lumifold.wallpaper.privacy.PrivacyShade
+import com.lumifold.wallpaper.privacy.PrivacyState
 import com.lumifold.wallpaper.render.FoldOptics
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 /**
@@ -35,6 +47,10 @@ import kotlin.math.abs
 class FoldAccessibilityService : AccessibilityService() {
     private val main = Handler(Looper.getMainLooper())
     private var glass: FoldGlass? = null
+    private var privacyShade: PrivacyShade? = null
+    private var privacyScope: CoroutineScope? = null
+    private var privacyJob: Job? = null
+    private var lastPrivacyInner: Boolean? = null
     private var hinge: HingeTracker? = null
     private val motion = FoldMotion()
     private var registered = false
@@ -54,6 +70,7 @@ class FoldAccessibilityService : AccessibilityService() {
     private val prefs by lazy { Repo.getPrefs(this) }
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == Repo.KEY_FOLD_EFFECT_ENABLED) updateAwake()
+        if (key == Repo.KEY_PRIVACY_SCOPE || key == Repo.KEY_PRIVACY_ENABLED) updatePrivacyShade()
     }
 
     private val displays by lazy { getSystemService(DisplayManager::class.java) }
@@ -65,6 +82,7 @@ class FoldAccessibilityService : AccessibilityService() {
             if (displayId != Display.DEFAULT_DISPLAY) return
             updateAwake()
             render()
+            updatePrivacyShade()
         }
     }
     private val screenReceiver = object : BroadcastReceiver() {
@@ -75,16 +93,29 @@ class FoldAccessibilityService : AccessibilityService() {
                 hinge?.stop()
                 motion.reset()
                 glass?.hide()
+                privacyShade?.detachImmediately()
             } else hinge?.start()
             updateAwake()
+            updatePrivacyShade()
         }
     }
 
     override fun onServiceConnected() {
         hinge?.stop()
         glass?.hide()
-        glass = FoldGlass(this)
+        privacyShade?.detachImmediately()
+        privacyShade = PrivacyShade(this)
+        glass = FoldGlass(this, onAttached = { privacyShade?.bringToFrontIfAttached() })
         isOverlayAvailable = true
+        privacyJob?.cancel()
+        privacyScope?.cancel()
+        privacyScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { scope ->
+            privacyJob = scope.launch {
+                PrivacyState.snapshot.collect {
+                    updatePrivacyShade()
+                }
+            }
+        }
         awake?.release()
         awake = CoverAwakeKeeper(this)
         holding = false
@@ -214,8 +245,49 @@ class FoldAccessibilityService : AccessibilityService() {
         if (motion.isActive(now)) main.postDelayed(frame, 16L)
     }
 
+    @Suppress("DEPRECATION")
+    private fun updatePrivacyShade() {
+        val shade = privacyShade ?: return
+        val snap = PrivacyState.snapshot.value
+        val display = displays?.getDisplay(Display.DEFAULT_DISPLAY)
+        val displayOn = display?.state == Display.STATE_ON
+        val interactive = getSystemService(PowerManager::class.java)?.isInteractive != false
+        val locked = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
+        val inner = display?.let {
+            val metrics = DisplayMetrics().also(it::getRealMetrics)
+            FoldOptics.isInnerDisplay(metrics.widthPixels, metrics.heightPixels)
+        } == true
+        val scope = PrivacyScope.fromKey(Repo.getPrivacyScope(this))
+        val shouldHide = PrivacyScopeRule.shouldShade(
+            running = snap.running,
+            pausedReason = snap.pausedReason,
+            decision = snap.decision,
+            innerPanel = inner,
+            scope = scope,
+            keyguardLocked = locked,
+            displayOn = displayOn,
+            interactive = interactive
+        )
+        val prevInner = lastPrivacyInner
+        lastPrivacyInner = inner
+        if (prevInner != null && prevInner != inner) {
+            shade.onPanelSwitch(stayHiddenImmediately = shouldHide)
+        } else {
+            shade.setHidden(shouldHide)
+        }
+    }
+
     override fun onDestroy() {
         isOverlayAvailable = false
+        privacyJob?.cancel()
+        privacyJob = null
+        privacyScope?.cancel()
+        privacyScope = null
+        privacyShade?.detachImmediately()
+        privacyShade = null
+        if (PrivacyState.isRunning) {
+            PrivacyController.stop(this)
+        }
         hinge?.stop()
         glass?.hide()
         awake?.release()
@@ -233,9 +305,18 @@ class FoldAccessibilityService : AccessibilityService() {
 
     // Unlocking by face or fingerprint sends no USER_PRESENT here, but it changes the visible
     // window. Re-checking only takes a hold released while asleep or locked; it never extends one.
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) = updateAwake()
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        updateAwake()
+        updatePrivacyShade()
+        if (PrivacyState.isRunning) {
+            PrivacyCameraService.activeInstance?.notifyUnlockedWindowEvent()
+        }
+    }
 
-    override fun onInterrupt() { glass?.hide() }
+    override fun onInterrupt() {
+        glass?.hide()
+        privacyShade?.detachImmediately()
+    }
 
     private fun traceRoute(route: String) {
         if (diagnostics && route != lastRoute) {
