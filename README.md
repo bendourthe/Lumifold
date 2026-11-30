@@ -26,6 +26,7 @@ Live wallpaper for book-style Android foldables (Pixel Fold, Pixel 9 Pro Fold an
 - **Each screen matches its own range**: opening hands over to the inner screen at 90 degrees and closing hands back to the cover near 45 degrees, with the full effect on both sides of each switch.
 - **Hold and finish**: a hinge held still keeps the effect for 2 seconds, then finishes it over 1.2 seconds; folding back the other way starts a new fold. After a close, the cover comes up covered and reveals the wallpaper by itself.
 - **Effect over apps** (optional): with an app open, a soft dimming sweep follows the fold on both screens, drawn live without screenshots. The app offers to set it up on first launch. See [Effect Over Apps](#effect-over-apps).
+- **Virtual Privacy Screen** (optional): an on-device attention gate that blacks out the lit panel when you look away or when a second face turns toward the screen. See [Privacy Screen](#privacy-screen).
 - **Live effect**: generative designs animate natively, abstract photos flow like slow liquid glass, and landscapes, cities and space scenes play real video loops. Turn the live effect off to show each design's still poster.
 - **234 designs in eleven categories**: GPU-rendered generative scenes at the display's native resolution, photographs, and 63 video loops hosted on the project's `media-v1` release and downloaded on demand.
 - **Home page toggles**: Fold effect, Live effect, Full swipe and Mirror effect (both halves move; off by default, and unavailable while Full swipe is on). Advanced settings hold effect strength (25 to 150 percent), Pause on Battery Saver, the permissions for the effect over apps, and diagnostics.
@@ -66,6 +67,18 @@ On Home, the wallpaper draws the effect itself. Over an app, the optional Lumifo
   <br><sub>Rendered with the 3D preview's geometry and the app's dimming formula, at the default strength with Full swipe on</sub>
 </p>
 
+## Privacy Screen
+
+Virtual Privacy Screen dims the lit display gradually as the viewing angle widens, similar to a physical privacy film, and restores full brightness immediately whenever you tap the screen. Two modes are available from the home-page guide and Advanced settings:
+
+- **Tilt mode** (default, zero camera): uses Android's 3D motion sensor (`TYPE_GAME_ROTATION_VECTOR`) re-anchored on every screen tap. No camera permission, no green camera indicator, and negligible battery impact. Because it tracks phone orientation rather than faces, it does not detect onlookers if the phone stays still.
+- **Camera mode** (optional, on-device front camera): runs bundled offline ML Kit face detection with gyroscope-assisted Adaptive FPS (~2 fps while steady and facing, ramping to 15 fps on motion or dimming) to track your actual viewing angle and black out when a second face turns toward the screen. No image is ever stored, logged, or sent off the device, and Android's green camera indicator and persistent notification (Pause and Stop actions) remain visible while active.
+
+Limits:
+- Neither mode narrows the display's hardware viewing angle; for true optical side-angle blocking while you look at the screen, use a louver privacy film.
+- Camera mode does not perform owner face recognition and does not detect onlookers outside the front camera's field of view.
+- Android does not allow camera foreground services to restart automatically after a reboot or process death; open Lumifold and tap the toggle to resume Camera mode.
+
 ## Build
 
 Requirements: JDK 17 and the Android SDK (compile and target SDK 37). The minimum Android version is 13 (API 33) for AGSL.
@@ -83,6 +96,8 @@ A signed release build reads `keystore.properties` at the repository root (git-i
 ```
 app/src/main/java/com/lumifold/wallpaper/
   model/     WallpaperItem, OpeningEffect, WallpaperRepository (catalog and preferences)
+  privacy/   PrivacyPolicy, PrivacyTiltPolicy, PrivacyState, PrivacyFaceMapper, PrivacyCameraService,
+             PrivacyController, PrivacyScopeRule, PrivacyShade, PrivacyCalibration (Virtual Privacy Screen)
   render/    FoldShaders (AGSL), FoldOptics (geometry spec), BlurPyramid, WallpaperShader, VideoFrames, ShaderSnapshots
   service/   FoldWallpaperService, FoldMotion (hold, finish and per-panel ranges), HingeTracker, CoverAwakeKeeper,
              FoldAccessibilityService and FoldGlass (effect over apps)
