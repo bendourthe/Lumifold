@@ -7,6 +7,12 @@
     <uses-feature
         android:name="android.hardware.sensor.hinge_angle"
         android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.front"
+        android:required="false" />
 
     <!-- Screen wake lock that keeps the cover display on while the hinge opens -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -16,6 +22,12 @@
 
     <!-- Draws the fold over an open app. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- On-device Virtual Privacy Screen front-camera attention gate. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"
@@ -62,6 +74,11 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/fold_accessibility" />
         </service>
+
+        <service
+            android:name=".privacy.PrivacyCameraService"
+            android:exported="false"
+            android:foregroundServiceType="camera" />
 
         <service
             android:name=".service.FoldEffectTileService"

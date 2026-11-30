@@ -3,6 +3,7 @@ package com.lumifold.wallpaper.ui
 import android.app.WallpaperManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -14,6 +15,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import com.lumifold.wallpaper.privacy.PrivacyController
 import com.lumifold.wallpaper.service.FoldWallpaperService
 import com.lumifold.wallpaper.ui.theme.LumifoldTheme
 
@@ -41,6 +43,20 @@ class MainActivity : ComponentActivity(), SensorEventListener {
                     onOpenPicker = ::openLiveWallpaperPicker
                 )
             }
+        }
+        handleDebugPrivacyIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleDebugPrivacyIntent(intent)
+    }
+
+    private fun handleDebugPrivacyIntent(intent: Intent?) {
+        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) return
+        when (intent?.getStringExtra("privacy_action")) {
+            "start" -> PrivacyController.start(this)
+            "stop" -> PrivacyController.stop(this)
         }
     }
 
