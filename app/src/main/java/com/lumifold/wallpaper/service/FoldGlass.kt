@@ -27,7 +27,10 @@ import com.lumifold.wallpaper.model.WallpaperRepository
  * the new panel would delay. Android can blur another app only in uniform rectangles, whose hard
  * edges would cut across the sweep, so apps are dimmed rather than blurred.
  */
-class FoldGlass(private val context: Context) {
+class FoldGlass(
+    private val context: Context,
+    private val onAttached: (() -> Unit)? = null
+) {
     private val main = Handler(Looper.getMainLooper())
     private val window = context.getSystemService(WindowManager::class.java)
     private var view: GlassView? = null
@@ -88,6 +91,7 @@ class FoldGlass(private val context: Context) {
             val manager = window ?: return null
             manager.addView(glass, params)
             view = glass
+            onAttached?.invoke()
             glass.viewTreeObserver.registerFrameCommitCallback {
                 main.post {
                     if (view !== glass || !wanted) return@post

@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-30
+
+### Added
+- **Virtual Privacy Screen** with two modes selectable from an illustrated "How Privacy Screen Works" onboarding guide and Advanced settings:
+  - **Tilt mode** (default, zero camera): uses `Sensor.TYPE_GAME_ROTATION_VECTOR` re-anchored on every screen tap to dim the lit panel smoothly as the phone tilts or rotates away, with zero camera usage and direct Quick Settings tile toggling.
+  - **Camera mode** (optional, on-device front camera): runs a `FOREGROUND_SERVICE_TYPE_CAMERA` service with bundled offline ML Kit face detection and gyroscope-assisted Adaptive FPS (~2 fps while steady and facing, ramping to 15 fps on motion or dimming), onlooker blackout with 1.5 s hold, per-panel 2-second calibration, screen-off camera unbind, and automatic recovery after camera contention.
+- **Gradual proportional dimming & tap-to-restore**: `PrivacyShade` (`TYPE_ACCESSIBILITY_OVERLAY`, no `TYPE_APPLICATION_OVERLAY` fallback) fades smoothly from `0%` in the clear deadzone to `100%` OLED black at steep angles, stays off on the lock screen (keyguard), respects panel scope (`Inner only`, `Cover only`, `Both`), and restores normal brightness immediately on any screen tap while resetting the baseline posture.
+- **3D Privacy screen preview tab**: added a non-overlapping `Fold effect` | `Privacy screen` tab bar to `PreviewCard` showing folded and unfolded yaw/pitch dimming on a seamless 3D Pixel Fold model.
+- **Quick Settings tile**: added `PrivacyScreenTileService` (toggles Tilt mode directly; stops Camera mode directly and opens Lumifold via `startActivityAndCollapse(PendingIntent)` to start).
+
+### Changed
+- Rearranged the home-page 2x2 toggle grid to **Fold effect** + **Full swipe** (Row 1) and **Live effect** + **Privacy screen** (Row 2), moving **Mirror effect** into Advanced settings.
+- Updated `README.md` with the Privacy Screen section, limits, and 3D `privacy-screen.gif` animation, and added section 8 (Virtual Privacy Screen) to `docs/handbooks/architecture.md`.
+
 ## [0.5.3] - 2026-11-30
 
 ### Changed

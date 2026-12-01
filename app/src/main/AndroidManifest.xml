@@ -7,6 +7,12 @@
     <uses-feature
         android:name="android.hardware.sensor.hinge_angle"
         android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.front"
+        android:required="false" />
 
     <!-- Screen wake lock that keeps the cover display on while the hinge opens -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -16,6 +22,12 @@
 
     <!-- Draws the fold over an open app. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- On-device Virtual Privacy Screen front-camera attention gate. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"
@@ -64,6 +76,11 @@
         </service>
 
         <service
+            android:name=".privacy.PrivacyCameraService"
+            android:exported="false"
+            android:foregroundServiceType="camera" />
+
+        <service
             android:name=".service.FoldEffectTileService"
             android:exported="true"
             android:icon="@drawable/ic_tile_fold"
@@ -82,6 +99,20 @@
             android:exported="true"
             android:icon="@drawable/ic_tile_motion"
             android:label="Live effect"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name=".service.PrivacyScreenTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_privacy"
+            android:label="Privacy screen"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

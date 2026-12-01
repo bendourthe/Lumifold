@@ -14,6 +14,10 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.hardware.display.DisplayManager
 import android.util.DisplayMetrics
 import android.util.Log
@@ -25,7 +29,23 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import androidx.core.content.ContextCompat
 import com.lumifold.wallpaper.model.WallpaperRepository as Repo
+import com.lumifold.wallpaper.privacy.HideReason
+import com.lumifold.wallpaper.privacy.PrivacyCameraService
+import com.lumifold.wallpaper.privacy.PrivacyController
+import com.lumifold.wallpaper.privacy.PrivacyDecision
+import com.lumifold.wallpaper.privacy.PrivacyMode
+import com.lumifold.wallpaper.privacy.PrivacyScope
+import com.lumifold.wallpaper.privacy.PrivacyScopeRule
+import com.lumifold.wallpaper.privacy.PrivacyShade
+import com.lumifold.wallpaper.privacy.PrivacyState
+import com.lumifold.wallpaper.privacy.PrivacyTiltPolicy
 import com.lumifold.wallpaper.render.FoldOptics
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 /**
@@ -35,6 +55,26 @@ import kotlin.math.abs
 class FoldAccessibilityService : AccessibilityService() {
     private val main = Handler(Looper.getMainLooper())
     private var glass: FoldGlass? = null
+    private var privacyShade: PrivacyShade? = null
+    private var privacyScope: CoroutineScope? = null
+    private var privacyJob: Job? = null
+    private var lastPrivacyInner: Boolean? = null
+    private var tapOverrideUntilMs: Long = 0L
+    private val tiltPolicy = PrivacyTiltPolicy()
+    private var tiltDimLevel: Float = 0f
+    private var tiltSensorRegistered = false
+    private val sensorManager by lazy { getSystemService(SensorManager::class.java) }
+    private val tiltListener = object : SensorEventListener {
+        override fun onSensorChanged(event: SensorEvent) {
+            if (event.sensor.type != Sensor.TYPE_GAME_ROTATION_VECTOR) return
+            val next = tiltPolicy.onRotationVector(event.values)
+            if (abs(next - tiltDimLevel) >= 0.003f || (next == 0f && tiltDimLevel > 0f)) {
+                tiltDimLevel = next
+                updatePrivacyShade()
+            }
+        }
+        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+    }
     private var hinge: HingeTracker? = null
     private val motion = FoldMotion()
     private var registered = false
@@ -54,6 +94,12 @@ class FoldAccessibilityService : AccessibilityService() {
     private val prefs by lazy { Repo.getPrefs(this) }
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == Repo.KEY_FOLD_EFFECT_ENABLED) updateAwake()
+        if (key != null && key.startsWith("pref_privacy_")) {
+            val (clearDeg, fullDeg) = Repo.privacyTiltAngles(this)
+            tiltPolicy.updateAngles(clearDeg, fullDeg)
+            syncTiltSensor()
+            updatePrivacyShade()
+        }
     }
 
     private val displays by lazy { getSystemService(DisplayManager::class.java) }
@@ -65,6 +111,7 @@ class FoldAccessibilityService : AccessibilityService() {
             if (displayId != Display.DEFAULT_DISPLAY) return
             updateAwake()
             render()
+            updatePrivacyShade()
         }
     }
     private val screenReceiver = object : BroadcastReceiver() {
@@ -75,16 +122,35 @@ class FoldAccessibilityService : AccessibilityService() {
                 hinge?.stop()
                 motion.reset()
                 glass?.hide()
-            } else hinge?.start()
+                privacyShade?.detachImmediately()
+                tiltPolicy.reset()
+                tiltDimLevel = 0f
+                syncTiltSensor()
+            } else {
+                hinge?.start()
+                syncTiltSensor()
+            }
             updateAwake()
+            updatePrivacyShade()
         }
     }
 
     override fun onServiceConnected() {
         hinge?.stop()
         glass?.hide()
-        glass = FoldGlass(this)
+        privacyShade?.detachImmediately()
+        privacyShade = PrivacyShade(this)
+        glass = FoldGlass(this, onAttached = { privacyShade?.bringToFrontIfAttached() })
         isOverlayAvailable = true
+        privacyJob?.cancel()
+        privacyScope?.cancel()
+        privacyScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { scope ->
+            privacyJob = scope.launch {
+                PrivacyState.snapshot.collect {
+                    updatePrivacyShade()
+                }
+            }
+        }
         awake?.release()
         awake = CoverAwakeKeeper(this)
         holding = false
@@ -114,6 +180,10 @@ class FoldAccessibilityService : AccessibilityService() {
             render()
         }.also { it.start() }
         updateAwake()
+        val (clearDeg, fullDeg) = Repo.privacyTiltAngles(this)
+        tiltPolicy.updateAngles(clearDeg, fullDeg)
+        syncTiltSensor()
+        updatePrivacyShade()
         Log.i(TAG, "Accessibility connected; hinge=${hinge?.isAvailable}")
     }
 
@@ -155,6 +225,7 @@ class FoldAccessibilityService : AccessibilityService() {
                 if (event.actionMasked == MotionEvent.ACTION_OUTSIDE) {
                     updateAwake()
                     awake?.onUserActivity()
+                    handlePrivacyTapRestore()
                 }
                 false
             }
@@ -214,8 +285,118 @@ class FoldAccessibilityService : AccessibilityService() {
         if (motion.isActive(now)) main.postDelayed(frame, 16L)
     }
 
+    private fun syncTiltSensor() {
+        val interactive = getSystemService(PowerManager::class.java)?.isInteractive != false
+        val wantTilt = Repo.isPrivacyEnabled(this) &&
+            Repo.getPrivacyMode(this) == PrivacyMode.TILT &&
+            interactive
+        if (wantTilt && !tiltSensorRegistered) {
+            val sensor = sensorManager?.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR)
+            if (sensor != null) {
+                tiltPolicy.reset()
+                tiltDimLevel = 0f
+                sensorManager?.registerListener(tiltListener, sensor, SensorManager.SENSOR_DELAY_GAME)
+                tiltSensorRegistered = true
+            }
+        } else if (!wantTilt && tiltSensorRegistered) {
+            sensorManager?.unregisterListener(tiltListener)
+            tiltSensorRegistered = false
+            tiltPolicy.reset()
+            tiltDimLevel = 0f
+        }
+    }
+
+    /** Tapping anywhere on a dimmed/blacked-out screen restores normal brightness immediately. */
+    private fun handlePrivacyTapRestore() {
+        if (!Repo.isPrivacyEnabled(this)) return
+        val mode = Repo.getPrivacyMode(this)
+        if (mode == PrivacyMode.TILT) {
+            tiltDimLevel = tiltPolicy.reanchor()
+            privacyShade?.setDimLevel(0f)
+            return
+        }
+        val shade = privacyShade
+        if (shade != null && shade.currentAlpha > 0.05f) {
+            tapOverrideUntilMs = SystemClock.uptimeMillis() + TAP_OVERRIDE_MS
+            shade.setDimLevel(0f)
+            PrivacyCameraService.activeInstance?.onUserTapRestore()
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun updatePrivacyShade() {
+        val shade = privacyShade ?: return
+        val display = displays?.getDisplay(Display.DEFAULT_DISPLAY)
+        val displayOn = display?.state == Display.STATE_ON
+        val interactive = getSystemService(PowerManager::class.java)?.isInteractive != false
+        val locked = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
+        val inner = display?.let {
+            val metrics = DisplayMetrics().also(it::getRealMetrics)
+            FoldOptics.isInnerDisplay(metrics.widthPixels, metrics.heightPixels)
+        } == true
+        val scope = PrivacyScope.fromKey(Repo.getPrivacyScope(this))
+        val mode = Repo.getPrivacyMode(this)
+
+        val targetDim = if (mode == PrivacyMode.TILT) {
+            val tiltDecision = if (tiltDimLevel <= 0.01f) PrivacyDecision.Shown
+                else PrivacyDecision.Dimmed(tiltDimLevel, HideReason.TiltedAway)
+            PrivacyScopeRule.targetDimLevel(
+                running = Repo.isPrivacyEnabled(this),
+                pausedReason = null,
+                decision = tiltDecision,
+                innerPanel = inner,
+                scope = scope,
+                keyguardLocked = locked,
+                displayOn = displayOn,
+                interactive = interactive
+            )
+        } else {
+            val now = SystemClock.uptimeMillis()
+            if (now < tapOverrideUntilMs) {
+                0f
+            } else {
+                val snap = PrivacyState.snapshot.value
+                PrivacyScopeRule.targetDimLevel(
+                    running = snap.running,
+                    pausedReason = snap.pausedReason,
+                    decision = snap.decision,
+                    innerPanel = inner,
+                    scope = scope,
+                    keyguardLocked = locked,
+                    displayOn = displayOn,
+                    interactive = interactive
+                )
+            }
+        }
+        val prevInner = lastPrivacyInner
+        lastPrivacyInner = inner
+        if (prevInner != null && prevInner != inner) {
+            if (mode == PrivacyMode.TILT) {
+                tiltDimLevel = tiltPolicy.reanchor()
+                shade.onPanelSwitch(0f)
+            } else {
+                shade.onPanelSwitch(stayDimLevel = targetDim)
+            }
+        } else {
+            shade.setDimLevel(targetDim)
+        }
+    }
+
     override fun onDestroy() {
         isOverlayAvailable = false
+        if (tiltSensorRegistered) {
+            sensorManager?.unregisterListener(tiltListener)
+            tiltSensorRegistered = false
+        }
+        privacyJob?.cancel()
+        privacyJob = null
+        privacyScope?.cancel()
+        privacyScope = null
+        privacyShade?.detachImmediately()
+        privacyShade = null
+        if (PrivacyState.isRunning) {
+            PrivacyController.stop(this)
+        }
         hinge?.stop()
         glass?.hide()
         awake?.release()
@@ -233,9 +414,18 @@ class FoldAccessibilityService : AccessibilityService() {
 
     // Unlocking by face or fingerprint sends no USER_PRESENT here, but it changes the visible
     // window. Re-checking only takes a hold released while asleep or locked; it never extends one.
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) = updateAwake()
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        updateAwake()
+        updatePrivacyShade()
+        if (PrivacyState.isRunning) {
+            PrivacyCameraService.activeInstance?.notifyUnlockedWindowEvent()
+        }
+    }
 
-    override fun onInterrupt() { glass?.hide() }
+    override fun onInterrupt() {
+        glass?.hide()
+        privacyShade?.detachImmediately()
+    }
 
     private fun traceRoute(route: String) {
         if (diagnostics && route != lastRoute) {
@@ -247,6 +437,7 @@ class FoldAccessibilityService : AccessibilityService() {
     companion object {
         @Volatile internal var isOverlayAvailable: Boolean = false
 
+        private const val TAP_OVERRIDE_MS = 5000L
         private const val TAG = "LumifoldGlass"
     }
 }

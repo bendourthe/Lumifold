@@ -1,9 +1,33 @@
 package com.lumifold.wallpaper.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.widget.Toast
 import androidx.activity.BackEventCompat
 import androidx.activity.compose.PredictiveBackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import com.lumifold.wallpaper.privacy.CalibrationResult
+import com.lumifold.wallpaper.privacy.PrivacyCalibration
+import com.lumifold.wallpaper.privacy.PrivacyController
+import com.lumifold.wallpaper.privacy.PrivacyMode
+import com.lumifold.wallpaper.privacy.PrivacyPanel
+import com.lumifold.wallpaper.privacy.PrivacyScope
+import com.lumifold.wallpaper.privacy.PrivacyStartResult
+import com.lumifold.wallpaper.privacy.PrivacyState
+import com.lumifold.wallpaper.privacy.PrivacyStatusMessage
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -149,6 +173,91 @@ fun LumifoldScreen(
     var fullSwipe by remember { mutableStateOf(WallpaperRepository.isFullSwipe(context)) }
     var pauseOnSaver by remember { mutableStateOf(WallpaperRepository.isPauseOnSaver(context)) }
     val pause = remember(refreshKey, pauseOnSaver) { MotionPolicy.currentPause(context) }
+    val privacySnapshot by PrivacyState.snapshot.collectAsState()
+    var privacyMode by remember(refreshKey) { mutableStateOf(WallpaperRepository.getPrivacyMode(context)) }
+    var privacyEnabledPref by remember(refreshKey) { mutableStateOf(WallpaperRepository.isPrivacyEnabled(context)) }
+    var showPrivacyFirstUse by rememberSaveable { mutableStateOf(false) }
+    var privacyPermissionDenied by remember { mutableStateOf(false) }
+    var privacyNoNotifNotice by remember { mutableStateOf(false) }
+    val privacyStatus = remember(refreshKey, privacySnapshot, privacyMode, privacyEnabledPref) {
+        PrivacyController.currentStatus(context)
+    }
+    val privacyChecked = remember(refreshKey, privacySnapshot, privacyMode, privacyEnabledPref) {
+        PrivacyController.isActive(context)
+    }
+    val privacyPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        val cameraGranted = grants[Manifest.permission.CAMERA] == true ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        val notifGranted = grants[Manifest.permission.POST_NOTIFICATIONS] == true ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        privacyPermissionDenied = !cameraGranted
+        privacyNoNotifNotice = cameraGranted && !notifGranted
+        if (cameraGranted) {
+            when (val res = PrivacyController.start(context, PrivacyMode.CAMERA)) {
+                is PrivacyStartResult.Started -> {
+                    privacyMode = PrivacyMode.CAMERA
+                    privacyEnabledPref = true
+                }
+                is PrivacyStartResult.Refused -> {
+                    val msg = when (res.reason) {
+                        PrivacyStatusMessage.NEEDS_ACCESSIBILITY_SERVICE -> "Enable Lumifold accessibility in Android Settings first."
+                        PrivacyStatusMessage.OPEN_APP_TO_START -> "Open Lumifold to start Privacy screen."
+                        else -> "Camera permission is required for Camera mode."
+                    }
+                    Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+    val startPrivacyFlow: (PrivacyMode) -> Unit = { targetMode ->
+        privacyMode = targetMode
+        WallpaperRepository.setPrivacyMode(context, targetMode)
+        if (targetMode == PrivacyMode.TILT) {
+            privacyPermissionDenied = false
+            privacyNoNotifNotice = false
+            when (val res = PrivacyController.start(context, PrivacyMode.TILT)) {
+                is PrivacyStartResult.Started -> privacyEnabledPref = true
+                is PrivacyStartResult.Refused -> {
+                    Toast.makeText(context, "Enable Lumifold accessibility in Android Settings first.", Toast.LENGTH_LONG).show()
+                }
+            }
+        } else {
+            val hasCamera = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+            val hasNotif = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            if (!hasCamera || !hasNotif) {
+                val toRequest = buildList {
+                    if (!hasCamera) add(Manifest.permission.CAMERA)
+                    if (!hasNotif) add(Manifest.permission.POST_NOTIFICATIONS)
+                }.toTypedArray()
+                privacyPermissionLauncher.launch(toRequest)
+            } else {
+                privacyPermissionDenied = false
+                when (val res = PrivacyController.start(context, PrivacyMode.CAMERA)) {
+                    is PrivacyStartResult.Started -> privacyEnabledPref = true
+                    is PrivacyStartResult.Refused -> {
+                        val msg = when (res.reason) {
+                            PrivacyStatusMessage.NEEDS_ACCESSIBILITY_SERVICE -> "Enable Lumifold accessibility in Android Settings first."
+                            PrivacyStatusMessage.OPEN_APP_TO_START -> "Open Lumifold to start Privacy screen."
+                            else -> "Camera permission is required for Camera mode."
+                        }
+                        Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+    }
+    if (showPrivacyFirstUse) {
+        PrivacyFirstUseDialog(
+            onDismiss = { showPrivacyFirstUse = false },
+            onSelectMode = { chosen ->
+                WallpaperRepository.setPrivacyFirstUseSeen(context)
+                showPrivacyFirstUse = false
+                startPrivacyFlow(chosen)
+            }
+        )
+    }
     val gridState = rememberLazyGridState()
     LaunchedEffect(gridState.isScrollInProgress) {
         VideoPreviewSlots.setScrolling(gridState.isScrollInProgress)
@@ -189,6 +298,7 @@ fun LumifoldScreen(
         }
     }
     LaunchedEffect(detailId) { if (detailId == null) backProgress = 0f }
+    var previewPrivacyTab by rememberSaveable { mutableStateOf(false) }
     val preview: @Composable (Modifier) -> Unit = { modifier ->
         PreviewCard(
             modifier = modifier,
@@ -197,7 +307,9 @@ fun LumifoldScreen(
             intensity = intensity,
             motion = motion,
             foldEffect = foldEffect,
-            visible = detailId == null
+            visible = detailId == null,
+            privacyTab = previewPrivacyTab,
+            onPrivacyTab = { previewPrivacyTab = it }
         )
     }
 
@@ -220,11 +332,27 @@ fun LumifoldScreen(
                     fullSwipe = it
                     WallpaperRepository.setFullSwipe(context, it)
                 },
-                symmetricInner = symmetricInner,
-                onSymmetricInner = {
-                    symmetricInner = it
-                    WallpaperRepository.setSymmetricInner(context, it)
-                }
+                privacyChecked = privacyChecked,
+                privacyStatus = privacyStatus,
+                privacyPermissionDenied = privacyPermissionDenied,
+                privacyNoNotifNotice = privacyNoNotifNotice,
+                onPrivacyToggle = { enable ->
+                    if (!enable) {
+                        PrivacyController.stop(context)
+                        privacyEnabledPref = false
+                    } else if (!WallpaperRepository.isPrivacyFirstUseSeen(context)) {
+                        showPrivacyFirstUse = true
+                    } else {
+                        startPrivacyFlow(privacyMode)
+                    }
+                },
+                onShowPrivacyGuide = { showPrivacyFirstUse = true },
+                onOpenAppSettings = {
+                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    runCatching { context.startActivity(intent) }
+                },
+                onOpenAccessibility = { openAccessibilitySettings(context) }
             )
         }
     }
@@ -272,7 +400,7 @@ fun LumifoldScreen(
                     Column(
                         Modifier.weight(0.46f).fillMaxHeight().padding(start = 20.dp, top = 12.dp, bottom = 16.dp)
                     ) {
-                        Header(hingeAngle, hasHingeSensor) { showSettings = true }
+                        Header { showSettings = true }
                         Spacer(Modifier.height(12.dp))
                         quickToggles()
                         Spacer(Modifier.height(12.dp))
@@ -299,7 +427,7 @@ fun LumifoldScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        fullSpan { Header(hingeAngle, hasHingeSensor) { showSettings = true } }
+                        fullSpan { Header { showSettings = true } }
                         fullSpan { quickToggles() }
                         fullSpan { preview(Modifier.fillMaxWidth().height(460.dp)) }
                         controls(3)
@@ -327,6 +455,12 @@ fun LumifoldScreen(
                     onPauseOnSaver = {
                         pauseOnSaver = it
                         WallpaperRepository.setPauseOnSaver(context, it)
+                    },
+                    fullSwipe = fullSwipe,
+                    symmetricInner = symmetricInner,
+                    onSymmetricInner = {
+                        symmetricInner = it
+                        WallpaperRepository.setSymmetricInner(context, it)
                     }
                 )
             }
@@ -370,14 +504,14 @@ private fun LazyGridScope.fullSpan(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Header(hingeAngle: FloatState, hasHingeSensor: Boolean, onSettings: () -> Unit) {
+private fun Header(onSettings: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
         Image(
             painter = painterResource(R.drawable.app_icon_art),
             contentDescription = null,
             modifier = Modifier.size(44.dp).clip(RoundedCornerShape(13.dp))
         )
-        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+        Column(Modifier.weight(1f).padding(start = 14.dp, end = 12.dp)) {
             Text("Lumifold", style = MaterialTheme.typography.titleLarge)
             Text(
                 "Hinge-driven wallpapers for foldables",
@@ -385,26 +519,15 @@ private fun Header(hingeAngle: FloatState, hasHingeSensor: Boolean, onSettings: 
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        IconButton(onClick = onSettings) {
-            Icon(painterResource(R.drawable.ic_settings_gear), contentDescription = "Advanced settings")
-        }
-        if (hasHingeSensor) HingePill(hingeAngle)
-    }
-}
-
-@Composable
-private fun HingePill(hingeAngle: FloatState) {
-    val angle = hingeAngle.floatValue
-    if (angle.isNaN()) return
-    Surface(
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
-            Box(Modifier.size(6.dp).background(MaterialTheme.colorScheme.secondary, CircleShape))
-            Spacer(Modifier.width(8.dp))
-            Text("Hinge ${angle.roundToInt()}\u00B0", style = MaterialTheme.typography.labelLarge)
+        FilledTonalIconButton(
+            onClick = onSettings,
+            modifier = Modifier.size(44.dp)
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_settings_gear),
+                contentDescription = "Advanced settings",
+                modifier = Modifier.size(22.dp)
+            )
         }
     }
 }
@@ -420,38 +543,120 @@ private fun PreviewCard(
     intensity: Float,
     motion: Boolean,
     foldEffect: Boolean,
-    visible: Boolean
+    visible: Boolean,
+    privacyTab: Boolean,
+    onPrivacyTab: (Boolean) -> Unit
 ) {
+    var privacyOpen by remember { mutableStateOf(false) }
+    var privacyAngleDeg by remember { mutableFloatStateOf(0f) }
+    var privacyDim by remember { mutableFloatStateOf(0f) }
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
-        Box(
+        Column(
             Modifier
                 .fillMaxSize()
                 .background(Brush.radialGradient(listOf(Color(0xFF1A2036), Color(0xFF0C0E14)), radius = 900f))
         ) {
-            AndroidView(
-                factory = { ctx ->
-                    FoldPreviewView(ctx).apply {
-                        flat = false
-                        handleTouches = false
-                        setAutoPlay(true)
+            // Non-overlapping top tab switcher.
+            Box(
+                Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = Color(0xAA10131C),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
+                ) {
+                    Row(Modifier.padding(3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        PreviewTabChip("Fold effect", selected = !privacyTab) { onPrivacyTab(false) }
+                        PreviewTabChip("Privacy screen", selected = privacyTab) { onPrivacyTab(true) }
                     }
-                },
-                update = { view ->
-                    view.flat = false
-                    view.handleTouches = false
-                    if (!view.isAutoPlaying) view.setAutoPlay(true)
-                    view.setWallpaper(item)
-                    view.setEffect(effect, intensity, motion, foldEffect)
-                    view.visibility = if (visible) android.view.View.VISIBLE else android.view.View.INVISIBLE
-                },
-                modifier = Modifier.fillMaxSize()
-            )
+                }
+            }
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                AndroidView(
+                    factory = { ctx ->
+                        FoldPreviewView(ctx).apply {
+                            flat = false
+                            handleTouches = false
+                            privacyDemo = privacyTab
+                            onPrivacyStateChanged = { open, deg, dim ->
+                                privacyOpen = open
+                                privacyAngleDeg = deg
+                                privacyDim = dim
+                            }
+                            setAutoPlay(true)
+                        }
+                    },
+                    update = { view ->
+                        view.flat = false
+                        view.handleTouches = false
+                        view.privacyDemo = privacyTab
+                        view.onPrivacyStateChanged = { open, deg, dim ->
+                            privacyOpen = open
+                            privacyAngleDeg = deg
+                            privacyDim = dim
+                        }
+                        if (!view.isAutoPlaying) view.setAutoPlay(true)
+                        view.setWallpaper(item)
+                        view.setEffect(effect, intensity, motion, foldEffect)
+                        view.visibility = if (visible) android.view.View.VISIBLE else android.view.View.INVISIBLE
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+            if (privacyTab) {
+                val panelLabel = if (privacyOpen) "Open" else "Folded"
+                val stateLabel = when {
+                    privacyDim <= 0.02f -> "Clear"
+                    privacyDim < 0.80f -> "Dimming"
+                    else -> "Private"
+                }
+                Column(
+                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = Color(0xAA10131C),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
+                    ) {
+                        Text(
+                            "$panelLabel \u00B7 ${privacyAngleDeg.roundToInt()}\u00B0 \u00B7 $stateLabel",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                        )
+                    }
+                    Text(
+                        "Touching the screen wakes it up and resets the baseline position.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White.copy(alpha = 0.72f)
+                    )
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun PreviewTabChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    Surface(
+        shape = CircleShape,
+        color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+        modifier = Modifier.clip(CircleShape).clickable(onClick = onClick)
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (selected) MaterialTheme.colorScheme.onPrimary else Color.White.copy(alpha = 0.78f),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+        )
     }
 }
 
@@ -499,7 +704,10 @@ private fun SettingsPage(
     measuredOpen: Float,
     measuredClose: Float,
     pauseOnSaver: Boolean,
-    onPauseOnSaver: (Boolean) -> Unit
+    onPauseOnSaver: (Boolean) -> Unit,
+    fullSwipe: Boolean,
+    symmetricInner: Boolean,
+    onSymmetricInner: (Boolean) -> Unit
 ) {
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
         Column(
@@ -516,7 +724,8 @@ private fun SettingsPage(
             TuningCard(
                 effect, intensity, onIntensity, onIntensityDone,
                 hingeAngle, hasHingeSensor, measuredOpen, measuredClose,
-                pauseOnSaver, onPauseOnSaver
+                pauseOnSaver, onPauseOnSaver,
+                fullSwipe, symmetricInner, onSymmetricInner
             )
             Spacer(Modifier.height(24.dp))
         }
@@ -654,8 +863,14 @@ private fun QuickToggles(
     pause: MotionPolicy.Pause,
     fullSwipe: Boolean,
     onFullSwipe: (Boolean) -> Unit,
-    symmetricInner: Boolean,
-    onSymmetricInner: (Boolean) -> Unit
+    privacyChecked: Boolean,
+    privacyStatus: PrivacyStatusMessage,
+    privacyPermissionDenied: Boolean,
+    privacyNoNotifNotice: Boolean,
+    onPrivacyToggle: (Boolean) -> Unit,
+    onShowPrivacyGuide: () -> Unit,
+    onOpenAppSettings: () -> Unit,
+    onOpenAccessibility: () -> Unit
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
         QuickToggle(
@@ -665,6 +880,28 @@ private fun QuickToggles(
             onChange = onFoldEffect,
             modifier = Modifier.weight(1f)
         )
+        QuickToggle(
+            title = "Full swipe",
+            status = if (fullSwipe) "Both screens" else "Moving half only",
+            checked = fullSwipe,
+            onChange = onFullSwipe,
+            modifier = Modifier.weight(1f)
+        )
+    }
+    val privacySubtitle = when (privacyStatus) {
+        PrivacyStatusMessage.RUNNING_TILT -> "On, Tilt mode"
+        PrivacyStatusMessage.RUNNING -> "On, Camera mode"
+        PrivacyStatusMessage.PAUSED_USER -> "Paused"
+        PrivacyStatusMessage.PAUSED_CAMERA_IN_USE -> "Paused, camera busy"
+        PrivacyStatusMessage.PAUSED_THERMAL -> "Paused, warm"
+        PrivacyStatusMessage.PAUSED_NO_OVERLAY -> "Paused, no overlay"
+        PrivacyStatusMessage.STOPPED_TAP_TO_RESUME -> "Tap to resume"
+        PrivacyStatusMessage.NEEDS_CAMERA_PERMISSION -> "Needs Camera"
+        PrivacyStatusMessage.NEEDS_ACCESSIBILITY_SERVICE -> "Needs Accessibility"
+        PrivacyStatusMessage.OPEN_APP_TO_START -> "Open app to start"
+        PrivacyStatusMessage.OFF -> "Off, angle dim"
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
         QuickToggle(
             title = "Live effect",
             status = when {
@@ -676,27 +913,40 @@ private fun QuickToggles(
             onChange = onMotion,
             modifier = Modifier.weight(1f)
         )
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
         QuickToggle(
-            title = "Full swipe",
-            status = if (fullSwipe) "Both screens" else "Moving half only",
-            checked = fullSwipe,
-            onChange = onFullSwipe,
+            title = "Privacy screen",
+            status = privacySubtitle,
+            checked = privacyChecked,
+            onChange = onPrivacyToggle,
             modifier = Modifier.weight(1f)
         )
-        // Full swipe replaces the inner screen's per-effect fold, so the mirror has nothing to change.
-        QuickToggle(
-            title = "Mirror effect",
-            status = when {
-                fullSwipe -> "Off with Full swipe"
-                symmetricInner -> "Both halves move"
-                else -> "Left half only"
-            },
-            checked = symmetricInner && !fullSwipe,
-            onChange = onSymmetricInner,
-            modifier = Modifier.weight(1f),
-            enabled = !fullSwipe
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+        Text(
+            "Touching the screen wakes it up and resets the baseline position.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
+        TextButton(onClick = onShowPrivacyGuide, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) {
+            Text("How it works")
+        }
+    }
+    if (privacyPermissionDenied) {
+        TextButton(onClick = onOpenAppSettings, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
+            Text("Camera permission denied. Open App settings to allow it.")
+        }
+    } else if (privacyStatus == PrivacyStatusMessage.NEEDS_ACCESSIBILITY_SERVICE) {
+        TextButton(onClick = onOpenAccessibility, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
+            Text("Enable Lumifold accessibility in Android Settings to use Privacy screen.")
+        }
+    }
+    if (privacyNoNotifNotice) {
+        Text(
+            "Notifications are off: Privacy screen still runs, but Pause and Stop notification actions are hidden.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 4.dp)
         )
     }
 }
@@ -720,6 +970,29 @@ private fun QuickToggle(title: String, status: String, checked: Boolean, onChang
 }
 
 @Composable
+private fun SettingsSectionCard(
+    title: String,
+    content: @Composable () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(Modifier.height(10.dp))
+            content()
+        }
+    }
+}
+
+@Composable
 private fun TuningCard(
     effect: OpeningEffect,
     intensity: Float,
@@ -730,15 +1003,16 @@ private fun TuningCard(
     measuredOpen: Float,
     measuredClose: Float,
     pauseOnSaver: Boolean,
-    onPauseOnSaver: (Boolean) -> Unit
+    onPauseOnSaver: (Boolean) -> Unit,
+    fullSwipe: Boolean,
+    symmetricInner: Boolean,
+    onSymmetricInner: (Boolean) -> Unit
 ) {
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+        SettingsSectionCard(title = "Folding") {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).padding(end = 12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -773,19 +1047,331 @@ private fun TuningCard(
                 checked = pauseOnSaver,
                 onChange = onPauseOnSaver
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(vertical = 6.dp))
+            SwitchRow(
+                title = "Mirror effect",
+                body = when {
+                    fullSwipe -> "Off while Full swipe is on."
+                    symmetricInner -> "On. Both halves of the inner display move symmetrically."
+                    else -> "Off. Only the left half moves, matching the iPhone Duo."
+                },
+                checked = symmetricInner && !fullSwipe,
+                onChange = onSymmetricInner,
+                enabled = !fullSwipe
+            )
+        }
+
+        SettingsSectionCard(title = "Privacy screen") {
+            PrivacySettingsSection()
+        }
+
+        SettingsSectionCard(title = "Permissions & Android settings") {
             AppGlassRow()
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(vertical = 6.dp))
             FoldSettingRow()
-            Spacer(Modifier.height(10.dp))
-            Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp)) {
-                    Text("DIAGNOSTICS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(6.dp))
-                    HingeDiagnostic(hingeAngle, hasHingeSensor)
-                    DiagnosticLine("Screen switch when opening", formatMeasured(measuredOpen))
-                    DiagnosticLine("Screen switch when closing", formatMeasured(measuredClose))
+        }
+
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                Text("DIAGNOSTICS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(6.dp))
+                HingeDiagnostic(hingeAngle, hasHingeSensor)
+                DiagnosticLine("Screen switch when opening", formatMeasured(measuredOpen))
+                DiagnosticLine("Screen switch when closing", formatMeasured(measuredClose))
+            }
+        }
+    }
+}
+
+@Composable
+private fun PrivacyAngleDiagram(modifier: Modifier = Modifier) {
+    val primary = MaterialTheme.colorScheme.primary
+    val surfaceHigh = MaterialTheme.colorScheme.surfaceContainerHighest
+    val onSurface = MaterialTheme.colorScheme.onSurface
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(110.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+    ) {
+        val cx = size.width * 0.5f
+        val phoneY = size.height * 0.78f
+        val coneR = size.height * 0.68f
+
+        // Outer dark privacy zone (wide angles)
+        drawArc(
+            color = onSurface.copy(alpha = 0.14f),
+            startAngle = 195f,
+            sweepAngle = 150f,
+            useCenter = true,
+            topLeft = Offset(cx - coneR, phoneY - coneR),
+            size = Size(coneR * 2f, coneR * 2f)
+        )
+        // Middle progressive-fade zone
+        drawArc(
+            color = primary.copy(alpha = 0.22f),
+            startAngle = 225f,
+            sweepAngle = 90f,
+            useCenter = true,
+            topLeft = Offset(cx - coneR, phoneY - coneR),
+            size = Size(coneR * 2f, coneR * 2f)
+        )
+        // Center clear viewing cone (0% dim)
+        drawArc(
+            color = primary.copy(alpha = 0.48f),
+            startAngle = 248f,
+            sweepAngle = 44f,
+            useCenter = true,
+            topLeft = Offset(cx - coneR, phoneY - coneR),
+            size = Size(coneR * 2f, coneR * 2f)
+        )
+        // Phone body at bottom center
+        val phoneW = 68.dp.toPx()
+        val phoneH = 10.dp.toPx()
+        drawRoundRect(
+            color = onSurface,
+            topLeft = Offset(cx - phoneW / 2f, phoneY - phoneH / 2f),
+            size = Size(phoneW, phoneH),
+            cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
+        )
+        // Viewer dot at top center
+        drawCircle(
+            color = primary,
+            radius = 7.dp.toPx(),
+            center = Offset(cx, phoneY - coneR * 0.85f)
+        )
+        drawCircle(
+            color = surfaceHigh,
+            radius = 3.dp.toPx(),
+            center = Offset(cx, phoneY - coneR * 0.85f)
+        )
+        // Guide arc outline
+        val outline = Path().apply {
+            moveTo(cx, phoneY)
+            lineTo(cx - coneR * 0.37f, phoneY - coneR * 0.93f)
+            moveTo(cx, phoneY)
+            lineTo(cx + coneR * 0.37f, phoneY - coneR * 0.93f)
+        }
+        drawPath(outline, color = primary.copy(alpha = 0.7f), style = Stroke(width = 1.5.dp.toPx()))
+    }
+}
+
+@Composable
+private fun PrivacyGuideCard(title: String, body: String) {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(body, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun PrivacyFirstUseDialog(
+    onDismiss: () -> Unit,
+    onSelectMode: (PrivacyMode) -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("How Privacy Screen Works") },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                PrivacyAngleDiagram()
+                PrivacyGuideCard(
+                    title = "1. Gradual Dimming & Tap to Restore",
+                    body = "Your screen stays crystal clear straight ahead and fades progressively darker as the viewing angle widens. Tap anywhere on the screen to restore full brightness immediately."
+                )
+                PrivacyGuideCard(
+                    title = "2. Tilt Mode (No Camera, Low Battery)",
+                    body = "Uses the phone's 3D motion sensor re-anchored on every tap. Zero camera use, no green dot, and negligible battery drain. Does not detect onlookers if the phone stays still."
+                )
+                PrivacyGuideCard(
+                    title = "3. Camera Mode (Face Angle & Onlookers)",
+                    body = "Uses the front camera on device only (no images stored or sent). Adaptive FPS drops to ~2 fps while you hold still to save battery, but keeps Android's green camera indicator visible and uses extra battery."
+                )
+                Text(
+                    "Limit: Software cannot narrow hardware pixel angles. For true optical side-angle blocking while you look at the screen, use a physical louver privacy film.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        confirmButton = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.End) {
+                Button(onClick = { onSelectMode(PrivacyMode.TILT) }) {
+                    Text("Use Tilt mode (no camera)")
                 }
+                OutlinedButton(onClick = { onSelectMode(PrivacyMode.CAMERA) }) {
+                    Text("Use Camera mode")
+                }
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Not now") } }
+    )
+}
+
+@Composable
+private fun PrivacySettingsSection() {
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    val privacySnapshot by PrivacyState.snapshot.collectAsState()
+    var mode by remember { mutableStateOf(WallpaperRepository.getPrivacyMode(context)) }
+    var scope by remember { mutableStateOf(WallpaperRepository.getPrivacyScope(context)) }
+    var sensitivityLevel by remember { mutableFloatStateOf(WallpaperRepository.getPrivacySensitivityLevel(context)) }
+    var delayMs by remember { mutableFloatStateOf(WallpaperRepository.getPrivacyHideDelayMs(context).toFloat()) }
+    var hideOnOnlooker by remember { mutableStateOf(WallpaperRepository.isPrivacyHideOnOnlooker(context)) }
+    var calibrating by remember { mutableStateOf(false) }
+    var calMessage by remember { mutableStateOf<String?>(null) }
+
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            "Detection mode: Tilt uses zero camera and minimal battery; Camera tracks your actual face angle and onlookers with Adaptive FPS.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = mode == PrivacyMode.TILT,
+                onClick = {
+                    mode = PrivacyMode.TILT
+                    val wasOn = PrivacyController.isActive(context)
+                    WallpaperRepository.setPrivacyMode(context, PrivacyMode.TILT)
+                    if (wasOn) PrivacyController.start(context, PrivacyMode.TILT)
+                },
+                label = { Text("Tilt (no camera)") }
+            )
+            FilterChip(
+                selected = mode == PrivacyMode.CAMERA,
+                onClick = {
+                    mode = PrivacyMode.CAMERA
+                    val wasOn = PrivacyController.isActive(context)
+                    WallpaperRepository.setPrivacyMode(context, PrivacyMode.CAMERA)
+                    if (wasOn) {
+                        val res = PrivacyController.start(context, PrivacyMode.CAMERA)
+                        if (res is PrivacyStartResult.Refused) {
+                            Toast.makeText(context, "Toggle Privacy screen on the home page to grant Camera permission.", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                },
+                label = { Text("Camera (face)") }
+            )
+        }
+        Text(
+            "Panels: Both gates whichever panel is lit, since this phone lights one display at a time.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("INNER" to "Inner only", "COVER" to "Cover only", "BOTH" to "Both").forEach { (key, label) ->
+                FilterChip(
+                    selected = scope == key,
+                    onClick = {
+                        scope = key
+                        WallpaperRepository.setPrivacyScope(context, key)
+                    },
+                    label = { Text(label) }
+                )
+            }
+        }
+        val clearDeg = (32f - sensitivityLevel * 24f).roundToInt()
+        val fullDeg = (68f - sensitivityLevel * 40f).roundToInt()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Angle sensitivity", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Text("${(sensitivityLevel * 100).roundToInt()}%", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        }
+        Text(
+            "Higher sensitivity dims sooner as you tilt (starts at ${clearDeg}\u00B0, fully private by ${fullDeg}\u00B0).",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Slider(
+            value = sensitivityLevel,
+            onValueChange = {
+                sensitivityLevel = it
+                WallpaperRepository.setPrivacySensitivityLevel(context, it)
+            },
+            valueRange = 0f..1f,
+            colors = SliderDefaults.colors(inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest)
+        )
+        if (mode == PrivacyMode.CAMERA) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Look-away delay", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Text("${"%.1f".format(delayMs / 1000f)} s", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            }
+            Slider(
+                value = delayMs,
+                onValueChange = { delayMs = it },
+                onValueChangeFinished = { WallpaperRepository.setPrivacyHideDelayMs(context, delayMs.toLong()) },
+                valueRange = 200f..1000f,
+                steps = 7,
+                colors = SliderDefaults.colors(inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest)
+            )
+            SwitchRow(
+                title = "Hide when someone else looks",
+                body = if (hideOnOnlooker) "On. Blacks out when a second face turns toward the screen."
+                    else "Off. Only dims when you look away or leave.",
+                checked = hideOnOnlooker,
+                onChange = {
+                    hideOnOnlooker = it
+                    WallpaperRepository.setPrivacyHideOnOnlooker(context, it)
+                }
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedButton(
+                    enabled = !calibrating && privacySnapshot.running,
+                    onClick = {
+                        calibrating = true
+                        calMessage = "Look at the center of the screen for 2 seconds..."
+                        coroutineScope.launch {
+                            val panel = PrivacyState.snapshot.value.faceSummary.panel
+                            val cal = PrivacyCalibration(panel)
+                            val endAt = android.os.SystemClock.uptimeMillis() + PrivacyCalibration.DURATION_MS
+                            while (android.os.SystemClock.uptimeMillis() < endAt) {
+                                cal.addSample(PrivacyState.snapshot.value.faceSummary)
+                                delay(120L)
+                            }
+                            calMessage = when (val res = cal.finish()) {
+                                is CalibrationResult.Success -> {
+                                    WallpaperRepository.setPrivacyCalibration(
+                                        context,
+                                        inner = res.panel == PrivacyPanel.INNER,
+                                        yawDeg = res.yawDeg,
+                                        pitchDeg = res.pitchDeg
+                                    )
+                                    "Saved ${res.panel.name.lowercase()} calibration (yaw ${"%.1f".format(res.yawDeg)}, pitch ${"%.1f".format(res.pitchDeg)})."
+                                }
+                                is CalibrationResult.Rejected -> res.message
+                            }
+                            calibrating = false
+                        }
+                    }
+                ) { Text(if (calibrating) "Calibrating..." else "Calibrate") }
+                TextButton(onClick = {
+                    WallpaperRepository.resetPrivacyCalibration(context)
+                    calMessage = "Calibration reset to 0 degrees for both panels."
+                }) { Text("Reset") }
+            }
+            if (!privacySnapshot.running) {
+                Text(
+                    "Turn Privacy screen on in Camera mode to calibrate.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            calMessage?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             }
         }
     }
@@ -943,10 +1529,14 @@ private fun DiagnosticLine(label: String, value: String) {
 }
 
 @Composable
-private fun SwitchRow(title: String, body: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun SwitchRow(title: String, body: String, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(vertical = 6.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .alpha(if (enabled) 1f else 0.5f)
+            .clickable(enabled = enabled) { onChange(!checked) }
+            .padding(vertical = 6.dp)
     ) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall)

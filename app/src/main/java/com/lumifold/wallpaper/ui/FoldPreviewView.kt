@@ -23,6 +23,7 @@ import com.lumifold.wallpaper.model.OpeningEffect
 import com.lumifold.wallpaper.model.WallpaperItem
 import com.lumifold.wallpaper.model.WallpaperRepository
 import com.lumifold.wallpaper.model.WallpaperSource
+import com.lumifold.wallpaper.privacy.PrivacyPolicy
 import com.lumifold.wallpaper.render.FoldOptics
 import com.lumifold.wallpaper.render.SurfaceSpec
 import com.lumifold.wallpaper.render.ClipSource
@@ -33,6 +34,7 @@ import com.lumifold.wallpaper.service.FoldWallpaperService
 import com.lumifold.wallpaper.service.VideoCache
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.max
@@ -49,6 +51,23 @@ class FoldPreviewView(context: Context) : View(context) {
 
     var onAngleChanged: ((Float) -> Unit)? = null
     var onAutoPlayChanged: ((Boolean) -> Unit)? = null
+    var onPrivacyStateChanged: ((Boolean, Float, Float) -> Unit)? = null
+
+    /** Shows the 3D phone demonstrating Privacy screen dimming folded (yaw + pitch), then unfolded (yaw + pitch). */
+    var privacyDemo = false
+        set(value) {
+            if (field == value) return
+            field = value
+            privacyStartMs = SystemClock.uptimeMillis()
+            privacyDimAlpha = 0f
+            camera = null
+            invalidate()
+        }
+
+    private var privacyStartMs = SystemClock.uptimeMillis()
+    private var privacyDimAlpha = 0f
+    private var lastReportedPrivacyDeg = Float.NaN
+    private var lastReportedPrivacyOpen = false
 
     /** Hinge angle at which the simulated system switches from the cover to the inner display. */
     var handoffAngle = 90f
@@ -108,12 +127,18 @@ class FoldPreviewView(context: Context) : View(context) {
     private var eyeWorld = Vec(0.5f, 0f, 6f)
     private var camera: Camera3? = null
     private var cameraOpen = Float.NaN
+    private var cameraOrbitYaw = Float.NaN
+    private var cameraOrbitPitch = Float.NaN
 
     /** The camera for this view size and opening, rebuilt only when either changes. */
-    private fun cameraFor(open: Float): Camera3 {
-        camera?.let { if (it.w == width.toFloat() && it.h == height.toFloat() && cameraOpen == open) return it }
+    private fun cameraFor(open: Float, orbitYawDeg: Float = Float.NaN, orbitPitchDeg: Float = Float.NaN): Camera3 {
+        val sameYaw = (orbitYawDeg.isNaN() && cameraOrbitYaw.isNaN()) || cameraOrbitYaw == orbitYawDeg
+        val samePitch = (orbitPitchDeg.isNaN() && cameraOrbitPitch.isNaN()) || cameraOrbitPitch == orbitPitchDeg
+        camera?.let { if (it.w == width.toFloat() && it.h == height.toFloat() && cameraOpen == open && sameYaw && samePitch) return it }
         cameraOpen = open
-        return Camera3(width.toFloat(), height.toFloat(), open).also { camera = it }
+        cameraOrbitYaw = orbitYawDeg
+        cameraOrbitPitch = orbitPitchDeg
+        return Camera3(width.toFloat(), height.toFloat(), open, orbitYawDeg, orbitPitchDeg).also { camera = it }
     }
 
     fun setWallpaper(next: WallpaperItem) {
@@ -386,6 +411,77 @@ class FoldPreviewView(context: Context) : View(context) {
             }
             return
         }
+        if (privacyDemo) {
+            val t = ((SystemClock.uptimeMillis() - privacyStartMs) % PRIVACY_CYCLE_MS) / 1000f
+            val demoAngle: Float
+            val yawDeg: Float
+            val pitchDeg: Float
+            when {
+                // 0-3 s: folded, left/right yaw sweep
+                t < 3.0f -> {
+                    demoAngle = 0f
+                    yawDeg = sin((t / 3.0f) * 2f * Math.PI.toFloat()) * PRIVACY_MAX_YAW_DEG
+                    pitchDeg = 0f
+                }
+                // 3-6 s: folded, up/down pitch sweep
+                t < 6.0f -> {
+                    demoAngle = 0f
+                    yawDeg = 0f
+                    pitchDeg = sin(((t - 3.0f) / 3.0f) * 2f * Math.PI.toFloat()) * PRIVACY_MAX_PITCH_DEG
+                }
+                // 6-7.5 s: smooth unfold while straight-on
+                t < 7.5f -> {
+                    demoAngle = smooth((t - 6.0f) / 1.5f) * 180f
+                    yawDeg = 0f
+                    pitchDeg = 0f
+                }
+                // 7.5-10.5 s: unfolded, left/right yaw sweep
+                t < 10.5f -> {
+                    demoAngle = 180f
+                    yawDeg = sin(((t - 7.5f) / 3.0f) * 2f * Math.PI.toFloat()) * PRIVACY_MAX_YAW_DEG
+                    pitchDeg = 0f
+                }
+                // 10.5-13.0 s: unfolded, up/down pitch sweep
+                t < 13.0f -> {
+                    demoAngle = 180f
+                    yawDeg = 0f
+                    pitchDeg = sin(((t - 10.5f) / 2.5f) * 2f * Math.PI.toFloat()) * PRIVACY_MAX_PITCH_DEG
+                }
+                // 13.0-14.0 s: smooth fold shut
+                else -> {
+                    demoAngle = (1f - smooth((t - 13.0f) / 1.0f)) * 180f
+                    yawDeg = 0f
+                    pitchDeg = 0f
+                }
+            }
+            val viewDeg = max(abs(yawDeg), abs(pitchDeg))
+            val (clearDeg, fullDeg) = WallpaperRepository.privacyTiltAngles(context)
+            privacyDimAlpha = if (demoAngle in 1f..179f) 0f else PrivacyPolicy.smoothAngleDim(viewDeg, clearDeg, fullDeg)
+            val isOpen = demoAngle >= 90f
+            if (lastReportedPrivacyDeg.isNaN() || abs(viewDeg - lastReportedPrivacyDeg) >= 1f || isOpen != lastReportedPrivacyOpen) {
+                lastReportedPrivacyDeg = viewDeg
+                lastReportedPrivacyOpen = isOpen
+                onPrivacyStateChanged?.invoke(isOpen, viewDeg, privacyDimAlpha)
+            }
+            val prevAngle = angle
+            angle = demoAngle
+            val a = Math.toRadians(demoAngle.toDouble()).toFloat()
+            val cam = cameraFor(smooth(demoAngle / 180f), orbitYawDeg = yawDeg, orbitPitchDeg = pitchDeg)
+            eyeWorld = cam.eye
+            drawShadow(canvas, cam, a)
+            if (demoAngle >= 179.5f) {
+                // Single seamless inner screen surface with zero center seam or double-alpha overlap.
+                drawUnfoldedPrivacyPhone(canvas, cam, a)
+            } else {
+                drawBackLeaf(canvas, cam)
+                drawMovingLeaf(canvas, cam, a)
+                drawCrease(canvas, cam, a)
+            }
+            angle = prevAngle
+            if (!VideoPreviewSlots.scrolling) postInvalidateOnAnimation()
+            return
+        }
+        privacyDimAlpha = 0f
         if (isAutoPlaying && !VideoPreviewSlots.scrolling) updateAngle(timelineAngle(SystemClock.uptimeMillis() - playStartMs))
 
         val a = Math.toRadians(angle.toDouble()).toFloat()
@@ -490,9 +586,23 @@ class FoldPreviewView(context: Context) : View(context) {
     }
 
     /** Pinhole camera in front of and slightly above the phone, tracking toward the hinge. */
-    private inner class Camera3(val w: Float, val h: Float, open: Float) {
+    private inner class Camera3(
+        val w: Float,
+        val h: Float,
+        open: Float,
+        orbitYawDeg: Float = Float.NaN,
+        orbitPitchDeg: Float = Float.NaN
+    ) {
         val target = Vec(lerp(0.5f, 0f, open), 0f, 0f)
-        val eye = target + Vec(2.1f, 1.65f, 8.2f)
+        val eye = if (orbitYawDeg.isNaN()) {
+            target + Vec(2.1f, 1.65f, 8.2f)
+        } else {
+            val yawRad = Math.toRadians(orbitYawDeg.toDouble()).toFloat()
+            val pitchRad = Math.toRadians((if (orbitPitchDeg.isNaN()) 0f else orbitPitchDeg).toDouble()).toFloat()
+            val dist = 8.4f
+            val horiz = dist * cos(pitchRad)
+            target + Vec(horiz * sin(yawRad), dist * sin(pitchRad), horiz * cos(yawRad))
+        }
         private val f = (target - eye).norm()
         private val r = f.cross(Vec(0f, 1f, 0f)).norm()
         private val u = r.cross(f)
@@ -646,6 +756,29 @@ class FoldPreviewView(context: Context) : View(context) {
         }
     }
 
+    /** Draws the flat unfolded phone as one continuous glass surface so privacy dimming has no center seam. */
+    private fun drawUnfoldedPrivacyPhone(canvas: Canvas, cam: Camera3, a: Float) {
+        val top = BODY_H * 0.5f
+        drawChassis(canvas, cam, 0f, false)
+        drawChassis(canvas, cam, a, true)
+        drawHinge(canvas, cam)
+
+        val hw = 1f - BEZEL
+        val m = mapRect(
+            cam, INNER_W, INNER_H,
+            Vec(-hw, INNER_WH * 0.5f, 0f), Vec(hw, INNER_WH * 0.5f, 0f),
+            Vec(hw, -INNER_WH * 0.5f, 0f), Vec(-hw, -INNER_WH * 0.5f, 0f)
+        )
+        canvas.withMatrix(m) {
+            val k = INNER_W / (2f * hw)
+            rect.set(INNER_W * 0.5f - k, (INNER_WH * 0.5f - top) * k, INNER_W * 0.5f + k, (INNER_WH * 0.5f + top) * k)
+            drawRim(this, rect, CORNER * k, CORNER * k)
+            rect.set(0f, 0f, INNER_W, INNER_H)
+            drawScreen(this, rect, SCREEN_CORNER * k, SCREEN_CORNER * k, true, innerShader, innerSpec())
+            drawCamera(this, INNER_W - 42f, 34f, 7f)
+        }
+    }
+
     private fun drawBackLeaf(canvas: Canvas, cam: Camera3) {
         val top = BODY_H * 0.5f
         drawChassis(canvas, cam, 0f, false)
@@ -768,6 +901,11 @@ class FoldPreviewView(context: Context) : View(context) {
                 )
                 screenPaint.shader = ws.shader
                 drawRect(0f, 0f, spec.width.toFloat(), spec.height.toFloat(), screenPaint)
+                if (privacyDemo && privacyDimAlpha > 0.005f) {
+                    offPaint.shader = null
+                    offPaint.color = Color.argb((privacyDimAlpha * 255f).toInt().coerceIn(0, 255), 0, 0, 0)
+                    drawRect(0f, 0f, spec.width.toFloat(), spec.height.toFloat(), offPaint)
+                }
             } else {
                 offPaint.shader = LinearGradient(
                     r.left, r.top, r.right, r.bottom,
@@ -822,6 +960,9 @@ class FoldPreviewView(context: Context) : View(context) {
 
         const val PERIOD_MS = 7_800L
         const val TEX_W = 1024
+        const val PRIVACY_CYCLE_MS = 14_000L
+        const val PRIVACY_MAX_YAW_DEG = 54f
+        const val PRIVACY_MAX_PITCH_DEG = 46f
 
         const val BEZEL = 0.025f
         const val THICK = 5.0f / 75.2f

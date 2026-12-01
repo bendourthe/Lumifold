@@ -4,6 +4,9 @@ kotlin = "2.4.21"
 coreKtx = "1.19.1"
 activity = "1.13.0"
 composeBom = "2026.09.00"
+camerax = "1.4.2"
+lifecycle = "2.8.7"
+mlkitFaceDetection = "16.1.7"
 junit = "4.13.2"
 
 [libraries]
@@ -13,6 +16,11 @@ androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", versi
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+androidx-camera-core = { group = "androidx.camera", name = "camera-core", version.ref = "camerax" }
+androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camerax" }
+androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
+androidx-lifecycle-service = { group = "androidx.lifecycle", name = "lifecycle-service", version.ref = "lifecycle" }
+mlkit-face-detection = { group = "com.google.mlkit", name = "face-detection", version.ref = "mlkitFaceDetection" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]

@@ -23,6 +23,18 @@ object WallpaperRepository {
     const val KEY_INNER_H = "pref_inner_natural_h"
     const val KEY_COVER_W = "pref_cover_natural_w"
     const val KEY_COVER_H = "pref_cover_natural_h"
+    const val KEY_PRIVACY_ENABLED = "pref_privacy_enabled"
+    const val KEY_PRIVACY_MODE = "pref_privacy_mode"
+    const val KEY_PRIVACY_SCOPE = "pref_privacy_scope"
+    const val KEY_PRIVACY_SENSITIVITY = "pref_privacy_sensitivity"
+    const val KEY_PRIVACY_SENSITIVITY_LEVEL = "pref_privacy_sensitivity_level"
+    const val KEY_PRIVACY_HIDE_DELAY_MS = "pref_privacy_hide_delay_ms"
+    const val KEY_PRIVACY_HIDE_ON_ONLOOKER = "pref_privacy_hide_on_onlooker"
+    const val KEY_PRIVACY_CAL_YAW_INNER = "pref_privacy_cal_yaw_inner"
+    const val KEY_PRIVACY_CAL_PITCH_INNER = "pref_privacy_cal_pitch_inner"
+    const val KEY_PRIVACY_CAL_YAW_COVER = "pref_privacy_cal_yaw_cover"
+    const val KEY_PRIVACY_CAL_PITCH_COVER = "pref_privacy_cal_pitch_cover"
+    const val KEY_PRIVACY_FIRST_USE_SEEN = "pref_privacy_first_use_seen"
 
     const val DEFAULT_WALLPAPER_ID = "duo_ribbons"
     const val DEFAULT_INTENSITY = 1.0f
@@ -1362,4 +1374,127 @@ object WallpaperRepository {
     /** Hinge angle at which the system last switched inner to cover, or NaN if never seen. */
     fun getMeasuredCloseSwitch(context: Context): Float =
         getPrefs(context).getFloat(KEY_MEASURED_CLOSE_SWITCH, Float.NaN)
+
+    fun isPrivacyEnabled(context: Context): Boolean =
+        getPrefs(context).getBoolean(KEY_PRIVACY_ENABLED, false)
+
+    fun setPrivacyEnabled(context: Context, enabled: Boolean) {
+        getPrefs(context).edit { putBoolean(KEY_PRIVACY_ENABLED, enabled) }
+    }
+
+    fun getPrivacyMode(context: Context): com.lumifold.wallpaper.privacy.PrivacyMode =
+        com.lumifold.wallpaper.privacy.PrivacyMode.fromKey(getPrefs(context).getString(KEY_PRIVACY_MODE, null))
+
+    fun setPrivacyMode(context: Context, mode: com.lumifold.wallpaper.privacy.PrivacyMode) {
+        getPrefs(context).edit { putString(KEY_PRIVACY_MODE, mode.key) }
+    }
+
+    fun getPrivacyScope(context: Context): String =
+        getPrefs(context).getString(KEY_PRIVACY_SCOPE, "BOTH") ?: "BOTH"
+
+    fun setPrivacyScope(context: Context, scope: String) {
+        getPrefs(context).edit { putString(KEY_PRIVACY_SCOPE, scope) }
+    }
+
+    fun getPrivacySensitivity(context: Context): String =
+        getPrefs(context).getString(KEY_PRIVACY_SENSITIVITY, "NORMAL") ?: "NORMAL"
+
+    fun setPrivacySensitivity(context: Context, sensitivity: String) {
+        getPrefs(context).edit { putString(KEY_PRIVACY_SENSITIVITY, sensitivity) }
+    }
+
+    /** Continuous privacy sensitivity in `0f..1f` (`0f` = gentle/wide, `1f` = strong/tight, default `0.6f`). */
+    fun getPrivacySensitivityLevel(context: Context): Float {
+        val prefs = getPrefs(context)
+        if (prefs.contains(KEY_PRIVACY_SENSITIVITY_LEVEL)) {
+            return prefs.getFloat(KEY_PRIVACY_SENSITIVITY_LEVEL, 0.6f).coerceIn(0f, 1f)
+        }
+        return when (getPrivacySensitivity(context)) {
+            "NARROW" -> 0.85f
+            "WIDE" -> 0.20f
+            else -> 0.60f
+        }
+    }
+
+    fun setPrivacySensitivityLevel(context: Context, level: Float) {
+        getPrefs(context).edit { putFloat(KEY_PRIVACY_SENSITIVITY_LEVEL, level.coerceIn(0f, 1f)) }
+    }
+
+    fun getPrivacyHideDelayMs(context: Context): Long =
+        getPrefs(context).getLong(KEY_PRIVACY_HIDE_DELAY_MS, com.lumifold.wallpaper.privacy.PrivacyConfig.HIDE_DELAY_MS)
+            .coerceIn(200L, 1000L)
+
+    fun setPrivacyHideDelayMs(context: Context, delayMs: Long) {
+        getPrefs(context).edit { putLong(KEY_PRIVACY_HIDE_DELAY_MS, delayMs.coerceIn(200L, 1000L)) }
+    }
+
+    fun isPrivacyHideOnOnlooker(context: Context): Boolean =
+        getPrefs(context).getBoolean(KEY_PRIVACY_HIDE_ON_ONLOOKER, true)
+
+    fun setPrivacyHideOnOnlooker(context: Context, enabled: Boolean) {
+        getPrefs(context).edit { putBoolean(KEY_PRIVACY_HIDE_ON_ONLOOKER, enabled) }
+    }
+
+    fun getPrivacyCalibration(context: Context, inner: Boolean): Pair<Float, Float> {
+        val prefs = getPrefs(context)
+        return if (inner) {
+            prefs.getFloat(KEY_PRIVACY_CAL_YAW_INNER, 0f) to prefs.getFloat(KEY_PRIVACY_CAL_PITCH_INNER, 0f)
+        } else {
+            prefs.getFloat(KEY_PRIVACY_CAL_YAW_COVER, 0f) to prefs.getFloat(KEY_PRIVACY_CAL_PITCH_COVER, 0f)
+        }
+    }
+
+    fun setPrivacyCalibration(context: Context, inner: Boolean, yawDeg: Float, pitchDeg: Float) {
+        getPrefs(context).edit {
+            if (inner) {
+                putFloat(KEY_PRIVACY_CAL_YAW_INNER, yawDeg)
+                putFloat(KEY_PRIVACY_CAL_PITCH_INNER, pitchDeg)
+            } else {
+                putFloat(KEY_PRIVACY_CAL_YAW_COVER, yawDeg)
+                putFloat(KEY_PRIVACY_CAL_PITCH_COVER, pitchDeg)
+            }
+        }
+    }
+
+    fun resetPrivacyCalibration(context: Context) {
+        getPrefs(context).edit {
+            remove(KEY_PRIVACY_CAL_YAW_INNER)
+            remove(KEY_PRIVACY_CAL_PITCH_INNER)
+            remove(KEY_PRIVACY_CAL_YAW_COVER)
+            remove(KEY_PRIVACY_CAL_PITCH_COVER)
+        }
+    }
+
+    fun isPrivacyFirstUseSeen(context: Context): Boolean =
+        getPrefs(context).getBoolean(KEY_PRIVACY_FIRST_USE_SEEN, false)
+
+    fun setPrivacyFirstUseSeen(context: Context) {
+        getPrefs(context).edit { putBoolean(KEY_PRIVACY_FIRST_USE_SEEN, true) }
+    }
+
+    fun buildPrivacyConfig(context: Context): com.lumifold.wallpaper.privacy.PrivacyConfig {
+        val (clearAngle, fullAngle) = privacyTiltAngles(context)
+        val (yawInner, pitchInner) = getPrivacyCalibration(context, inner = true)
+        val (yawCover, pitchCover) = getPrivacyCalibration(context, inner = false)
+        return com.lumifold.wallpaper.privacy.PrivacyConfig(
+            yawHalfAngleDeg = clearAngle,
+            pitchHalfAngleDeg = clearAngle,
+            fullDimAngleDeg = fullAngle,
+            centerYawInnerDeg = yawInner,
+            centerPitchInnerDeg = pitchInner,
+            centerYawCoverDeg = yawCover,
+            centerPitchCoverDeg = pitchCover,
+            hideDelayMs = getPrivacyHideDelayMs(context),
+            hideOnOnlooker = isPrivacyHideOnOnlooker(context)
+        )
+    }
+
+    /** Maps continuous sensitivity (`0f` gentle .. `1f` strong) to `(clearDeg, fullDimDeg)`. */
+    fun privacyTiltAngles(context: Context): Pair<Float, Float> {
+        val s = getPrivacySensitivityLevel(context)
+        // 0% -> (32 deg clear, 68 deg full dark); 60% -> (17.6 deg, 44 deg); 100% -> (8 deg, 28 deg).
+        val clearDeg = 32f - s * 24f
+        val fullDeg = 68f - s * 40f
+        return clearDeg to fullDeg
+    }
 }
