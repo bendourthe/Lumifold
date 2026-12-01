@@ -1,25 +1,27 @@
 package com.lumifold.wallpaper.privacy
 
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.acos
 import kotlin.math.sqrt
 
 /**
- * Pure Kotlin gravity-relative tilt privacy policy for zero-camera Tilt mode.
+ * Pure Kotlin screen-inclination privacy policy for zero-camera Tilt mode.
  *
  * Uses unit quaternions from Android's `TYPE_GAME_ROTATION_VECTOR` (fused gyroscope + accelerometer)
- * to extract the gravity (world-up) direction in the phone's own body frame. Measuring the angle
- * between the anchored and current body-frame gravity vectors tracks device pitch and roll while
- * ignoring world-space yaw (turning your chair or walking around a corner while holding the phone
- * steady relative to yourself). Every screen tap re-anchors the current posture (`0 deg`, full
- * brightness).
+ * to extract the inclination angle between the screen normal (`+Z_device`) and world-up (`+Z_world`).
+ * By Euler's ZYZ decomposition, this inclination is strictly invariant to both:
+ * 1. World-vertical yaw (turning your chair or body left/right while holding the phone steady).
+ * 2. In-plane screen Z-axis spin (rotating the phone from portrait to landscape while facing you).
+ *
+ * Every screen tap re-anchors the current posture (`0 deg`, full brightness).
  */
 class PrivacyTiltPolicy(
     private var clearAngleDeg: Float = DEFAULT_CLEAR_ANGLE_DEG,
     private var fullDimAngleDeg: Float = DEFAULT_FULL_DIM_ANGLE_DEG
 ) {
-    private var anchorUp: FloatArray? = null
-    private var latestUp: FloatArray? = null
+    private var anchorInclinationDeg: Float = Float.NaN
+    private var latestInclinationDeg: Float = Float.NaN
 
     fun updateAngles(clearDeg: Float, fullDeg: Float) {
         clearAngleDeg = clearDeg.coerceIn(8f, 45f)
@@ -28,13 +30,13 @@ class PrivacyTiltPolicy(
 
     /** Re-anchors the reading posture to the latest known orientation (called on screen tap / unlock). */
     fun reanchor(): Float {
-        anchorUp = latestUp?.copyOf()
+        anchorInclinationDeg = latestInclinationDeg
         return 0f
     }
 
     fun reset() {
-        anchorUp = null
-        latestUp = null
+        anchorInclinationDeg = Float.NaN
+        latestInclinationDeg = Float.NaN
     }
 
     /**
@@ -43,14 +45,13 @@ class PrivacyTiltPolicy(
      */
     fun onRotationVector(values: FloatArray): Float {
         val q = normalizeQuaternion(values) ?: return 0f
-        val up = worldUpInDeviceFrame(q)
-        latestUp = up
-        val ref = anchorUp
-        if (ref == null) {
-            anchorUp = up.copyOf()
+        val inclination = screenInclinationDeg(q)
+        latestInclinationDeg = inclination
+        if (anchorInclinationDeg.isNaN()) {
+            anchorInclinationDeg = inclination
             return 0f
         }
-        val angleDeg = vectorAngleDeg(ref, up)
+        val angleDeg = abs(inclination - anchorInclinationDeg)
         return PrivacyPolicy.smoothAngleDim(angleDeg, clearAngleDeg, fullDimAngleDeg)
             .coerceAtMost(MAX_TILT_DIM)
     }
@@ -79,25 +80,15 @@ class PrivacyTiltPolicy(
         }
 
         /**
-         * Returns the world-up unit vector `(0, 0, 1)` expressed in the device's own coordinate
-         * frame (`R(q)^T * (0, 0, 1)`). Invariant to world-vertical yaw (heading / chair turns).
+         * Returns the angle in degrees (`0..180`) between the screen normal (`+Z_device`) and
+         * world-up (`+Z_world`). Invariant to both world-vertical yaw and in-plane Z-axis spin
+         * (portrait <-> landscape).
          */
-        fun worldUpInDeviceFrame(q: FloatArray): FloatArray {
+        fun screenInclinationDeg(q: FloatArray): Float {
             val x = q[0]
             val y = q[1]
-            val z = q[2]
-            val w = q[3]
-            return floatArrayOf(
-                2f * (x * z - w * y),
-                2f * (y * z + w * x),
-                1f - 2f * (x * x + y * y)
-            )
-        }
-
-        /** Angle in degrees (`0..180`) between two unit 3D vectors. */
-        fun vectorAngleDeg(a: FloatArray, b: FloatArray): Float {
-            val dot = (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]).coerceIn(-1f, 1f)
-            return (acos(dot.toDouble()) * (180.0 / PI)).toFloat()
+            val uz = (1f - 2f * (x * x + y * y)).coerceIn(-1f, 1f)
+            return (acos(uz.toDouble()) * (180.0 / PI)).toFloat()
         }
     }
 }

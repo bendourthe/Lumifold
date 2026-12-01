@@ -55,6 +55,21 @@ class PrivacyTiltPolicyTest {
         assertTrue("tilting phone after body turn should dim", tilt.onRotationVector(tiltedPhone) > 0.6f)
     }
 
+    @Test fun rotatingPortraitToLandscapeAroundScreenZNeverDims() {
+        val tilt = PrivacyTiltPolicy(clearAngleDeg = 18f, fullDimAngleDeg = 45f)
+        // User holds phone at 45-degree handheld reading pitch in portrait.
+        val portrait = quatForPitchDeg(45f)
+        assertEquals(0f, tilt.onRotationVector(portrait), 1e-4f)
+        // User rotates phone in-plane around screen +Z (portrait -> landscape -> upside-down).
+        for (spinDeg in listOf(-90f, 45f, 90f, 180f)) {
+            val spun = quatMul(portrait, quatAxisAngle(0f, 0f, 1f, spinDeg))
+            assertEquals("in-plane Z spin $spinDeg should not dim", 0f, tilt.onRotationVector(spun), 1e-4f)
+        }
+        // Tilting the phone away after rotating to landscape still dims normally.
+        val landscapeTilted = quatMul(quatForPitchDeg(85f), quatAxisAngle(0f, 0f, 1f, 90f))
+        assertTrue("tilting phone in landscape should dim", tilt.onRotationVector(landscapeTilted) > 0.6f)
+    }
+
     @Test fun reanchorOnTapRestoresFullBrightnessAtNewPosture() {
         val tilt = PrivacyTiltPolicy(clearAngleDeg = 22f, fullDimAngleDeg = 55f)
         tilt.onRotationVector(quatForPitchDeg(0f))
