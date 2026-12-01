@@ -298,6 +298,7 @@ fun LumifoldScreen(
         }
     }
     LaunchedEffect(detailId) { if (detailId == null) backProgress = 0f }
+    var previewPrivacyTab by rememberSaveable { mutableStateOf(false) }
     val preview: @Composable (Modifier) -> Unit = { modifier ->
         PreviewCard(
             modifier = modifier,
@@ -306,7 +307,9 @@ fun LumifoldScreen(
             intensity = intensity,
             motion = motion,
             foldEffect = foldEffect,
-            visible = detailId == null
+            visible = detailId == null,
+            privacyTab = previewPrivacyTab,
+            onPrivacyTab = { previewPrivacyTab = it }
         )
     }
 
@@ -328,11 +331,6 @@ fun LumifoldScreen(
                 onFullSwipe = {
                     fullSwipe = it
                     WallpaperRepository.setFullSwipe(context, it)
-                },
-                symmetricInner = symmetricInner,
-                onSymmetricInner = {
-                    symmetricInner = it
-                    WallpaperRepository.setSymmetricInner(context, it)
                 },
                 privacyChecked = privacyChecked,
                 privacyStatus = privacyStatus,
@@ -457,6 +455,12 @@ fun LumifoldScreen(
                     onPauseOnSaver = {
                         pauseOnSaver = it
                         WallpaperRepository.setPauseOnSaver(context, it)
+                    },
+                    fullSwipe = fullSwipe,
+                    symmetricInner = symmetricInner,
+                    onSymmetricInner = {
+                        symmetricInner = it
+                        WallpaperRepository.setSymmetricInner(context, it)
                     }
                 )
             }
@@ -550,8 +554,12 @@ private fun PreviewCard(
     intensity: Float,
     motion: Boolean,
     foldEffect: Boolean,
-    visible: Boolean
+    visible: Boolean,
+    privacyTab: Boolean,
+    onPrivacyTab: (Boolean) -> Unit
 ) {
+    var privacyAngleDeg by remember { mutableFloatStateOf(0f) }
+    var privacyDim by remember { mutableFloatStateOf(0f) }
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(28.dp),
@@ -568,12 +576,22 @@ private fun PreviewCard(
                     FoldPreviewView(ctx).apply {
                         flat = false
                         handleTouches = false
+                        privacyDemo = privacyTab
+                        onPrivacyAngleChanged = { deg, dim ->
+                            privacyAngleDeg = deg
+                            privacyDim = dim
+                        }
                         setAutoPlay(true)
                     }
                 },
                 update = { view ->
                     view.flat = false
                     view.handleTouches = false
+                    view.privacyDemo = privacyTab
+                    view.onPrivacyAngleChanged = { deg, dim ->
+                        privacyAngleDeg = deg
+                        privacyDim = dim
+                    }
                     if (!view.isAutoPlaying) view.setAutoPlay(true)
                     view.setWallpaper(item)
                     view.setEffect(effect, intensity, motion, foldEffect)
@@ -581,7 +599,55 @@ private fun PreviewCard(
                 },
                 modifier = Modifier.fillMaxSize()
             )
+            // Compact Fold / Privacy tab switcher floating at top center.
+            Surface(
+                shape = CircleShape,
+                color = Color(0xAA10131C),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp)
+            ) {
+                Row(Modifier.padding(3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    PreviewTabChip("Fold effect", selected = !privacyTab) { onPrivacyTab(false) }
+                    PreviewTabChip("Privacy screen", selected = privacyTab) { onPrivacyTab(true) }
+                }
+            }
+            if (privacyTab) {
+                val stateLabel = when {
+                    privacyDim <= 0.02f -> "Clear"
+                    privacyDim < 0.80f -> "Dimming"
+                    else -> "Private"
+                }
+                Surface(
+                    shape = CircleShape,
+                    color = Color(0xAA10131C),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp)
+                ) {
+                    Text(
+                        "${privacyAngleDeg.roundToInt()}\u00B0 \u00B7 $stateLabel",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color.White,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                    )
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun PreviewTabChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    Surface(
+        shape = CircleShape,
+        color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+        modifier = Modifier.clip(CircleShape).clickable(onClick = onClick)
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (selected) MaterialTheme.colorScheme.onPrimary else Color.White.copy(alpha = 0.78f),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+        )
     }
 }
 
@@ -629,7 +695,10 @@ private fun SettingsPage(
     measuredOpen: Float,
     measuredClose: Float,
     pauseOnSaver: Boolean,
-    onPauseOnSaver: (Boolean) -> Unit
+    onPauseOnSaver: (Boolean) -> Unit,
+    fullSwipe: Boolean,
+    symmetricInner: Boolean,
+    onSymmetricInner: (Boolean) -> Unit
 ) {
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
         Column(
@@ -646,7 +715,8 @@ private fun SettingsPage(
             TuningCard(
                 effect, intensity, onIntensity, onIntensityDone,
                 hingeAngle, hasHingeSensor, measuredOpen, measuredClose,
-                pauseOnSaver, onPauseOnSaver
+                pauseOnSaver, onPauseOnSaver,
+                fullSwipe, symmetricInner, onSymmetricInner
             )
             Spacer(Modifier.height(24.dp))
         }
@@ -784,8 +854,6 @@ private fun QuickToggles(
     pause: MotionPolicy.Pause,
     fullSwipe: Boolean,
     onFullSwipe: (Boolean) -> Unit,
-    symmetricInner: Boolean,
-    onSymmetricInner: (Boolean) -> Unit,
     privacyChecked: Boolean,
     privacyStatus: PrivacyStatusMessage,
     privacyPermissionDenied: Boolean,
@@ -815,6 +883,19 @@ private fun QuickToggles(
             modifier = Modifier.weight(1f)
         )
     }
+    val privacySubtitle = when (privacyStatus) {
+        PrivacyStatusMessage.RUNNING_TILT -> "On, Tilt mode"
+        PrivacyStatusMessage.RUNNING -> "On, Camera mode"
+        PrivacyStatusMessage.PAUSED_USER -> "Paused"
+        PrivacyStatusMessage.PAUSED_CAMERA_IN_USE -> "Paused, camera busy"
+        PrivacyStatusMessage.PAUSED_THERMAL -> "Paused, warm"
+        PrivacyStatusMessage.PAUSED_NO_OVERLAY -> "Paused, no overlay"
+        PrivacyStatusMessage.STOPPED_TAP_TO_RESUME -> "Tap to resume"
+        PrivacyStatusMessage.NEEDS_CAMERA_PERMISSION -> "Needs Camera"
+        PrivacyStatusMessage.NEEDS_ACCESSIBILITY_SERVICE -> "Needs Accessibility"
+        PrivacyStatusMessage.OPEN_APP_TO_START -> "Open app to start"
+        PrivacyStatusMessage.OFF -> "Off, angle dim"
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
         QuickToggle(
             title = "Full swipe",
@@ -823,43 +904,17 @@ private fun QuickToggles(
             onChange = onFullSwipe,
             modifier = Modifier.weight(1f)
         )
-        // Full swipe replaces the inner screen's per-effect fold, so the mirror has nothing to change.
         QuickToggle(
-            title = "Mirror effect",
-            status = when {
-                fullSwipe -> "Off with Full swipe"
-                symmetricInner -> "Both halves move"
-                else -> "Left half only"
-            },
-            checked = symmetricInner && !fullSwipe,
-            onChange = onSymmetricInner,
-            modifier = Modifier.weight(1f),
-            enabled = !fullSwipe
+            title = "Privacy screen",
+            status = privacySubtitle,
+            checked = privacyChecked,
+            onChange = onPrivacyToggle,
+            modifier = Modifier.weight(1f)
         )
     }
-    val privacySubtitle = when (privacyStatus) {
-        PrivacyStatusMessage.RUNNING_TILT -> "On, Tilt mode (no camera)"
-        PrivacyStatusMessage.RUNNING -> "On, Camera mode (adaptive)"
-        PrivacyStatusMessage.PAUSED_USER -> "Paused"
-        PrivacyStatusMessage.PAUSED_CAMERA_IN_USE -> "Paused, camera in use"
-        PrivacyStatusMessage.PAUSED_THERMAL -> "Paused, device warm"
-        PrivacyStatusMessage.PAUSED_NO_OVERLAY -> "Paused, overlay unavailable"
-        PrivacyStatusMessage.STOPPED_TAP_TO_RESUME -> "Privacy screen stopped. Tap to resume"
-        PrivacyStatusMessage.NEEDS_CAMERA_PERMISSION -> "Needs Camera permission"
-        PrivacyStatusMessage.NEEDS_ACCESSIBILITY_SERVICE -> "Needs Lumifold accessibility"
-        PrivacyStatusMessage.OPEN_APP_TO_START -> "Open Lumifold to start Privacy screen"
-        PrivacyStatusMessage.OFF -> "Off, dims smoothly at an angle"
-    }
-    QuickToggle(
-        title = "Privacy screen",
-        status = privacySubtitle,
-        checked = privacyChecked,
-        onChange = onPrivacyToggle,
-        modifier = Modifier.fillMaxWidth()
-    )
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
         Text(
-            "Dims gradually as the angle widens. Tap anywhere to restore brightness.",
+            "Privacy screen dims at an angle. Tap anywhere to restore brightness.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f)
@@ -916,7 +971,10 @@ private fun TuningCard(
     measuredOpen: Float,
     measuredClose: Float,
     pauseOnSaver: Boolean,
-    onPauseOnSaver: (Boolean) -> Unit
+    onPauseOnSaver: (Boolean) -> Unit,
+    fullSwipe: Boolean,
+    symmetricInner: Boolean,
+    onSymmetricInner: (Boolean) -> Unit
 ) {
     Surface(
         shape = RoundedCornerShape(24.dp),
@@ -958,6 +1016,17 @@ private fun TuningCard(
                     else "Off. The live effect keeps running with Battery Saver on.",
                 checked = pauseOnSaver,
                 onChange = onPauseOnSaver
+            )
+            SwitchRow(
+                title = "Mirror effect",
+                body = when {
+                    fullSwipe -> "Off while Full swipe is on."
+                    symmetricInner -> "On. Both halves of the inner display move symmetrically."
+                    else -> "Off. Only the left half moves, matching the iPhone Duo."
+                },
+                checked = symmetricInner && !fullSwipe,
+                onChange = onSymmetricInner,
+                enabled = !fullSwipe
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(vertical = 6.dp))
             PrivacySettingsSection()
@@ -1415,10 +1484,14 @@ private fun DiagnosticLine(label: String, value: String) {
 }
 
 @Composable
-private fun SwitchRow(title: String, body: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun SwitchRow(title: String, body: String, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(vertical = 6.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .alpha(if (enabled) 1f else 0.5f)
+            .clickable(enabled = enabled) { onChange(!checked) }
+            .padding(vertical = 6.dp)
     ) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall)
