@@ -42,6 +42,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import android.app.StatusBarManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.accessibilityservice.AccessibilityServiceInfo
@@ -141,6 +143,7 @@ import com.lumifold.wallpaper.render.WallpaperShader
 import com.lumifold.wallpaper.render.VideoPreviewSlots
 import com.lumifold.wallpaper.service.FoldWallpaperService
 import com.lumifold.wallpaper.service.FoldAccessibilityService
+import com.lumifold.wallpaper.service.PrivacyScreenTileService
 import com.lumifold.wallpaper.service.MotionPolicy
 import com.lumifold.wallpaper.service.VideoCache
 import androidx.compose.ui.draw.alpha
@@ -519,14 +522,15 @@ private fun Header(onSettings: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        FilledTonalIconButton(
+        IconButton(
             onClick = onSettings,
-            modifier = Modifier.size(44.dp)
+            modifier = Modifier.size(48.dp)
         ) {
             Icon(
                 painterResource(R.drawable.ic_settings_gear),
                 contentDescription = "Advanced settings",
-                modifier = Modifier.size(22.dp)
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(28.dp)
             )
         }
     }
@@ -1373,6 +1377,35 @@ private fun PrivacySettingsSection() {
             calMessage?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             }
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(vertical = 4.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                Text("Quick Settings tile", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    "Toggle Privacy screen from Android's swipe-down Quick Settings shade.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            OutlinedButton(
+                onClick = {
+                    val sbm = context.getSystemService(StatusBarManager::class.java)
+                    sbm?.requestAddTileService(
+                        ComponentName(context, PrivacyScreenTileService::class.java),
+                        "Privacy screen",
+                        android.graphics.drawable.Icon.createWithResource(context, R.drawable.ic_tile_privacy),
+                        context.mainExecutor
+                    ) { result ->
+                        val msg = when (result) {
+                            StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> "Added Privacy screen to Quick Settings."
+                            StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> "Privacy screen tile is already in Quick Settings."
+                            else -> null
+                        }
+                        if (msg != null) Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            ) { Text("Add tile") }
         }
     }
 }

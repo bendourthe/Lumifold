@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-11-30
+
+### Added
+- **One-tap Quick Settings tile prompt**: added an **Add tile** button in **Settings -> Privacy screen** using `StatusBarManager.requestAddTileService` to add the **Privacy screen** Quick Settings tile directly to Android's swipe-down shade.
+
+### Changed
+- Replaced the filled tonal Settings button at the top right of the Home page with a larger borderless gear icon (`28.dp` in a `48.dp` touch target).
+
+### Fixed
+- **Tilt mode portrait-to-landscape stability**: `PrivacyTiltPolicy` now measures screen inclination relative to gravity (`acos(uz)`), so rotating the phone in-plane around the screen's Z axis (portrait to landscape while facing you) no longer triggers privacy dimming.
+
 ## [0.6.0] - 2026-11-30
 
 ### Added
