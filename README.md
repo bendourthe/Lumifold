@@ -29,7 +29,7 @@ Live wallpaper for book-style Android foldables (Pixel Fold, Pixel 9 Pro Fold an
 - **Virtual Privacy Screen** (optional): an on-device attention gate that blacks out the lit panel when you look away or when a second face turns toward the screen. See [Privacy Screen](#privacy-screen).
 - **Live effect**: generative designs animate natively, abstract photos flow like slow liquid glass, and landscapes, cities and space scenes play real video loops. Turn the live effect off to show each design's still poster.
 - **234 designs in eleven categories**: GPU-rendered generative scenes at the display's native resolution, photographs, and 63 video loops hosted on the project's `media-v1` release and downloaded on demand.
-- **Home page toggles**: Fold effect, Live effect, Full swipe and Mirror effect (both halves move; off by default, and unavailable while Full swipe is on). Advanced settings hold effect strength (25 to 150 percent), Pause on Battery Saver, the permissions for the effect over apps, and diagnostics.
+- **Home page toggles**: Fold effect, Full swipe, Live effect and Privacy screen in a clean 2x2 grid, plus a `Fold effect` | `Privacy screen` 3D preview switcher. Advanced settings hold effect strength (25 to 150 percent), Pause on Battery Saver, Mirror effect, Privacy screen mode/sensitivity/calibration, over-apps permissions, and diagnostics.
 - **Cover display stays on while opening** (Android 16 and later). See [Cover Display](#cover-display).
 - **Diagnostics**: the app reports the live hinge angle and the angles at which your device switched displays.
 
@@ -45,10 +45,10 @@ Live wallpaper for book-style Android foldables (Pixel Fold, Pixel 9 Pro Fold an
   </tr>
 </table>
 
-## What's New in 0.5.3
+## What's New in 0.6.0
 
-- Folding shut on the Home screen no longer freezes the cover display on a dimmed wallpaper before cutting off the reveal: the wallpaper service holds a fixed 60 Hz frame-rate vote during active folds and hands the unlocked cover reveal to the overlay above the launcher so it behaves the same as over apps.
-- The README now presents the app in one Features section with rounded preview frames and an illustration of the effect over apps on the 3D phone model.
+- **Virtual Privacy Screen**: dims the lit panel proportionally as the viewing angle widens (like a physical privacy film) and wakes immediately on any screen tap while resetting your baseline posture. Includes zero-camera **Tilt mode** (3D motion sensor, default) and optional **Camera mode** (bundled offline ML Kit face detection with gyroscope-assisted Adaptive FPS and onlooker blackout).
+- **3D Privacy Screen preview & cleaner home layout**: added a `Fold effect` | `Privacy screen` tab in the 3D preview showing folded and unfolded yaw/pitch dimming, swapped Privacy screen into the 2x2 home toggle grid (moving Mirror effect to Advanced settings), and added an illustrated "How Privacy Screen Works" guide and Quick Settings tile.
 
 Earlier releases: [CHANGELOG.md](CHANGELOG.md).
 
@@ -69,7 +69,12 @@ On Home, the wallpaper draws the effect itself. Over an app, the optional Lumifo
 
 ## Privacy Screen
 
-Virtual Privacy Screen dims the lit display gradually as the viewing angle widens, similar to a physical privacy film, and restores full brightness immediately whenever you tap the screen. Two modes are available from the home-page guide and Advanced settings:
+Virtual Privacy Screen dims the lit display gradually as the viewing angle widens, similar to a physical privacy film, and restores full brightness immediately whenever you tap the screen (resetting your baseline posture). Two modes are available from the home-page guide and Advanced settings:
+
+<p align="center">
+  <img src="docs/assets/readme/privacy-screen.gif" width="360" alt="3D Pixel Fold model demonstrating Virtual Privacy Screen: folded left/right and up/down dimming, smooth unfold, and unfolded left/right and up/down dimming">
+  <br><sub>3D preview of Virtual Privacy Screen dimming smoothly as the viewing angle widens, folded and unfolded</sub>
+</p>
 
 - **Tilt mode** (default, zero camera): uses Android's 3D motion sensor (`TYPE_GAME_ROTATION_VECTOR`) re-anchored on every screen tap. No camera permission, no green camera indicator, and negligible battery impact. Because it tracks phone orientation rather than faces, it does not detect onlookers if the phone stays still.
 - **Camera mode** (optional, on-device front camera): runs bundled offline ML Kit face detection with gyroscope-assisted Adaptive FPS (~2 fps while steady and facing, ramping to 15 fps on motion or dimming) to track your actual viewing angle and black out when a second face turns toward the screen. No image is ever stored, logged, or sent off the device, and Android's green camera indicator and persistent notification (Pause and Stop actions) remain visible while active.
@@ -105,5 +110,5 @@ app/src/main/java/com/lumifold/wallpaper/
 ```
 
 - Architecture details: [docs/handbooks/architecture.md](docs/handbooks/architecture.md)
-- Known limits of this release: [docs/releases/v0/v0.5/development/v0.5.3-known-gaps.md](docs/releases/v0/v0.5/development/v0.5.3-known-gaps.md)
+- Known limits of this release: [docs/releases/v0/v0.6/development/v0.6.0-known-gaps.md](docs/releases/v0/v0.6/development/v0.6.0-known-gaps.md)
 - Photo sources and licenses: [docs/reference/photo-credits.md](docs/reference/photo-credits.md)

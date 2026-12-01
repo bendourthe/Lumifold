@@ -4,6 +4,7 @@ Index of development logs across project releases.
 
 | Version | Release Date | Summary | Log Document |
 |---|---|---|---|
+| v0.6.0 | 2026-11-30 | Virtual Privacy Screen (zero-camera Tilt mode and Adaptive-FPS Camera mode), gradual proportional dimming, tap-to-restore baseline, 3D Privacy preview tab, and 2x2 home toggle grid | [v0.6.0 Plan](releases/v0/v0.6/plans/v0.6.0-virtual-privacy-screen.md), [v0.6.0 History](releases/v0/v0.6/development/history/), [v0.6.0 Known Gaps](releases/v0/v0.6/development/v0.6.0-known-gaps.md) |
 | v0.5.3 | 2026-11-30 | Smooth Home-screen cover reveal on fold (60 Hz fixed-source vote and FoldGlass cover reveal above launcher) and README polish | [v0.5.3 Known Gaps](releases/v0/v0.5/development/v0.5.3-known-gaps.md) |
 | v0.5.2 | 2026-10-29 | Home-page 3D preview no longer freezes after unlocking, and an illustrated README | [v0.5.2 Known Gaps](releases/v0/v0.5/development/v0.5.2-known-gaps.md) |
 | v0.5.1 | 2026-10-29 | First-run setup prompt, a stronger default strength, a Full swipe that reads on bright wallpapers, and a cover reveal after closing | [v0.5.1 Known Gaps](releases/v0/v0.5/development/v0.5.1-known-gaps.md) |
