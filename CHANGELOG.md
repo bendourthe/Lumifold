@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-01
+
+### Changed
+- Adjusted the **Angle sensitivity** curve so the `50%` default starts dimming at `30` deg and reaches fully private at `45` deg (`0%` = `45`..`60` deg, `100%` = `15`..`30` deg).
+
 ## [0.6.2] - 2026-11-30
 
 ### Changed

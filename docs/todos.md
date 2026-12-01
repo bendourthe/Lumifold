@@ -1,6 +1,6 @@
 # Lumifold -- Progress Dashboard
 
-**Branch:** `develop` (v0.6.0 release prep)
+**Branch:** `develop` (post-v0.6.3)
 
 ---
 
@@ -11,7 +11,7 @@
 | Tasks Completed | 152 | 153 | -1 |
 | Wallpaper Designs | 234 (52 generative, 63 video, 119 photographs) in 11 categories; at least 10 live and 10 still each | 200 (10 live and 10 still per category) | Met |
 | Opening Effects | 13, plus an off switch and Full swipe | 12 | +1 |
-| Unit Tests | 107 | 38 | +69 |
+| Unit Tests | 110 | 38 | +72 |
 | Min SDK Target | 33 (Android 13) | 33 | Met |
 | Target SDK | 37 (Android 17) | 35 | +2 |
 

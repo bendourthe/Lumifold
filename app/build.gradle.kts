@@ -19,8 +19,8 @@ android {
         applicationId = "com.lumifold.wallpaper"
         minSdk = 33 // AGSL RuntimeShader; every Pixel Fold model ships Android 13 or later
         targetSdk = 37
-        versionCode = 11
-        versionName = "0.6.2"
+        versionCode = 12
+        versionName = "0.6.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
