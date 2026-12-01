@@ -1492,9 +1492,9 @@ object WallpaperRepository {
     /** Maps continuous sensitivity (`0f` gentle .. `1f` strong) to `(clearDeg, fullDimDeg)`. */
     fun privacyAnglesForLevel(level: Float): Pair<Float, Float> {
         val s = level.coerceIn(0f, 1f)
-        // 0% -> (32 deg clear, 56 deg full dark); 50% -> (20 deg, 40 deg); 100% -> (8 deg, 24 deg).
-        val clearDeg = 32f - s * 24f
-        val fullDeg = 56f - s * 32f
+        // 0% -> (45 deg clear, 60 deg full dark); 50% -> (30 deg, 45 deg); 100% -> (15 deg, 30 deg).
+        val clearDeg = 45f - s * 30f
+        val fullDeg = 60f - s * 30f
         return clearDeg to fullDeg
     }
 
