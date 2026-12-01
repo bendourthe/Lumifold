@@ -400,7 +400,7 @@ fun LumifoldScreen(
                     Column(
                         Modifier.weight(0.46f).fillMaxHeight().padding(start = 20.dp, top = 12.dp, bottom = 16.dp)
                     ) {
-                        Header(hingeAngle, hasHingeSensor) { showSettings = true }
+                        Header { showSettings = true }
                         Spacer(Modifier.height(12.dp))
                         quickToggles()
                         Spacer(Modifier.height(12.dp))
@@ -427,7 +427,7 @@ fun LumifoldScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        fullSpan { Header(hingeAngle, hasHingeSensor) { showSettings = true } }
+                        fullSpan { Header { showSettings = true } }
                         fullSpan { quickToggles() }
                         fullSpan { preview(Modifier.fillMaxWidth().height(460.dp)) }
                         controls(3)
@@ -504,14 +504,14 @@ private fun LazyGridScope.fullSpan(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Header(hingeAngle: FloatState, hasHingeSensor: Boolean, onSettings: () -> Unit) {
+private fun Header(onSettings: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
         Image(
             painter = painterResource(R.drawable.app_icon_art),
             contentDescription = null,
             modifier = Modifier.size(44.dp).clip(RoundedCornerShape(13.dp))
         )
-        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+        Column(Modifier.weight(1f).padding(start = 14.dp, end = 12.dp)) {
             Text("Lumifold", style = MaterialTheme.typography.titleLarge)
             Text(
                 "Hinge-driven wallpapers for foldables",
@@ -519,26 +519,15 @@ private fun Header(hingeAngle: FloatState, hasHingeSensor: Boolean, onSettings: 
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        IconButton(onClick = onSettings) {
-            Icon(painterResource(R.drawable.ic_settings_gear), contentDescription = "Advanced settings")
-        }
-        if (hasHingeSensor) HingePill(hingeAngle)
-    }
-}
-
-@Composable
-private fun HingePill(hingeAngle: FloatState) {
-    val angle = hingeAngle.floatValue
-    if (angle.isNaN()) return
-    Surface(
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
-            Box(Modifier.size(6.dp).background(MaterialTheme.colorScheme.secondary, CircleShape))
-            Spacer(Modifier.width(8.dp))
-            Text("Hinge ${angle.roundToInt()}\u00B0", style = MaterialTheme.typography.labelLarge)
+        FilledTonalIconButton(
+            onClick = onSettings,
+            modifier = Modifier.size(44.dp)
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_settings_gear),
+                contentDescription = "Advanced settings",
+                modifier = Modifier.size(22.dp)
+            )
         }
     }
 }
@@ -981,6 +970,29 @@ private fun QuickToggle(title: String, status: String, checked: Boolean, onChang
 }
 
 @Composable
+private fun SettingsSectionCard(
+    title: String,
+    content: @Composable () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(Modifier.height(10.dp))
+            content()
+        }
+    }
+}
+
+@Composable
 private fun TuningCard(
     effect: OpeningEffect,
     intensity: Float,
@@ -996,13 +1008,11 @@ private fun TuningCard(
     symmetricInner: Boolean,
     onSymmetricInner: (Boolean) -> Unit
 ) {
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+        SettingsSectionCard(title = "Folding") {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).padding(end = 12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1048,21 +1058,30 @@ private fun TuningCard(
                 onChange = onSymmetricInner,
                 enabled = !fullSwipe
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(vertical = 6.dp))
+        }
+
+        SettingsSectionCard(title = "Privacy screen") {
             PrivacySettingsSection()
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(vertical = 6.dp))
+        }
+
+        SettingsSectionCard(title = "Permissions & Android settings") {
             AppGlassRow()
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(vertical = 6.dp))
             FoldSettingRow()
-            Spacer(Modifier.height(10.dp))
-            Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp)) {
-                    Text("DIAGNOSTICS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(6.dp))
-                    HingeDiagnostic(hingeAngle, hasHingeSensor)
-                    DiagnosticLine("Screen switch when opening", formatMeasured(measuredOpen))
-                    DiagnosticLine("Screen switch when closing", formatMeasured(measuredClose))
-                }
+        }
+
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                Text("DIAGNOSTICS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(6.dp))
+                HingeDiagnostic(hingeAngle, hasHingeSensor)
+                DiagnosticLine("Screen switch when opening", formatMeasured(measuredOpen))
+                DiagnosticLine("Screen switch when closing", formatMeasured(measuredClose))
             }
         }
     }
@@ -1216,8 +1235,7 @@ private fun PrivacySettingsSection() {
     var calibrating by remember { mutableStateOf(false) }
     var calMessage by remember { mutableStateOf<String?>(null) }
 
-    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Privacy screen", style = MaterialTheme.typography.titleSmall)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             "Detection mode: Tilt uses zero camera and minimal battery; Camera tracks your actual face angle and onlookers with Adaptive FPS.",
             style = MaterialTheme.typography.bodySmall,
