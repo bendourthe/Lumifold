@@ -1210,7 +1210,7 @@ private fun PrivacySettingsSection() {
     val privacySnapshot by PrivacyState.snapshot.collectAsState()
     var mode by remember { mutableStateOf(WallpaperRepository.getPrivacyMode(context)) }
     var scope by remember { mutableStateOf(WallpaperRepository.getPrivacyScope(context)) }
-    var sensitivity by remember { mutableStateOf(WallpaperRepository.getPrivacySensitivity(context)) }
+    var sensitivityLevel by remember { mutableFloatStateOf(WallpaperRepository.getPrivacySensitivityLevel(context)) }
     var delayMs by remember { mutableFloatStateOf(WallpaperRepository.getPrivacyHideDelayMs(context).toFloat()) }
     var hideOnOnlooker by remember { mutableStateOf(WallpaperRepository.isPrivacyHideOnOnlooker(context)) }
     var calibrating by remember { mutableStateOf(false) }
@@ -1267,19 +1267,26 @@ private fun PrivacySettingsSection() {
                 )
             }
         }
-        Text("Angle sensitivity", style = MaterialTheme.typography.bodyMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("NARROW" to "Narrow", "NORMAL" to "Normal", "WIDE" to "Wide").forEach { (key, label) ->
-                FilterChip(
-                    selected = sensitivity == key,
-                    onClick = {
-                        sensitivity = key
-                        WallpaperRepository.setPrivacySensitivity(context, key)
-                    },
-                    label = { Text(label) }
-                )
-            }
+        val clearDeg = (32f - sensitivityLevel * 24f).roundToInt()
+        val fullDeg = (68f - sensitivityLevel * 40f).roundToInt()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Angle sensitivity", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Text("${(sensitivityLevel * 100).roundToInt()}%", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
+        Text(
+            "Higher sensitivity dims sooner as you tilt (starts at ${clearDeg}\u00B0, fully private by ${fullDeg}\u00B0).",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Slider(
+            value = sensitivityLevel,
+            onValueChange = {
+                sensitivityLevel = it
+                WallpaperRepository.setPrivacySensitivityLevel(context, it)
+            },
+            valueRange = 0f..1f,
+            colors = SliderDefaults.colors(inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest)
+        )
         if (mode == PrivacyMode.CAMERA) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Look-away delay", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))

@@ -68,7 +68,7 @@ class FoldAccessibilityService : AccessibilityService() {
         override fun onSensorChanged(event: SensorEvent) {
             if (event.sensor.type != Sensor.TYPE_GAME_ROTATION_VECTOR) return
             val next = tiltPolicy.onRotationVector(event.values)
-            if (abs(next - tiltDimLevel) >= 0.02f || (next == 0f && tiltDimLevel > 0f)) {
+            if (abs(next - tiltDimLevel) >= 0.003f || (next == 0f && tiltDimLevel > 0f)) {
                 tiltDimLevel = next
                 updatePrivacyShade()
             }
@@ -295,7 +295,7 @@ class FoldAccessibilityService : AccessibilityService() {
             if (sensor != null) {
                 tiltPolicy.reset()
                 tiltDimLevel = 0f
-                sensorManager?.registerListener(tiltListener, sensor, SensorManager.SENSOR_DELAY_UI)
+                sensorManager?.registerListener(tiltListener, sensor, SensorManager.SENSOR_DELAY_GAME)
                 tiltSensorRegistered = true
             }
         } else if (!wantTilt && tiltSensorRegistered) {

@@ -1,39 +1,49 @@
 package com.lumifold.wallpaper.privacy
 
 import android.accessibilityservice.AccessibilityService
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
-import android.animation.ValueAnimator
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import android.view.Choreographer
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import kotlin.math.abs
+import kotlin.math.exp
 
 /**
  * Full-screen true-OLED-black overlay owned by [com.lumifold.wallpaper.service.FoldAccessibilityService].
  * Uses [WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY] exclusively (no application-overlay
  * fallback, because Android 12+ blocks pass-through touches above 80% opacity on application overlays).
- * Supports continuous proportional dim levels (`0f..1f`) like a physical privacy film, and stays
- * detached whenever `alpha <= 0.01f` so an idle clear screen has zero compositor cost.
+ *
+ * Uses a VSync-driven exponential smoother ([Choreographer]) instead of stop-start ValueAnimators
+ * so continuous tilt/face-angle changes glide smoothly at full display refresh rate, and detaches
+ * completely whenever settled at clear (`alpha <= 0.004f`) so idle state has zero compositor cost.
  */
 class PrivacyShade(private val service: AccessibilityService) {
     private val main = Handler(Looper.getMainLooper())
     private val windowManager = service.getSystemService(WindowManager::class.java)
+    private val choreographer by lazy { Choreographer.getInstance() }
+
     private var view: View? = null
-    private var animator: ValueAnimator? = null
     private var targetAlpha = 0f
+    private var currentRenderedAlpha = 0f
+    private var lastFrameNs = 0L
+    private var frameScheduled = false
     private var attachErrorLogged = false
 
     val isAttached: Boolean get() = view != null
-    val currentAlpha: Float get() = view?.alpha ?: 0f
+    val currentAlpha: Float get() = currentRenderedAlpha
 
-    /** Updates target shade dimness (`0f` clear .. `1f` opaque black), gliding smoothly from current alpha. */
+    private val frameCallback = Choreographer.FrameCallback { frameTimeNanos ->
+        frameScheduled = false
+        stepFrame(frameTimeNanos)
+    }
+
+    /** Updates target shade dimness (`0f` clear .. `1f` opaque black), gliding smoothly on VSync. */
     fun setDimLevel(level: Float) {
         val clamped = level.coerceIn(0f, 1f)
         if (Looper.myLooper() == Looper.getMainLooper()) applyDimLevel(clamped, immediate = false)
@@ -67,7 +77,7 @@ class PrivacyShade(private val service: AccessibilityService) {
             return
         }
         val current = view ?: return
-        val alphaNow = current.alpha
+        val alphaNow = currentRenderedAlpha
         val manager = windowManager ?: return
         runCatching { manager.removeViewImmediate(current) }
         val params = buildLayoutParams()
@@ -76,6 +86,7 @@ class PrivacyShade(private val service: AccessibilityService) {
             manager.addView(current, params)
         }.onFailure { err ->
             view = null
+            currentRenderedAlpha = 0f
             handleAttachFailure(err)
         }
     }
@@ -86,9 +97,13 @@ class PrivacyShade(private val service: AccessibilityService) {
             main.post { detachImmediately() }
             return
         }
-        animator?.cancel()
-        animator = null
+        if (frameScheduled) {
+            choreographer.removeFrameCallback(frameCallback)
+            frameScheduled = false
+        }
         targetAlpha = 0f
+        currentRenderedAlpha = 0f
+        lastFrameNs = 0L
         val existing = view
         view = null
         if (existing != null) {
@@ -98,47 +113,55 @@ class PrivacyShade(private val service: AccessibilityService) {
     }
 
     private fun applyDimLevel(desired: Float, immediate: Boolean) {
-        if (abs(desired - targetAlpha) < 0.015f && ((desired > 0.01f) == (view != null))) return
         targetAlpha = desired
-        animator?.cancel()
-        animator = null
+        if (immediate) {
+            if (frameScheduled) {
+                choreographer.removeFrameCallback(frameCallback)
+                frameScheduled = false
+            }
+            if (desired <= DETACH_EPSILON) {
+                detachImmediately()
+            } else {
+                val shade = view ?: attach(desired) ?: return
+                currentRenderedAlpha = desired
+                shade.alpha = desired
+            }
+            return
+        }
 
-        if (desired <= 0.01f) {
-            val shade = view ?: return
-            if (immediate || shade.alpha <= 0.01f) {
+        if (desired > DETACH_EPSILON && view == null) {
+            attach(0f) ?: return
+        }
+        if (view != null && !frameScheduled) {
+            lastFrameNs = 0L
+            frameScheduled = true
+            choreographer.postFrameCallback(frameCallback)
+        }
+    }
+
+    private fun stepFrame(frameTimeNanos: Long) {
+        val shade = view ?: return
+        val dtMs = if (lastFrameNs == 0L) 16f else ((frameTimeNanos - lastFrameNs) / 1_000_000f).coerceIn(1f, 50f)
+        lastFrameNs = frameTimeNanos
+
+        // Smooth exponential approach: slightly snappier brightening (42 ms) than darkening (55 ms).
+        val tauMs = if (targetAlpha > currentRenderedAlpha) DARKEN_TAU_MS else BRIGHTEN_TAU_MS
+        val factor = 1f - exp(-dtMs / tauMs)
+        currentRenderedAlpha += (targetAlpha - currentRenderedAlpha) * factor
+
+        if (abs(targetAlpha - currentRenderedAlpha) <= SETTLE_EPSILON) {
+            currentRenderedAlpha = targetAlpha
+            if (targetAlpha <= DETACH_EPSILON) {
                 detachImmediately()
                 return
             }
-            val startAlpha = shade.alpha
-            val durationMs = (startAlpha * FADE_TO_CLEAR_MS).toLong().coerceAtLeast(32L)
-            animator = ValueAnimator.ofFloat(startAlpha, 0f).apply {
-                duration = durationMs
-                addUpdateListener { shade.alpha = it.animatedValue as Float }
-                addListener(object : AnimatorListenerAdapter() {
-                    override fun onAnimationEnd(animation: Animator) {
-                        if (targetAlpha <= 0.01f && view === shade) {
-                            detachImmediately()
-                        }
-                    }
-                })
-                start()
-            }
+            shade.alpha = currentRenderedAlpha
             return
         }
 
-        val shade = view ?: attach(initialAlpha = if (immediate) desired else 0f) ?: return
-        if (immediate || abs(shade.alpha - desired) < 0.015f) {
-            shade.alpha = desired
-            return
-        }
-        val startAlpha = shade.alpha
-        val baseDuration = if (desired > startAlpha) FADE_TO_BLACK_MS else FADE_TO_CLEAR_MS
-        val durationMs = (abs(desired - startAlpha) * baseDuration).toLong().coerceIn(48L, baseDuration)
-        animator = ValueAnimator.ofFloat(startAlpha, desired).apply {
-            duration = durationMs
-            addUpdateListener { shade.alpha = it.animatedValue as Float }
-            start()
-        }
+        shade.alpha = currentRenderedAlpha.coerceIn(0f, 1f)
+        frameScheduled = true
+        choreographer.postFrameCallback(frameCallback)
     }
 
     private fun attach(initialAlpha: Float): View? {
@@ -150,6 +173,7 @@ class PrivacyShade(private val service: AccessibilityService) {
         return try {
             manager.addView(shade, buildLayoutParams())
             view = shade
+            currentRenderedAlpha = initialAlpha
             attachErrorLogged = false
             Log.d(TAG, "Privacy shade attached alpha=$initialAlpha")
             shade
@@ -186,8 +210,10 @@ class PrivacyShade(private val service: AccessibilityService) {
 
     companion object {
         const val WINDOW_TITLE = "Lumifold privacy"
-        const val FADE_TO_BLACK_MS = 140L
-        const val FADE_TO_CLEAR_MS = 180L
+        private const val DARKEN_TAU_MS = 55f
+        private const val BRIGHTEN_TAU_MS = 42f
+        private const val SETTLE_EPSILON = 0.002f
+        private const val DETACH_EPSILON = 0.004f
         private const val TAG = "LumifoldPrivacy"
     }
 }
