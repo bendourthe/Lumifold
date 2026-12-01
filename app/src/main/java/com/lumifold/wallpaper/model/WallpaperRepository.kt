@@ -1403,16 +1403,16 @@ object WallpaperRepository {
         getPrefs(context).edit { putString(KEY_PRIVACY_SENSITIVITY, sensitivity) }
     }
 
-    /** Continuous privacy sensitivity in `0f..1f` (`0f` = gentle/wide, `1f` = strong/tight, default `0.6f`). */
+    /** Continuous privacy sensitivity in `0f..1f` (`0f` = gentle/wide, `1f` = strong/tight, default `0.5f`). */
     fun getPrivacySensitivityLevel(context: Context): Float {
         val prefs = getPrefs(context)
         if (prefs.contains(KEY_PRIVACY_SENSITIVITY_LEVEL)) {
-            return prefs.getFloat(KEY_PRIVACY_SENSITIVITY_LEVEL, 0.6f).coerceIn(0f, 1f)
+            return prefs.getFloat(KEY_PRIVACY_SENSITIVITY_LEVEL, 0.5f).coerceIn(0f, 1f)
         }
         return when (getPrivacySensitivity(context)) {
             "NARROW" -> 0.85f
             "WIDE" -> 0.20f
-            else -> 0.60f
+            else -> 0.50f
         }
     }
 
@@ -1490,11 +1490,15 @@ object WallpaperRepository {
     }
 
     /** Maps continuous sensitivity (`0f` gentle .. `1f` strong) to `(clearDeg, fullDimDeg)`. */
-    fun privacyTiltAngles(context: Context): Pair<Float, Float> {
-        val s = getPrivacySensitivityLevel(context)
-        // 0% -> (32 deg clear, 68 deg full dark); 60% -> (17.6 deg, 44 deg); 100% -> (8 deg, 28 deg).
+    fun privacyAnglesForLevel(level: Float): Pair<Float, Float> {
+        val s = level.coerceIn(0f, 1f)
+        // 0% -> (32 deg clear, 56 deg full dark); 50% -> (20 deg, 40 deg); 100% -> (8 deg, 24 deg).
         val clearDeg = 32f - s * 24f
-        val fullDeg = 68f - s * 40f
+        val fullDeg = 56f - s * 32f
         return clearDeg to fullDeg
     }
+
+    /** Maps the stored sensitivity preference to `(clearDeg, fullDimDeg)`. */
+    fun privacyTiltAngles(context: Context): Pair<Float, Float> =
+        privacyAnglesForLevel(getPrivacySensitivityLevel(context))
 }

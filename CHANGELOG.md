@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-11-30
+
+### Changed
+- Centered the **Angle sensitivity** default at `50%` (`20` deg start dimming, `40` deg fully private), with symmetric linear interpolation from `0%` (`32`..`56` deg) to `100%` (`8`..`24` deg).
+
+### Fixed
+- **Landscape left/right Tilt dimming**: `PrivacyTiltPolicy` now tracks the 3D screen-normal vector (`+Z_device` in world space), so rotation around the phone's X and Y axes dims 1:1 in both portrait and landscape while in-plane Z-axis rotation (portrait to landscape) stays clear.
+
 ## [0.6.1] - 2026-11-30
 
 ### Added

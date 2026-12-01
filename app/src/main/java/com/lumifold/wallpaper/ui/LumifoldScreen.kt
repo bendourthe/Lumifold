@@ -1289,8 +1289,9 @@ private fun PrivacySettingsSection() {
                 )
             }
         }
-        val clearDeg = (32f - sensitivityLevel * 24f).roundToInt()
-        val fullDeg = (68f - sensitivityLevel * 40f).roundToInt()
+        val (clearDegF, fullDegF) = WallpaperRepository.privacyAnglesForLevel(sensitivityLevel)
+        val clearDeg = clearDegF.roundToInt()
+        val fullDeg = fullDegF.roundToInt()
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Angle sensitivity", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             Text("${(sensitivityLevel * 100).roundToInt()}%", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)

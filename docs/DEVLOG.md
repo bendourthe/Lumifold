@@ -4,6 +4,7 @@ Index of development logs across project releases.
 
 | Version | Release Date | Summary | Log Document |
 |---|---|---|---|
+| v0.6.2 | 2026-11-30 | 3D screen-normal Tilt tracking (X/Y dim in portrait and landscape, Z spin ignored) and 50% (20-40 deg) default Angle sensitivity | [v0.6.0 Known Gaps](releases/v0/v0.6/development/v0.6.0-known-gaps.md) |
 | v0.6.1 | 2026-11-30 | Tilt mode portrait/landscape Z-axis invariance, borderless Home Settings icon, and one-tap Privacy Quick Settings tile prompt | [v0.6.0 Known Gaps](releases/v0/v0.6/development/v0.6.0-known-gaps.md) |
 | v0.6.0 | 2026-11-30 | Virtual Privacy Screen (zero-camera Tilt mode and Adaptive-FPS Camera mode), gradual proportional dimming, tap-to-restore baseline, 3D Privacy preview tab, and 2x2 home toggle grid | [v0.6.0 Plan](releases/v0/v0.6/plans/v0.6.0-virtual-privacy-screen.md), [v0.6.0 History](releases/v0/v0.6/development/history/), [v0.6.0 Known Gaps](releases/v0/v0.6/development/v0.6.0-known-gaps.md) |
 | v0.5.3 | 2026-11-30 | Smooth Home-screen cover reveal on fold (60 Hz fixed-source vote and FoldGlass cover reveal above launcher) and README polish | [v0.5.3 Known Gaps](releases/v0/v0.5/development/v0.5.3-known-gaps.md) |
