@@ -558,6 +558,7 @@ private fun PreviewCard(
     privacyTab: Boolean,
     onPrivacyTab: (Boolean) -> Unit
 ) {
+    var privacyOpen by remember { mutableStateOf(false) }
     var privacyAngleDeg by remember { mutableFloatStateOf(0f) }
     var privacyDim by remember { mutableFloatStateOf(0f) }
     Surface(
@@ -566,68 +567,87 @@ private fun PreviewCard(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
-        Box(
+        Column(
             Modifier
                 .fillMaxSize()
                 .background(Brush.radialGradient(listOf(Color(0xFF1A2036), Color(0xFF0C0E14)), radius = 900f))
         ) {
-            AndroidView(
-                factory = { ctx ->
-                    FoldPreviewView(ctx).apply {
-                        flat = false
-                        handleTouches = false
-                        privacyDemo = privacyTab
-                        onPrivacyAngleChanged = { deg, dim ->
+            // Non-overlapping top tab switcher.
+            Box(
+                Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = Color(0xAA10131C),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
+                ) {
+                    Row(Modifier.padding(3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        PreviewTabChip("Fold effect", selected = !privacyTab) { onPrivacyTab(false) }
+                        PreviewTabChip("Privacy screen", selected = privacyTab) { onPrivacyTab(true) }
+                    }
+                }
+            }
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                AndroidView(
+                    factory = { ctx ->
+                        FoldPreviewView(ctx).apply {
+                            flat = false
+                            handleTouches = false
+                            privacyDemo = privacyTab
+                            onPrivacyStateChanged = { open, deg, dim ->
+                                privacyOpen = open
+                                privacyAngleDeg = deg
+                                privacyDim = dim
+                            }
+                            setAutoPlay(true)
+                        }
+                    },
+                    update = { view ->
+                        view.flat = false
+                        view.handleTouches = false
+                        view.privacyDemo = privacyTab
+                        view.onPrivacyStateChanged = { open, deg, dim ->
+                            privacyOpen = open
                             privacyAngleDeg = deg
                             privacyDim = dim
                         }
-                        setAutoPlay(true)
-                    }
-                },
-                update = { view ->
-                    view.flat = false
-                    view.handleTouches = false
-                    view.privacyDemo = privacyTab
-                    view.onPrivacyAngleChanged = { deg, dim ->
-                        privacyAngleDeg = deg
-                        privacyDim = dim
-                    }
-                    if (!view.isAutoPlaying) view.setAutoPlay(true)
-                    view.setWallpaper(item)
-                    view.setEffect(effect, intensity, motion, foldEffect)
-                    view.visibility = if (visible) android.view.View.VISIBLE else android.view.View.INVISIBLE
-                },
-                modifier = Modifier.fillMaxSize()
-            )
-            // Compact Fold / Privacy tab switcher floating at top center.
-            Surface(
-                shape = CircleShape,
-                color = Color(0xAA10131C),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
-                modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp)
-            ) {
-                Row(Modifier.padding(3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    PreviewTabChip("Fold effect", selected = !privacyTab) { onPrivacyTab(false) }
-                    PreviewTabChip("Privacy screen", selected = privacyTab) { onPrivacyTab(true) }
-                }
+                        if (!view.isAutoPlaying) view.setAutoPlay(true)
+                        view.setWallpaper(item)
+                        view.setEffect(effect, intensity, motion, foldEffect)
+                        view.visibility = if (visible) android.view.View.VISIBLE else android.view.View.INVISIBLE
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
             }
             if (privacyTab) {
+                val panelLabel = if (privacyOpen) "Open" else "Folded"
                 val stateLabel = when {
                     privacyDim <= 0.02f -> "Clear"
                     privacyDim < 0.80f -> "Dimming"
                     else -> "Private"
                 }
-                Surface(
-                    shape = CircleShape,
-                    color = Color(0xAA10131C),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp)
+                Column(
+                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = Color(0xAA10131C),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
+                    ) {
+                        Text(
+                            "$panelLabel \u00B7 ${privacyAngleDeg.roundToInt()}\u00B0 \u00B7 $stateLabel",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                        )
+                    }
                     Text(
-                        "${privacyAngleDeg.roundToInt()}\u00B0 \u00B7 $stateLabel",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color.White,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                        "Touching the screen wakes it up and resets the baseline position.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White.copy(alpha = 0.72f)
                     )
                 }
             }
@@ -872,14 +892,10 @@ private fun QuickToggles(
             modifier = Modifier.weight(1f)
         )
         QuickToggle(
-            title = "Live effect",
-            status = when {
-                !motion -> "Off, still images"
-                pause == MotionPolicy.Pause.BATTERY_SAVER -> "Paused by Battery Saver"
-                else -> "On"
-            },
-            checked = motion,
-            onChange = onMotion,
+            title = "Full swipe",
+            status = if (fullSwipe) "Both screens" else "Moving half only",
+            checked = fullSwipe,
+            onChange = onFullSwipe,
             modifier = Modifier.weight(1f)
         )
     }
@@ -898,10 +914,14 @@ private fun QuickToggles(
     }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
         QuickToggle(
-            title = "Full swipe",
-            status = if (fullSwipe) "Both screens" else "Moving half only",
-            checked = fullSwipe,
-            onChange = onFullSwipe,
+            title = "Live effect",
+            status = when {
+                !motion -> "Off, still images"
+                pause == MotionPolicy.Pause.BATTERY_SAVER -> "Paused by Battery Saver"
+                else -> "On"
+            },
+            checked = motion,
+            onChange = onMotion,
             modifier = Modifier.weight(1f)
         )
         QuickToggle(
@@ -914,7 +934,7 @@ private fun QuickToggles(
     }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
         Text(
-            "Privacy screen dims at an angle. Tap anywhere to restore brightness.",
+            "Touching the screen wakes it up and resets the baseline position.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f)
