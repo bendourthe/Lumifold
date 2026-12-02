@@ -1,6 +1,7 @@
 package com.lumifold.wallpaper.privacy
 
 import android.accessibilityservice.AccessibilityService
+import android.annotation.SuppressLint
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.os.Handler
@@ -9,6 +10,7 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.Choreographer
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import kotlin.math.abs
@@ -23,7 +25,10 @@ import kotlin.math.exp
  * so continuous tilt/face-angle changes glide smoothly at full display refresh rate, and detaches
  * completely whenever settled at clear (`alpha <= 0.004f`) so idle state has zero compositor cost.
  */
-class PrivacyShade(private val service: AccessibilityService) {
+class PrivacyShade(
+    private val service: AccessibilityService,
+    private val onWakeTap: () -> Unit = {}
+) {
     private val main = Handler(Looper.getMainLooper())
     private val windowManager = service.getSystemService(WindowManager::class.java)
     private val choreographer by lazy { Choreographer.getInstance() }
@@ -31,6 +36,7 @@ class PrivacyShade(private val service: AccessibilityService) {
     private var view: View? = null
     private var targetAlpha = 0f
     private var currentRenderedAlpha = 0f
+    private var touchAbsorbing = false
     private var lastFrameNs = 0L
     private var frameScheduled = false
     private var attachErrorLogged = false
@@ -80,13 +86,14 @@ class PrivacyShade(private val service: AccessibilityService) {
         val alphaNow = currentRenderedAlpha
         val manager = windowManager ?: return
         runCatching { manager.removeViewImmediate(current) }
-        val params = buildLayoutParams()
+        val params = buildLayoutParams(absorbTouches = touchAbsorbing)
         runCatching {
             current.alpha = alphaNow
             manager.addView(current, params)
         }.onFailure { err ->
             view = null
             currentRenderedAlpha = 0f
+            touchAbsorbing = false
             handleAttachFailure(err)
         }
     }
@@ -103,6 +110,7 @@ class PrivacyShade(private val service: AccessibilityService) {
         }
         targetAlpha = 0f
         currentRenderedAlpha = 0f
+        touchAbsorbing = false
         lastFrameNs = 0L
         val existing = view
         view = null
@@ -125,10 +133,15 @@ class PrivacyShade(private val service: AccessibilityService) {
                 val shade = view ?: attach(desired) ?: return
                 currentRenderedAlpha = desired
                 shade.alpha = desired
+                syncTouchAbsorb(desired >= TOUCH_ABSORB_THRESHOLD)
             }
             return
         }
 
+        if (desired < TOUCH_ABSORB_THRESHOLD) {
+            // Release touch interception immediately once brightening toward clear.
+            syncTouchAbsorb(false)
+        }
         if (desired > DETACH_EPSILON && view == null) {
             attach(0f) ?: return
         }
@@ -156,24 +169,51 @@ class PrivacyShade(private val service: AccessibilityService) {
                 return
             }
             shade.alpha = currentRenderedAlpha
+            syncTouchAbsorb(targetAlpha >= TOUCH_ABSORB_THRESHOLD && currentRenderedAlpha >= TOUCH_ABSORB_THRESHOLD)
             return
         }
 
         shade.alpha = currentRenderedAlpha.coerceIn(0f, 1f)
+        syncTouchAbsorb(targetAlpha >= TOUCH_ABSORB_THRESHOLD && currentRenderedAlpha >= TOUCH_ABSORB_THRESHOLD)
         frameScheduled = true
         choreographer.postFrameCallback(frameCallback)
     }
 
+    private fun syncTouchAbsorb(shouldAbsorb: Boolean) {
+        if (shouldAbsorb == touchAbsorbing) return
+        val shade = view
+        if (shade == null) {
+            touchAbsorbing = false
+            return
+        }
+        touchAbsorbing = shouldAbsorb
+        runCatching {
+            windowManager?.updateViewLayout(shade, buildLayoutParams(absorbTouches = shouldAbsorb))
+        }
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
     private fun attach(initialAlpha: Float): View? {
         val manager = windowManager ?: return null
+        val shouldAbsorb = initialAlpha >= TOUCH_ABSORB_THRESHOLD
         val shade = View(service).apply {
             setBackgroundColor(Color.BLACK)
             alpha = initialAlpha
+            setOnTouchListener { _, event ->
+                if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                    // Consume the wake tap so underlying buttons are not triggered, then
+                    // immediately restore touch pass-through for subsequent taps.
+                    syncTouchAbsorb(false)
+                    onWakeTap()
+                }
+                true
+            }
         }
         return try {
-            manager.addView(shade, buildLayoutParams())
+            manager.addView(shade, buildLayoutParams(absorbTouches = shouldAbsorb))
             view = shade
             currentRenderedAlpha = initialAlpha
+            touchAbsorbing = shouldAbsorb
             attachErrorLogged = false
             Log.d(TAG, "Privacy shade attached alpha=$initialAlpha")
             shade
@@ -191,15 +231,18 @@ class PrivacyShade(private val service: AccessibilityService) {
         PrivacyState.markPaused(PauseReason.NoOverlay, SystemClock.uptimeMillis())
     }
 
-    private fun buildLayoutParams(): WindowManager.LayoutParams =
-        WindowManager.LayoutParams(
+    private fun buildLayoutParams(absorbTouches: Boolean): WindowManager.LayoutParams {
+        var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+            WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
+        if (!absorbTouches) {
+            flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        }
+        return WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+            flags,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
@@ -207,9 +250,11 @@ class PrivacyShade(private val service: AccessibilityService) {
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             setTitle(WINDOW_TITLE)
         }
+    }
 
     companion object {
         const val WINDOW_TITLE = "Lumifold privacy"
+        private const val TOUCH_ABSORB_THRESHOLD = 0.15f
         private const val DARKEN_TAU_MS = 55f
         private const val BRIGHTEN_TAU_MS = 42f
         private const val SETTLE_EPSILON = 0.002f

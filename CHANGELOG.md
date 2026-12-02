@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.4] - 2026-12-02
+
+### Added
+- **Touch-absorbing wake tap**: while the Virtual Privacy Screen shade is dimmed (`>= 15%` opacity), `PrivacyShade` absorbs the wake tap so buttons or links underneath are not accidentally pressed, immediately restores full brightness and resets the baseline, and re-enables normal touch pass-through for subsequent taps.
+
+### Changed
+- Hardened `.github/workflows/android-ci.yml`: added `lintDebug`, pinned all actions by full commit SHA, declared explicit `permissions: contents: read`, and added `concurrency` cancellation for non-`main` refs.
+
 ## [0.6.3] - 2026-12-01
 
 ### Changed

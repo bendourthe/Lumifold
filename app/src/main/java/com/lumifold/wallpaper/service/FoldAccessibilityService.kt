@@ -139,7 +139,7 @@ class FoldAccessibilityService : AccessibilityService() {
         hinge?.stop()
         glass?.hide()
         privacyShade?.detachImmediately()
-        privacyShade = PrivacyShade(this)
+        privacyShade = PrivacyShade(this, onWakeTap = { handlePrivacyTapRestore() })
         glass = FoldGlass(this, onAttached = { privacyShade?.bringToFrontIfAttached() })
         isOverlayAvailable = true
         privacyJob?.cancel()
