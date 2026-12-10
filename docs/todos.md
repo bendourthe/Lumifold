@@ -8,7 +8,7 @@
 
 | Metric | Current | Target | Delta |
 |--------|---------|--------|-------|
-| Tasks Completed | 153 | 155 | -2 |
+| Tasks Completed | 159 | 163 | -4 |
 | Wallpaper Designs | 234 (52 generative, 63 video, 119 photographs) in 11 categories; at least 10 live and 10 still each | 200 (10 live and 10 still per category) | Met |
 | Opening Effects | 13, plus an off switch and Full swipe | 12 | +1 |
 | Unit Tests | 110 | 38 | +72 |
@@ -162,8 +162,16 @@
 
 ## Phase 6 -- Lumifold Flow Watch Face [IN PROGRESS]
 
-- [x] T129 [US6] Build the Lumifold Flow watch face for the Pixel Watch 5 (45 mm) as a resource-only Watch Face Format 4 module: drifting mesh background at the wallpapers' speed, six selectable palettes and accents, 12/24 hour time, date, weather, battery arc, heart rate, air quality, calories, steps and distance slots, Flashlight, Gemini and Home shortcut slots, and a black always-on mode; the WFF 4 schema validator passes, debug and release APKs contain no code, and lintDebug reports no issues tools/watch_face.py
-- [ ] T130 [US6] Install the watch face on the Pixel Watch 5 over wireless debugging, check motion, slots, shortcuts and always-on mode on the watch, and replace the generated previews with watch screenshots watchface/src/main/res/raw/watchface.xml
+- [x] T129 [US6] Build the Lumifold Flow watch face for the Pixel Watch 5 (45 mm) as a resource-only Watch Face Format 4 module; the WFF 4 schema validator passes, debug and release APKs contain no code, and lintDebug reports no issues tools/watch_face.py
+- [x] T130 [US6] Install the watch face on the Pixel Watch 5 over wireless debugging and fix what the watch showed: slots without a default fell back to an unsupported type and the face was rejected; pretty-printed templates rendered every value as an ellipsis; a transparent gradient base hid the lights; screenshots from the watch replace the generated README previews
+- [x] T131 [US6] Redesign after the user's review: floating lights on black, seconds ring with an on/off switch, centered animated weather for each condition, battery bar, Fitbit, Weather, Gemini and Google Home default data sources, seven bundled time and date fonts, time and date colors, and four text effects; checked on the watch in active and always-on mode watchface/src/main/res/raw/watchface.xml
+- [x] T133 [US6] Second review: time centered (exactly centered in always-on mode), a Pattern option with aurora lines (default), soft glow, comets and ripples, and teal Northern colors with Aqua accents as the default; the WFF 4 validator, assembleDebug and lintDebug pass tools/watch_face.py
+- [x] T134 [US6] Third review: Oxanium as the default time font (Tektur added), air quality (three-wave icon) and chance of rain on the date line with one tap area over the weather and date that opens Google Weather, heart rate from the watch with a heart rate app tap, Fitbit Readiness right of the time, warning colors for heart rate and air quality, and a battery tap; fits the format's eight-slot limit tools/watch_face.py
+- [x] T136 [US6] Heart rate and Readiness halfway between the time and the ring, buttons that show the icon of any app picked in the editor, and a Temperature option (°F then °C by default, °C then °F, °F only, °C only) tools/watch_face.py
+- [x] T138 [US6] Time always shows four digits, small seconds beside the time by default with a Seconds option (small digits, ring, off), time opens Alarms and date opens Calendar, air quality and rain at full stat size, weather moved up; taps checked on the watch tools/watch_face.py
+- [ ] T137 [US6] On the watch: confirm that WEATHER.TEMPERATURE_UNIT 2 means Fahrenheit, and set distance to miles (the Fitbit distance text follows the Fitbit app's unit setting)
+- [ ] T135 [US6] On the watch: confirm the warning colors for heart rate and air quality (Readiness default, every tap and heart rate without a permission prompt are confirmed)
+- [ ] T132 [US6] Check on the watch that every editor option (fonts, colors, effects, hour format, Seconds option, light colors) and the Flashlight, Gemini and Home buttons behave as expected, and that the weather animation matches each condition
 
 Home composition repair for T105: window-only capture excludes the wallpaper layer, while the effect shader always returns opaque output. The new capture path combines transparent foreground pixels with a copy of Lumifold's own visible wallpaper surface. It uses the exact window bounds, rejects hidden or unfinished surfaces and changed panel generations, and retains the original 500 ms capture deadline. [Android PixelCopy](https://developer.android.com/reference/android/view/PixelCopy) copies the most recently queued surface buffer; this adds no continuous recording or permission. Already queued bitmap jobs finish their cleanup on service shutdown, and canceled wallpaper callbacks recycle their buffers. Shader strength and panel-power control are unchanged.
 
