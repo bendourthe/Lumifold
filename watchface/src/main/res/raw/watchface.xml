@@ -662,6 +662,7 @@
       </Complication>
     </ComplicationSlot>
     <ComplicationSlot slotId="2" displayName="wf_air_quality" x="356" y="146" width="80" height="54" supportedTypes="SHORT_TEXT RANGED_VALUE GOAL_PROGRESS" isCustomizable="TRUE">
+      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT"/>
       <BoundingBox x="0" y="0" width="80" height="54"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="SHORT_TEXT">
@@ -721,6 +722,7 @@
       </Complication>
     </ComplicationSlot>
     <ComplicationSlot slotId="3" displayName="wf_calories" x="93" y="244" width="80" height="54" supportedTypes="SHORT_TEXT RANGED_VALUE GOAL_PROGRESS" isCustomizable="TRUE">
+      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT"/>
       <BoundingBox x="0" y="0" width="80" height="54"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="SHORT_TEXT">
@@ -840,6 +842,7 @@
       </Complication>
     </ComplicationSlot>
     <ComplicationSlot slotId="5" displayName="wf_distance" x="277" y="244" width="80" height="54" supportedTypes="SHORT_TEXT RANGED_VALUE GOAL_PROGRESS" isCustomizable="TRUE">
+      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT"/>
       <BoundingBox x="0" y="0" width="80" height="54"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="SHORT_TEXT">
@@ -899,6 +902,7 @@
       </Complication>
     </ComplicationSlot>
     <ComplicationSlot slotId="6" displayName="wf_flashlight" x="118" y="314" width="54" height="54" supportedTypes="SMALL_IMAGE MONOCHROMATIC_IMAGE" isCustomizable="TRUE">
+      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="SMALL_IMAGE"/>
       <BoundingOval x="0" y="0" width="54" height="54"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="SMALL_IMAGE">
@@ -936,6 +940,7 @@
       </Complication>
     </ComplicationSlot>
     <ComplicationSlot slotId="7" displayName="wf_gemini" x="198" y="314" width="54" height="54" supportedTypes="SMALL_IMAGE MONOCHROMATIC_IMAGE" isCustomizable="TRUE">
+      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="SMALL_IMAGE"/>
       <BoundingOval x="0" y="0" width="54" height="54"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="SMALL_IMAGE">
@@ -973,6 +978,7 @@
       </Complication>
     </ComplicationSlot>
     <ComplicationSlot slotId="8" displayName="wf_home" x="278" y="314" width="54" height="54" supportedTypes="SMALL_IMAGE MONOCHROMATIC_IMAGE" isCustomizable="TRUE">
+      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="SMALL_IMAGE"/>
       <BoundingOval x="0" y="0" width="54" height="54"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="SMALL_IMAGE">

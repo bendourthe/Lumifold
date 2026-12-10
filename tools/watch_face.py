@@ -289,8 +289,8 @@ def stat_slot(slot_id, label, xc, y, icon, default):
     body = "".join(f'<Complication type="{t}">{glyph}{value}</Complication>' for t in types)
     body += (f'<Complication type="EMPTY">{image((STAT_W - icon_px) // 2, 2, icon_px, icon_px, icon, ACCENT, 110)}'
              + text(0, 27, STAT_W, 25, font(19, "#66FFFFFF", "MEDIUM", "--")) + "</Complication>")
-    policy = (f'<DefaultProviderPolicy defaultSystemProvider="{default}" defaultSystemProviderType="SHORT_TEXT"/>'
-              if default else "")
+    policy = (f'<DefaultProviderPolicy defaultSystemProvider="{default or "EMPTY"}" '
+              'defaultSystemProviderType="SHORT_TEXT"/>')
     return (f'<ComplicationSlot slotId="{slot_id}" displayName="{res_string(label)}" x="{x}" y="{y}" width="{STAT_W}" '
             f'height="{STAT_H}" supportedTypes="{" ".join(types)}" isCustomizable="TRUE">{policy}'
             f'<BoundingBox x="0" y="0" width="{STAT_W}" height="{STAT_H}"/>{AMBIENT_HIDE}{body}</ComplicationSlot>')
@@ -309,6 +309,7 @@ def shortcut_slot(slot_id, label, xc, icon):
     body += f'<Complication type="EMPTY">{disc}{image(pad, pad, icon_px, icon_px, icon, None, 110)}</Complication>'
     return (f'<ComplicationSlot slotId="{slot_id}" displayName="{res_string(label)}" x="{x}" y="{KEY_Y}" width="{KEY_D}" '
             f'height="{KEY_D}" supportedTypes="{" ".join(types)}" isCustomizable="TRUE">'
+            '<DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="SMALL_IMAGE"/>'
             f'<BoundingOval x="0" y="0" width="{KEY_D}" height="{KEY_D}"/>{AMBIENT_HIDE}{body}</ComplicationSlot>')
 
 
