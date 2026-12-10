@@ -84,6 +84,17 @@ Limits:
 - Camera mode does not perform owner face recognition and does not detect onlookers outside the front camera's field of view.
 - Android does not allow camera foreground services to restart automatically after a reboot or process death; open Lumifold and tap the toggle to resume Camera mode.
 
+## Watch Face
+
+<p align="center">
+  <img src="docs/assets/readme/watch-face.png" width="300" alt="Lumifold Flow watch face: weather and date above a large digital time, heart rate and air quality at the sides, calories, steps and distance below, flashlight, Gemini and Home shortcuts, and a battery arc along the bottom">
+  <img src="docs/assets/readme/watch-face-ambient.png" width="300" alt="Lumifold Flow in always-on mode: thin battery arc, light time and date on black">
+</p>
+
+**Lumifold Flow** is a Wear OS watch face for the Pixel Watch (Watch Face Format 4, Wear OS 6 and later). Its background is the Lumifold mesh scene rebuilt from four drifting lights at the wallpapers' speed. It shows the time (12 hour, 24 hour or the watch setting), the date, the weather, heart rate, air quality, calories, steps and distance, and a battery arc that grows from the bottom and turns red at 15% or less. Flashlight, Gemini and Home are shortcut slots. The palette (Midnight, Lagoon, Dusk, Northern, Orchid, Graphite), accent color and hour format are set in the watch's face editor. Always-on mode keeps only a thin battery arc, the time and the date on black.
+
+The face is resource-only: `python tools\watch_face.py` regenerates its layout, icons and previews, and `.\gradlew.bat :watchface:assembleDebug` writes `watchface\build\outputs\apk\debug\watchface-debug.apk`. Install it on the watch with `adb install -r` over wireless debugging, then pick **Lumifold Flow** on the watch. In the face editor, pick data sources for calories, distance and air quality, and set the three shortcuts to the Flashlight, Gemini and Home apps. Icons are from [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0).
+
 ## Build
 
 Requirements: JDK 17 and the Android SDK (compile and target SDK 37). The minimum Android version is 13 (API 33) for AGSL.

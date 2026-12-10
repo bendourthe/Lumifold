@@ -1,0 +1,1013 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WatchFace width="450" height="450" clipShape="CIRCLE">
+  <Metadata key="CLOCK_TYPE" value="DIGITAL"/>
+  <Metadata key="PREVIEW_TIME" value="10:08:32"/>
+  <UserConfigurations>
+    <ListConfiguration id="palette" displayName="wf_background" defaultValue="midnight">
+      <ListOption id="midnight" displayName="wf_midnight" icon="swatch_midnight"/>
+      <ListOption id="lagoon" displayName="wf_lagoon" icon="swatch_lagoon"/>
+      <ListOption id="dusk" displayName="wf_dusk" icon="swatch_dusk"/>
+      <ListOption id="northern" displayName="wf_northern" icon="swatch_northern"/>
+      <ListOption id="orchid" displayName="wf_orchid" icon="swatch_orchid"/>
+      <ListOption id="graphite" displayName="wf_graphite" icon="swatch_graphite"/>
+    </ListConfiguration>
+    <ColorConfiguration id="accent" displayName="wf_accent" defaultValue="ice">
+      <ColorOption id="ice" displayName="wf_ice" colors="#FF93C5FD"/>
+      <ColorOption id="aqua" displayName="wf_aqua" colors="#FF67E8F9"/>
+      <ColorOption id="amber" displayName="wf_amber" colors="#FFFDBA74"/>
+      <ColorOption id="mint" displayName="wf_mint" colors="#FF6EE7B7"/>
+      <ColorOption id="lilac" displayName="wf_lilac" colors="#FFE9A8FC"/>
+      <ColorOption id="white" displayName="wf_white" colors="#FFF1F5F9"/>
+    </ColorConfiguration>
+    <ListConfiguration id="hours" displayName="wf_time_format" defaultValue="auto">
+      <ListOption id="auto" displayName="wf_match_phone"/>
+      <ListOption id="h12" displayName="wf_12_hour"/>
+      <ListOption id="h24" displayName="wf_24_hour"/>
+    </ListConfiguration>
+  </UserConfigurations>
+  <Scene backgroundColor="#FF000000">
+    <Group name="flow" x="0" y="0" width="450" height="450">
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <ListConfiguration id="palette">
+        <ListOption id="midnight">
+          <Group name="flow_midnight" x="0" y="0" width="450" height="450">
+            <PartDraw x="0" y="0" width="450" height="450">
+              <Rectangle x="0" y="0" width="450" height="450">
+                <Fill color="#FF020617"/>
+              </Rectangle>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.015 + 0)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0125 + 0)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 0)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 0)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 0)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FF1E3A8A">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FF1E3A8A #D91E3A8A #801E3A8A #2E1E3A8A #001E3A8A" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.01925 + 1.9)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.01625 + 2.7)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 1.3)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 0.7)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 1)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FF312E81">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FF312E81 #D9312E81 #80312E81 #2E312E81 #00312E81" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0235 + 3.8)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.02 + 5.4)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 2.6)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 1.4)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 2)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FF0F172A">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FF0F172A #D90F172A #800F172A #2E0F172A #000F172A" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.02775 + 5.7)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.02375 + 8.1)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 3.9)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 2.1)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 3)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FF3B82F6">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FF3B82F6 #D93B82F6 #803B82F6 #2E3B82F6 #003B82F6" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+          </Group>
+        </ListOption>
+        <ListOption id="lagoon">
+          <Group name="flow_lagoon" x="0" y="0" width="450" height="450">
+            <PartDraw x="0" y="0" width="450" height="450">
+              <Rectangle x="0" y="0" width="450" height="450">
+                <Fill color="#FF03243B"/>
+              </Rectangle>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.015 + 0)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0125 + 0)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 0)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 0)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 0)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FF00B4D8">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FF00B4D8 #D900B4D8 #8000B4D8 #2E00B4D8 #0000B4D8" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.01925 + 1.9)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.01625 + 2.7)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 1.3)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 0.7)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 1)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FF0077B6">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FF0077B6 #D90077B6 #800077B6 #2E0077B6 #000077B6" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0235 + 3.8)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.02 + 5.4)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 2.6)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 1.4)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 2)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FF90E0EF">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FF90E0EF #D990E0EF #8090E0EF #2E90E0EF #0090E0EF" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.02775 + 5.7)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.02375 + 8.1)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 3.9)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 2.1)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 3)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FF48CAE4">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FF48CAE4 #D948CAE4 #8048CAE4 #2E48CAE4 #0048CAE4" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+          </Group>
+        </ListOption>
+        <ListOption id="dusk">
+          <Group name="flow_dusk" x="0" y="0" width="450" height="450">
+            <PartDraw x="0" y="0" width="450" height="450">
+              <Rectangle x="0" y="0" width="450" height="450">
+                <Fill color="#FF1B1035"/>
+              </Rectangle>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.015 + 0)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0125 + 0)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 0)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 0)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 0)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FFF97316">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FFF97316 #D9F97316 #80F97316 #2EF97316 #00F97316" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.01925 + 1.9)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.01625 + 2.7)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 1.3)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 0.7)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 1)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FF7C3AED">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FF7C3AED #D97C3AED #807C3AED #2E7C3AED #007C3AED" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0235 + 3.8)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.02 + 5.4)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 2.6)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 1.4)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 2)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FFDB2777">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FFDB2777 #D9DB2777 #80DB2777 #2EDB2777 #00DB2777" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.02775 + 5.7)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.02375 + 8.1)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 3.9)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 2.1)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 3)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FF0EA5E9">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FF0EA5E9 #D90EA5E9 #800EA5E9 #2E0EA5E9 #000EA5E9" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+          </Group>
+        </ListOption>
+        <ListOption id="northern">
+          <Group name="flow_northern" x="0" y="0" width="450" height="450">
+            <PartDraw x="0" y="0" width="450" height="450">
+              <Rectangle x="0" y="0" width="450" height="450">
+                <Fill color="#FF061A2B"/>
+              </Rectangle>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.015 + 0)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0125 + 0)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 0)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 0)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 0)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FF10B981">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FF10B981 #D910B981 #8010B981 #2E10B981 #0010B981" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.01925 + 1.9)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.01625 + 2.7)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 1.3)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 0.7)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 1)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FF0EA5E9">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FF0EA5E9 #D90EA5E9 #800EA5E9 #2E0EA5E9 #000EA5E9" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0235 + 3.8)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.02 + 5.4)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 2.6)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 1.4)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 2)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FF6366F1">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FF6366F1 #D96366F1 #806366F1 #2E6366F1 #006366F1" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.02775 + 5.7)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.02375 + 8.1)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 3.9)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 2.1)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 3)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FF064E3B">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FF064E3B #D9064E3B #80064E3B #2E064E3B #00064E3B" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+          </Group>
+        </ListOption>
+        <ListOption id="orchid">
+          <Group name="flow_orchid" x="0" y="0" width="450" height="450">
+            <PartDraw x="0" y="0" width="450" height="450">
+              <Rectangle x="0" y="0" width="450" height="450">
+                <Fill color="#FF2A0A3D"/>
+              </Rectangle>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.015 + 0)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0125 + 0)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 0)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 0)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 0)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FFC026D3">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FFC026D3 #D9C026D3 #80C026D3 #2EC026D3 #00C026D3" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.01925 + 1.9)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.01625 + 2.7)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 1.3)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 0.7)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 1)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FFF0ABFC">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FFF0ABFC #D9F0ABFC #80F0ABFC #2EF0ABFC #00F0ABFC" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0235 + 3.8)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.02 + 5.4)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 2.6)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 1.4)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 2)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FF7E22CE">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FF7E22CE #D97E22CE #807E22CE #2E7E22CE #007E22CE" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.02775 + 5.7)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.02375 + 8.1)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 3.9)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 2.1)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 3)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FFFB7185">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FFFB7185 #D9FB7185 #80FB7185 #2EFB7185 #00FB7185" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+          </Group>
+        </ListOption>
+        <ListOption id="graphite">
+          <Group name="flow_graphite" x="0" y="0" width="450" height="450">
+            <PartDraw x="0" y="0" width="450" height="450">
+              <Rectangle x="0" y="0" width="450" height="450">
+                <Fill color="#FF0E0F12"/>
+              </Rectangle>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.015 + 0)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0125 + 0)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 0)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 0)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 0)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FF2A2D34">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FF2A2D34 #D92A2D34 #802A2D34 #2E2A2D34 #002A2D34" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.01925 + 1.9)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.01625 + 2.7)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 1.3)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 0.7)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 1)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FF1A1C21">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FF1A1C21 #D91A1C21 #801A1C21 #2E1A1C21 #001A1C21" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0235 + 3.8)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.02 + 5.4)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 2.6)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 1.4)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 2)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FF3B3F48">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FF3B3F48 #D93B3F48 #803B3F48 #2E3B3F48 #003B3F48" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+            <PartDraw x="-75" y="-75" width="600" height="600">
+              <Transform target="x" value="-75 + 171 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.02775 + 5.7)"/>
+              <Transform target="y" value="-75 + 180 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.02375 + 8.1)"/>
+              <Transform target="scaleX" value="1.15 + 0.092 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.0525 + 3.9)"/>
+              <Transform target="scaleY" value="1 + 0.08 * cos(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.045 + 2.1)"/>
+              <Transform target="angle" value="0 + 20 * sin(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03 + 3)"/>
+              <Ellipse x="0" y="0" width="600" height="600">
+                <Fill color="#FF15171B">
+                  <RadialGradient centerX="300" centerY="300" radius="300" colors="#FF15171B #D915171B #8015171B #2E15171B #0015171B" positions="0 0.25 0.5 0.75 1"/>
+                </Fill>
+              </Ellipse>
+            </PartDraw>
+          </Group>
+        </ListOption>
+      </ListConfiguration>
+      <PartDraw x="0" y="0" width="450" height="450">
+        <Rectangle x="0" y="0" width="450" height="450">
+          <Fill color="#00000000">
+            <RadialGradient centerX="225" centerY="225" radius="225" colors="#57000000 #4C000000 #5C000000 #80000000" positions="0 0.7 0.9 1"/>
+          </Fill>
+        </Rectangle>
+      </PartDraw>
+    </Group>
+    <Group name="battery" x="0" y="0" width="450" height="450">
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <PartDraw x="0" y="0" width="450" height="450">
+        <Arc centerX="225" centerY="225" width="428" height="428" startAngle="0" endAngle="360">
+          <Stroke color="#2EFFFFFF" thickness="6" cap="ROUND"/>
+        </Arc>
+      </PartDraw>
+      <Condition>
+        <Expressions>
+          <Expression name="battery_low"><![CDATA[[BATTERY_PERCENT] <= 15 && ![BATTERY_CHARGING_STATUS]]]></Expression>
+        </Expressions>
+        <Compare expression="battery_low">
+          <PartDraw x="0" y="0" width="450" height="450">
+            <Arc centerX="225" centerY="225" width="428" height="428" startAngle="180" endAngle="180">
+              <Transform target="startAngle" value="180 - [BATTERY_PERCENT] * 1.8"/>
+              <Transform target="endAngle" value="180 + [BATTERY_PERCENT] * 1.8"/>
+              <Stroke color="#FFF87171" thickness="6" cap="ROUND"/>
+            </Arc>
+          </PartDraw>
+        </Compare>
+        <Default>
+          <PartDraw x="0" y="0" width="450" height="450">
+            <Arc centerX="225" centerY="225" width="428" height="428" startAngle="180" endAngle="180">
+              <Transform target="startAngle" value="180 - [BATTERY_PERCENT] * 1.8"/>
+              <Transform target="endAngle" value="180 + [BATTERY_PERCENT] * 1.8"/>
+              <Stroke color="[CONFIGURATION.accent.0]" thickness="6" cap="ROUND"/>
+            </Arc>
+          </PartDraw>
+        </Default>
+      </Condition>
+      <PartText x="150" y="378" width="150" height="22">
+        <Text align="CENTER" ellipsis="TRUE">
+          <Font family="SYNC_TO_DEVICE" size="16" weight="MEDIUM" color="#CCFFFFFF">
+            <Template>
+              %s%%
+              <Parameter expression="[BATTERY_PERCENT]"/>
+            </Template>
+          </Font>
+        </Text>
+      </PartText>
+      <Condition>
+        <Expressions>
+          <Expression name="charging"><![CDATA[[BATTERY_CHARGING_STATUS]]]></Expression>
+        </Expressions>
+        <Compare expression="charging">
+          <PartImage x="181" y="381" width="16" height="16" tintColor="[CONFIGURATION.accent.0]">
+            <Image resource="ic_bolt"/>
+          </PartImage>
+        </Compare>
+      </Condition>
+    </Group>
+    <Group name="battery_ambient" x="0" y="0" width="450" height="450" alpha="0">
+      <Variant mode="AMBIENT" target="alpha" value="255"/>
+      <PartDraw x="0" y="0" width="450" height="450">
+        <Arc centerX="225" centerY="225" width="428" height="428" startAngle="180" endAngle="180">
+          <Transform target="startAngle" value="180 - [BATTERY_PERCENT] * 1.8"/>
+          <Transform target="endAngle" value="180 + [BATTERY_PERCENT] * 1.8"/>
+          <Stroke color="#80FFFFFF" thickness="2" cap="ROUND"/>
+        </Arc>
+      </PartDraw>
+    </Group>
+    <Group name="weather" x="0" y="50" width="450" height="34">
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <Condition>
+        <Expressions>
+          <Expression name="weather_ready"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression>
+        </Expressions>
+        <Compare expression="weather_ready">
+          <Condition>
+            <Expressions>
+              <Expression name="clear_day"><![CDATA[([WEATHER.CONDITION] == 1 || [WEATHER.CONDITION] == 8) && [WEATHER.IS_DAY]]]></Expression>
+              <Expression name="clear_night"><![CDATA[[WEATHER.CONDITION] == 1 || [WEATHER.CONDITION] == 8]]></Expression>
+              <Expression name="partly_day"><![CDATA[[WEATHER.CONDITION] == 14 && [WEATHER.IS_DAY]]]></Expression>
+              <Expression name="partly_night"><![CDATA[[WEATHER.CONDITION] == 14]]></Expression>
+              <Expression name="fog"><![CDATA[[WEATHER.CONDITION] == 3 || [WEATHER.CONDITION] == 13]]></Expression>
+              <Expression name="rain"><![CDATA[[WEATHER.CONDITION] == 4 || [WEATHER.CONDITION] == 6 || [WEATHER.CONDITION] == 12]]></Expression>
+              <Expression name="snow"><![CDATA[[WEATHER.CONDITION] == 5 || [WEATHER.CONDITION] == 7 || [WEATHER.CONDITION] == 11]]></Expression>
+              <Expression name="sleet"><![CDATA[[WEATHER.CONDITION] == 10]]></Expression>
+              <Expression name="storm"><![CDATA[[WEATHER.CONDITION] == 9]]></Expression>
+              <Expression name="wind"><![CDATA[[WEATHER.CONDITION] == 15]]></Expression>
+            </Expressions>
+            <Compare expression="clear_day">
+              <PartImage x="187" y="0" width="34" height="34">
+                <Image resource="ic_wx_sunny"/>
+              </PartImage>
+            </Compare>
+            <Compare expression="clear_night">
+              <PartImage x="187" y="0" width="34" height="34">
+                <Image resource="ic_wx_clear_night"/>
+              </PartImage>
+            </Compare>
+            <Compare expression="partly_day">
+              <PartImage x="187" y="0" width="34" height="34">
+                <Image resource="ic_wx_partly_day"/>
+              </PartImage>
+            </Compare>
+            <Compare expression="partly_night">
+              <PartImage x="187" y="0" width="34" height="34">
+                <Image resource="ic_wx_partly_night"/>
+              </PartImage>
+            </Compare>
+            <Compare expression="fog">
+              <PartImage x="187" y="0" width="34" height="34">
+                <Image resource="ic_wx_fog"/>
+              </PartImage>
+            </Compare>
+            <Compare expression="rain">
+              <PartImage x="187" y="0" width="34" height="34">
+                <Image resource="ic_wx_rain"/>
+              </PartImage>
+            </Compare>
+            <Compare expression="snow">
+              <PartImage x="187" y="0" width="34" height="34">
+                <Image resource="ic_wx_snow"/>
+              </PartImage>
+            </Compare>
+            <Compare expression="sleet">
+              <PartImage x="187" y="0" width="34" height="34">
+                <Image resource="ic_wx_sleet"/>
+              </PartImage>
+            </Compare>
+            <Compare expression="storm">
+              <PartImage x="187" y="0" width="34" height="34">
+                <Image resource="ic_wx_storm"/>
+              </PartImage>
+            </Compare>
+            <Compare expression="wind">
+              <PartImage x="187" y="0" width="34" height="34">
+                <Image resource="ic_wx_wind"/>
+              </PartImage>
+            </Compare>
+            <Default>
+              <PartImage x="187" y="0" width="34" height="34">
+                <Image resource="ic_wx_cloud"/>
+              </PartImage>
+            </Default>
+          </Condition>
+          <PartText x="231" y="0" width="110" height="34">
+            <Text align="START" ellipsis="TRUE">
+              <Font family="SYNC_TO_DEVICE" size="26" weight="MEDIUM" color="#FFFFFFFF">
+                <Template>
+                  %s°
+                  <Parameter expression="[WEATHER.TEMPERATURE]"/>
+                </Template>
+              </Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Default>
+          <PartText x="165" y="0" width="120" height="34">
+            <Text align="CENTER" ellipsis="TRUE">
+              <Font family="SYNC_TO_DEVICE" size="22" weight="MEDIUM" color="#80FFFFFF">--°</Font>
+            </Text>
+          </PartText>
+        </Default>
+      </Condition>
+    </Group>
+    <PartText x="60" y="92" width="330" height="28">
+      <Text align="CENTER" ellipsis="TRUE">
+        <Font family="SYNC_TO_DEVICE" size="20" weight="MEDIUM" color="[CONFIGURATION.accent.0]" letterSpacing="1.5">
+          <Upper>
+            <Template>
+              %s, %s %s
+              <Parameter expression="[DAY_OF_WEEK_S]"/>
+              <Parameter expression="[MONTH_S]"/>
+              <Parameter expression="[DAY]"/>
+            </Template>
+          </Upper>
+        </Font>
+      </Text>
+    </PartText>
+    <ListConfiguration id="hours">
+      <ListOption id="auto">
+        <Group name="time_auto" x="0" y="0" width="450" height="450">
+          <DigitalClock x="40" y="120" width="370" height="112">
+            <Variant mode="AMBIENT" target="alpha" value="0"/>
+            <TimeText format="h:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="0" width="370" height="112">
+              <Font family="SYNC_TO_DEVICE" size="96" weight="NORMAL" color="#FFFFFFFF"/>
+            </TimeText>
+          </DigitalClock>
+          <DigitalClock x="40" y="120" width="370" height="112" alpha="0">
+            <Variant mode="AMBIENT" target="alpha" value="255"/>
+            <TimeText format="h:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="0" width="370" height="112">
+              <Font family="SYNC_TO_DEVICE" size="96" weight="LIGHT" color="#FFE8E8E8"/>
+            </TimeText>
+          </DigitalClock>
+        </Group>
+      </ListOption>
+      <ListOption id="h12">
+        <Group name="time_h12" x="0" y="0" width="450" height="450">
+          <DigitalClock x="40" y="120" width="370" height="112">
+            <Variant mode="AMBIENT" target="alpha" value="0"/>
+            <TimeText format="h:mm" hourFormat="12" align="CENTER" x="0" y="0" width="370" height="112">
+              <Font family="SYNC_TO_DEVICE" size="96" weight="NORMAL" color="#FFFFFFFF"/>
+            </TimeText>
+          </DigitalClock>
+          <DigitalClock x="40" y="120" width="370" height="112" alpha="0">
+            <Variant mode="AMBIENT" target="alpha" value="255"/>
+            <TimeText format="h:mm" hourFormat="12" align="CENTER" x="0" y="0" width="370" height="112">
+              <Font family="SYNC_TO_DEVICE" size="96" weight="LIGHT" color="#FFE8E8E8"/>
+            </TimeText>
+          </DigitalClock>
+        </Group>
+      </ListOption>
+      <ListOption id="h24">
+        <Group name="time_h24" x="0" y="0" width="450" height="450">
+          <DigitalClock x="40" y="120" width="370" height="112">
+            <Variant mode="AMBIENT" target="alpha" value="0"/>
+            <TimeText format="hh:mm" hourFormat="24" align="CENTER" x="0" y="0" width="370" height="112">
+              <Font family="SYNC_TO_DEVICE" size="96" weight="NORMAL" color="#FFFFFFFF"/>
+            </TimeText>
+          </DigitalClock>
+          <DigitalClock x="40" y="120" width="370" height="112" alpha="0">
+            <Variant mode="AMBIENT" target="alpha" value="255"/>
+            <TimeText format="hh:mm" hourFormat="24" align="CENTER" x="0" y="0" width="370" height="112">
+              <Font family="SYNC_TO_DEVICE" size="96" weight="LIGHT" color="#FFE8E8E8"/>
+            </TimeText>
+          </DigitalClock>
+        </Group>
+      </ListOption>
+    </ListConfiguration>
+    <ComplicationSlot slotId="1" displayName="wf_heart_rate" x="14" y="146" width="80" height="54" supportedTypes="SHORT_TEXT RANGED_VALUE GOAL_PROGRESS" isCustomizable="TRUE">
+      <DefaultProviderPolicy defaultSystemProvider="HEART_RATE" defaultSystemProviderType="SHORT_TEXT"/>
+      <BoundingBox x="0" y="0" width="80" height="54"/>
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <Complication type="SHORT_TEXT">
+        <PartImage x="29" y="2" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
+          <Image resource="ic_heart"/>
+        </PartImage>
+        <PartText x="0" y="27" width="80" height="25">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#FFFFFFFF">
+              <Template>
+                %s
+                <Parameter expression="[COMPLICATION.TEXT]"/>
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="RANGED_VALUE">
+        <PartImage x="29" y="2" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
+          <Image resource="ic_heart"/>
+        </PartImage>
+        <PartText x="0" y="27" width="80" height="25">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#FFFFFFFF">
+              <Template>
+                %s
+                <Parameter expression="[COMPLICATION.TEXT]"/>
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="GOAL_PROGRESS">
+        <PartImage x="29" y="2" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
+          <Image resource="ic_heart"/>
+        </PartImage>
+        <PartText x="0" y="27" width="80" height="25">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#FFFFFFFF">
+              <Template>
+                %s
+                <Parameter expression="[COMPLICATION.TEXT]"/>
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="EMPTY">
+        <PartImage x="29" y="2" width="22" height="22" tintColor="[CONFIGURATION.accent.0]" alpha="110">
+          <Image resource="ic_heart"/>
+        </PartImage>
+        <PartText x="0" y="27" width="80" height="25">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#66FFFFFF">--</Font>
+          </Text>
+        </PartText>
+      </Complication>
+    </ComplicationSlot>
+    <ComplicationSlot slotId="2" displayName="wf_air_quality" x="356" y="146" width="80" height="54" supportedTypes="SHORT_TEXT RANGED_VALUE GOAL_PROGRESS" isCustomizable="TRUE">
+      <BoundingBox x="0" y="0" width="80" height="54"/>
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <Complication type="SHORT_TEXT">
+        <PartImage x="29" y="2" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
+          <Image resource="ic_air"/>
+        </PartImage>
+        <PartText x="0" y="27" width="80" height="25">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#FFFFFFFF">
+              <Template>
+                %s
+                <Parameter expression="[COMPLICATION.TEXT]"/>
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="RANGED_VALUE">
+        <PartImage x="29" y="2" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
+          <Image resource="ic_air"/>
+        </PartImage>
+        <PartText x="0" y="27" width="80" height="25">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#FFFFFFFF">
+              <Template>
+                %s
+                <Parameter expression="[COMPLICATION.TEXT]"/>
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="GOAL_PROGRESS">
+        <PartImage x="29" y="2" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
+          <Image resource="ic_air"/>
+        </PartImage>
+        <PartText x="0" y="27" width="80" height="25">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#FFFFFFFF">
+              <Template>
+                %s
+                <Parameter expression="[COMPLICATION.TEXT]"/>
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="EMPTY">
+        <PartImage x="29" y="2" width="22" height="22" tintColor="[CONFIGURATION.accent.0]" alpha="110">
+          <Image resource="ic_air"/>
+        </PartImage>
+        <PartText x="0" y="27" width="80" height="25">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#66FFFFFF">--</Font>
+          </Text>
+        </PartText>
+      </Complication>
+    </ComplicationSlot>
+    <ComplicationSlot slotId="3" displayName="wf_calories" x="93" y="244" width="80" height="54" supportedTypes="SHORT_TEXT RANGED_VALUE GOAL_PROGRESS" isCustomizable="TRUE">
+      <BoundingBox x="0" y="0" width="80" height="54"/>
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <Complication type="SHORT_TEXT">
+        <PartImage x="29" y="2" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
+          <Image resource="ic_calories"/>
+        </PartImage>
+        <PartText x="0" y="27" width="80" height="25">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#FFFFFFFF">
+              <Template>
+                %s
+                <Parameter expression="[COMPLICATION.TEXT]"/>
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="RANGED_VALUE">
+        <PartImage x="29" y="2" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
+          <Image resource="ic_calories"/>
+        </PartImage>
+        <PartText x="0" y="27" width="80" height="25">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#FFFFFFFF">
+              <Template>
+                %s
+                <Parameter expression="[COMPLICATION.TEXT]"/>
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="GOAL_PROGRESS">
+        <PartImage x="29" y="2" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
+          <Image resource="ic_calories"/>
+        </PartImage>
+        <PartText x="0" y="27" width="80" height="25">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#FFFFFFFF">
+              <Template>
+                %s
+                <Parameter expression="[COMPLICATION.TEXT]"/>
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="EMPTY">
+        <PartImage x="29" y="2" width="22" height="22" tintColor="[CONFIGURATION.accent.0]" alpha="110">
+          <Image resource="ic_calories"/>
+        </PartImage>
+        <PartText x="0" y="27" width="80" height="25">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#66FFFFFF">--</Font>
+          </Text>
+        </PartText>
+      </Complication>
+    </ComplicationSlot>
+    <ComplicationSlot slotId="4" displayName="wf_steps" x="185" y="244" width="80" height="54" supportedTypes="SHORT_TEXT RANGED_VALUE GOAL_PROGRESS" isCustomizable="TRUE">
+      <DefaultProviderPolicy defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="SHORT_TEXT"/>
+      <BoundingBox x="0" y="0" width="80" height="54"/>
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <Complication type="SHORT_TEXT">
+        <PartImage x="29" y="2" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
+          <Image resource="ic_steps"/>
+        </PartImage>
+        <PartText x="0" y="27" width="80" height="25">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#FFFFFFFF">
+              <Template>
+                %s
+                <Parameter expression="[COMPLICATION.TEXT]"/>
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="RANGED_VALUE">
+        <PartImage x="29" y="2" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
+          <Image resource="ic_steps"/>
+        </PartImage>
+        <PartText x="0" y="27" width="80" height="25">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#FFFFFFFF">
+              <Template>
+                %s
+                <Parameter expression="[COMPLICATION.TEXT]"/>
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="GOAL_PROGRESS">
+        <PartImage x="29" y="2" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
+          <Image resource="ic_steps"/>
+        </PartImage>
+        <PartText x="0" y="27" width="80" height="25">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#FFFFFFFF">
+              <Template>
+                %s
+                <Parameter expression="[COMPLICATION.TEXT]"/>
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="EMPTY">
+        <PartImage x="29" y="2" width="22" height="22" tintColor="[CONFIGURATION.accent.0]" alpha="110">
+          <Image resource="ic_steps"/>
+        </PartImage>
+        <PartText x="0" y="27" width="80" height="25">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#66FFFFFF">--</Font>
+          </Text>
+        </PartText>
+      </Complication>
+    </ComplicationSlot>
+    <ComplicationSlot slotId="5" displayName="wf_distance" x="277" y="244" width="80" height="54" supportedTypes="SHORT_TEXT RANGED_VALUE GOAL_PROGRESS" isCustomizable="TRUE">
+      <BoundingBox x="0" y="0" width="80" height="54"/>
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <Complication type="SHORT_TEXT">
+        <PartImage x="29" y="2" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
+          <Image resource="ic_distance"/>
+        </PartImage>
+        <PartText x="0" y="27" width="80" height="25">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#FFFFFFFF">
+              <Template>
+                %s
+                <Parameter expression="[COMPLICATION.TEXT]"/>
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="RANGED_VALUE">
+        <PartImage x="29" y="2" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
+          <Image resource="ic_distance"/>
+        </PartImage>
+        <PartText x="0" y="27" width="80" height="25">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#FFFFFFFF">
+              <Template>
+                %s
+                <Parameter expression="[COMPLICATION.TEXT]"/>
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="GOAL_PROGRESS">
+        <PartImage x="29" y="2" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
+          <Image resource="ic_distance"/>
+        </PartImage>
+        <PartText x="0" y="27" width="80" height="25">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#FFFFFFFF">
+              <Template>
+                %s
+                <Parameter expression="[COMPLICATION.TEXT]"/>
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="EMPTY">
+        <PartImage x="29" y="2" width="22" height="22" tintColor="[CONFIGURATION.accent.0]" alpha="110">
+          <Image resource="ic_distance"/>
+        </PartImage>
+        <PartText x="0" y="27" width="80" height="25">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#66FFFFFF">--</Font>
+          </Text>
+        </PartText>
+      </Complication>
+    </ComplicationSlot>
+    <ComplicationSlot slotId="6" displayName="wf_flashlight" x="118" y="314" width="54" height="54" supportedTypes="SMALL_IMAGE MONOCHROMATIC_IMAGE" isCustomizable="TRUE">
+      <BoundingOval x="0" y="0" width="54" height="54"/>
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <Complication type="SMALL_IMAGE">
+        <PartDraw x="0" y="0" width="54" height="54">
+          <Ellipse x="2" y="2" width="50" height="50">
+            <Fill color="#24FFFFFF"/>
+            <Stroke color="#33FFFFFF" thickness="1"/>
+          </Ellipse>
+        </PartDraw>
+        <PartImage x="14" y="14" width="26" height="26">
+          <Image resource="ic_flashlight"/>
+        </PartImage>
+      </Complication>
+      <Complication type="MONOCHROMATIC_IMAGE">
+        <PartDraw x="0" y="0" width="54" height="54">
+          <Ellipse x="2" y="2" width="50" height="50">
+            <Fill color="#24FFFFFF"/>
+            <Stroke color="#33FFFFFF" thickness="1"/>
+          </Ellipse>
+        </PartDraw>
+        <PartImage x="14" y="14" width="26" height="26">
+          <Image resource="ic_flashlight"/>
+        </PartImage>
+      </Complication>
+      <Complication type="EMPTY">
+        <PartDraw x="0" y="0" width="54" height="54">
+          <Ellipse x="2" y="2" width="50" height="50">
+            <Fill color="#24FFFFFF"/>
+            <Stroke color="#33FFFFFF" thickness="1"/>
+          </Ellipse>
+        </PartDraw>
+        <PartImage x="14" y="14" width="26" height="26" alpha="110">
+          <Image resource="ic_flashlight"/>
+        </PartImage>
+      </Complication>
+    </ComplicationSlot>
+    <ComplicationSlot slotId="7" displayName="wf_gemini" x="198" y="314" width="54" height="54" supportedTypes="SMALL_IMAGE MONOCHROMATIC_IMAGE" isCustomizable="TRUE">
+      <BoundingOval x="0" y="0" width="54" height="54"/>
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <Complication type="SMALL_IMAGE">
+        <PartDraw x="0" y="0" width="54" height="54">
+          <Ellipse x="2" y="2" width="50" height="50">
+            <Fill color="#24FFFFFF"/>
+            <Stroke color="#33FFFFFF" thickness="1"/>
+          </Ellipse>
+        </PartDraw>
+        <PartImage x="14" y="14" width="26" height="26">
+          <Image resource="ic_gemini"/>
+        </PartImage>
+      </Complication>
+      <Complication type="MONOCHROMATIC_IMAGE">
+        <PartDraw x="0" y="0" width="54" height="54">
+          <Ellipse x="2" y="2" width="50" height="50">
+            <Fill color="#24FFFFFF"/>
+            <Stroke color="#33FFFFFF" thickness="1"/>
+          </Ellipse>
+        </PartDraw>
+        <PartImage x="14" y="14" width="26" height="26">
+          <Image resource="ic_gemini"/>
+        </PartImage>
+      </Complication>
+      <Complication type="EMPTY">
+        <PartDraw x="0" y="0" width="54" height="54">
+          <Ellipse x="2" y="2" width="50" height="50">
+            <Fill color="#24FFFFFF"/>
+            <Stroke color="#33FFFFFF" thickness="1"/>
+          </Ellipse>
+        </PartDraw>
+        <PartImage x="14" y="14" width="26" height="26" alpha="110">
+          <Image resource="ic_gemini"/>
+        </PartImage>
+      </Complication>
+    </ComplicationSlot>
+    <ComplicationSlot slotId="8" displayName="wf_home" x="278" y="314" width="54" height="54" supportedTypes="SMALL_IMAGE MONOCHROMATIC_IMAGE" isCustomizable="TRUE">
+      <BoundingOval x="0" y="0" width="54" height="54"/>
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <Complication type="SMALL_IMAGE">
+        <PartDraw x="0" y="0" width="54" height="54">
+          <Ellipse x="2" y="2" width="50" height="50">
+            <Fill color="#24FFFFFF"/>
+            <Stroke color="#33FFFFFF" thickness="1"/>
+          </Ellipse>
+        </PartDraw>
+        <PartImage x="14" y="14" width="26" height="26">
+          <Image resource="ic_home"/>
+        </PartImage>
+      </Complication>
+      <Complication type="MONOCHROMATIC_IMAGE">
+        <PartDraw x="0" y="0" width="54" height="54">
+          <Ellipse x="2" y="2" width="50" height="50">
+            <Fill color="#24FFFFFF"/>
+            <Stroke color="#33FFFFFF" thickness="1"/>
+          </Ellipse>
+        </PartDraw>
+        <PartImage x="14" y="14" width="26" height="26">
+          <Image resource="ic_home"/>
+        </PartImage>
+      </Complication>
+      <Complication type="EMPTY">
+        <PartDraw x="0" y="0" width="54" height="54">
+          <Ellipse x="2" y="2" width="50" height="50">
+            <Fill color="#24FFFFFF"/>
+            <Stroke color="#33FFFFFF" thickness="1"/>
+          </Ellipse>
+        </PartDraw>
+        <PartImage x="14" y="14" width="26" height="26" alpha="110">
+          <Image resource="ic_home"/>
+        </PartImage>
+      </Complication>
+    </ComplicationSlot>
+  </Scene>
+</WatchFace>
