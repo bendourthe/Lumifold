@@ -21,6 +21,7 @@
     <string name="wf_aqua">Aqua</string>
     <string name="wf_aurora_lines">Aurora lines</string>
     <string name="wf_calories">Calories</string>
+    <string name="wf_chance_of_rain">Chance of rain</string>
     <string name="wf_colors">Colors</string>
     <string name="wf_comets">Comets</string>
     <string name="wf_date_color">Date color</string>
@@ -59,7 +60,6 @@
     <string name="wf_soft_shadow">Soft shadow</string>
     <string name="wf_sora">Sora</string>
     <string name="wf_space_grotesk">Space Grotesk</string>
-    <string name="wf_steps">Steps</string>
     <string name="wf_tektur">Tektur</string>
     <string name="wf_temperature">Temperature</string>
     <string name="wf_text_effect">Text effect</string>

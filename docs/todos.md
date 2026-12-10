@@ -8,7 +8,7 @@
 
 | Metric | Current | Target | Delta |
 |--------|---------|--------|-------|
-| Tasks Completed | 160 | 164 | -4 |
+| Tasks Completed | 161 | 165 | -4 |
 | Wallpaper Designs | 234 (52 generative, 63 video, 119 photographs) in 11 categories; at least 10 live and 10 still each | 200 (10 live and 10 still per category) | Met |
 | Opening Effects | 13, plus an off switch and Full swipe | 12 | +1 |
 | Unit Tests | 110 | 38 | +72 |
@@ -170,6 +170,7 @@
 - [x] T136 [US6] Heart rate and Readiness halfway between the time and the ring, buttons that show the icon of any app picked in the editor, and a Temperature option (°F then °C by default, °C then °F, °F only, °C only) tools/watch_face.py
 - [x] T138 [US6] Time always shows four digits, small seconds beside the time by default with a Seconds option (small digits, ring, off), time opens Alarms and date opens Calendar, air quality and rain at full stat size, weather moved up; taps checked on the watch tools/watch_face.py
 - [x] T139 [US6] Seconds in the time color, faded; heart rate and Readiness moved into the stat row; battery percentage under the bar; larger always-on time and date; heart rate in Google Health zone colors with an age option for the zone limits tools/watch_face.py
+- [x] T140 [US6] Rain and the weather open the Weather forecast instead of the air quality page: steps now use the watch's own count (matches Fitbit) and open Fitbit Today, which frees a slot for a hidden rain tap; checked on the watch tools/watch_face.py
 - [ ] T137 [US6] On the watch: confirm that WEATHER.TEMPERATURE_UNIT 2 means Fahrenheit, and set distance to miles (the Fitbit distance text follows the Fitbit app's unit setting)
 - [ ] T135 [US6] On the watch: confirm the heart rate zone colors during exercise and the air quality warning colors (Readiness default, every tap and heart rate without a permission prompt are confirmed)
 - [ ] T132 [US6] Check on the watch that every editor option (fonts, colors, effects, hour format, Seconds option, light colors) and the Flashlight, Gemini and Home buttons behave as expected, and that the weather animation matches each condition

@@ -189,16 +189,15 @@ STATS = [
      FITBIT_MAIN.replace("offloadable.", "") + "readiness.ReadinessComplicationDataSourceService", "EMPTY"),
     (3, "Calories", C - ROW_DX, ROW_Y, "ic_calories",
      FITBIT_MAIN + "calories.OffloadableCaloriesComplicationDataSourceService", "EMPTY"),
-    (4, "Steps", C, ROW_Y, "ic_steps",
-     FITBIT + "com.fitbit.complications.offloadable.steps.OffloadableStepsComplicationDataSourceService",
-     "STEP_COUNT"),
     (5, "Distance", C + ROW_DX, ROW_Y, "ic_distance",
      FITBIT_MAIN + "distance.OffloadableDistanceComplicationDataSourceService", "EMPTY"),
 ]
-# Air quality draws left of the weather; its tap area covers the weather and both values, stopping
-# where the date's tap area starts.
-WEATHER_AREA = (round(C - WX_STAT_DX - STAT_W / 2), WEATHER_Y, round(2 * WX_STAT_DX + STAT_W),
-                DATE_Y + 2 - WEATHER_Y)
+# Chance of rain and the weather come from the watch, so this hidden slot only gives them a tap that
+# opens Google Weather's rain forecast; it covers both and stops where the date's tap area starts.
+RAIN_TAP = (10, "Chance of rain",
+            "com.google.android.apps.weather/com.google.android.wearable.weather.pixel.ui.complications."
+            "precipitation.PrecipitationComplicationService")
+RAIN_AREA = (round(C - WX - 10), WEATHER_Y, round(WX_STAT_DX + STAT_W / 2 + WX + 10), DATE_Y + 2 - WEATHER_Y)
 WEATHER_STATS = [
     (2, "Air quality", C - WX_STAT_DX, WX_STAT_Y, "ic_air",
      "com.google.android.apps.weather/com.google.android.wearable.weather.pixel.ui.complications.aqi."
@@ -671,6 +670,32 @@ def rain_chance():
     return group("rain", AMBIENT_HIDE + body, round(C + WX_STAT_DX - STAT_W / 2), WX_STAT_Y, STAT_W, STAT_H)
 
 
+def rain_tap():
+    """A slot that draws nothing and only opens its data source's app when tapped."""
+    slot_id, label, primary = RAIN_TAP
+    x, y, w, h = RAIN_AREA
+    types = ("SHORT_TEXT", "RANGED_VALUE")
+    body = "".join(f'<Complication type="{t}"/>' for t in types + ("EMPTY",))
+    return (f'<ComplicationSlot slotId="{slot_id}" displayName="{res_string(label)}" x="{x}" y="{y}" '
+            f'width="{w}" height="{h}" supportedTypes="{" ".join(types)}" isCustomizable="FALSE">'
+            + policy(primary, "SHORT_TEXT", "EMPTY", "SHORT_TEXT")
+            + f'<BoundingBox x="0" y="0" width="{w}" height="{h}"/>{body}</ComplicationSlot>')
+
+
+def steps():
+    """The watch's own step count with thousands separators, which needs no data slot; tapping it
+    opens Fitbit Today, as the heart rate action does."""
+    n, k = "[STEP_COUNT]", "floor([STEP_COUNT] / 1000)"
+    rest = "([STEP_COUNT] % 1000)"
+    cases = [("steps_hundreds", f"{n} >= 1000 && {rest} >= 100", ("%s,%s", k, rest)),
+             ("steps_tens", f"{n} >= 1000 && {rest} >= 10", ("%s,0%s", k, rest)),
+             ("steps_ones", f"{n} >= 1000", ("%s,00%s", k, rest))]
+    body = condition([(name, expr, stat_parts("ic_steps", value, name=name)[0]) for name, expr, value in cases],
+                     stat_parts("ic_steps", ("%s", n), name="steps_small")[0])
+    return group("steps", '<Launch target="HEALTH_HEART_RATE"/>' + AMBIENT_HIDE + body,
+                 round(C - STAT_W / 2), ROW_Y, STAT_W, STAT_H)
+
+
 def shortcut_slot(slot_id, label, xc, icon, primary):
     x = round(xc - KEY_D / 2)
     icon_px = 26
@@ -758,9 +783,9 @@ def user_configurations():
 
 def watchface_xml():
     scene = (background() + seconds_ring() + weather() + time_and_date(EFFECTS)
-             + heart_rate() + rain_chance()
-             + "".join(stat_slot(*s) for s in STATS)
-             + "".join(stat_slot(*s, area=WEATHER_AREA) for s in WEATHER_STATS)
+             + heart_rate() + steps() + rain_chance()
+             + "".join(stat_slot(*s) for s in STATS + WEATHER_STATS)
+             + rain_tap()
              + "".join(shortcut_slot(*s) for s in SHORTCUTS)
              + battery())
     return ('<?xml version="1.0" encoding="utf-8"?>\n'
@@ -1285,6 +1310,8 @@ def preview(icons, art, font_paths, ambient, scale=2):
         heart_x, heart_y, light = C - 2 * ROW_DX, ROW_Y - ROW_LIFT, hex_rgb8(HEART_LIGHT)[:3]
         icon("ic_heart", heart_x - 11, heart_y + 1, 22, light)
         label(heart_x, heart_y + 25, STAT_H - 25, 18, "68", light)
+        icon("ic_steps", C - 11, ROW_Y + 1, 22, accent)
+        label(C, ROW_Y + 25, STAT_H - 25, 18, "8,432", (255, 255, 255))
         sides = [(name, xc, values[slot]) for slot, _, xc, _, name, _, _ in WEATHER_STATS]
         for name, xc, msg in sides + [("ic_rain", C + WX_STAT_DX, "20%")]:
             icon(name, xc - 11, WX_STAT_Y + 1, 22, accent)
