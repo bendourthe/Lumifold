@@ -8,7 +8,7 @@
 
 | Metric | Current | Target | Delta |
 |--------|---------|--------|-------|
-| Tasks Completed | 159 | 163 | -4 |
+| Tasks Completed | 160 | 164 | -4 |
 | Wallpaper Designs | 234 (52 generative, 63 video, 119 photographs) in 11 categories; at least 10 live and 10 still each | 200 (10 live and 10 still per category) | Met |
 | Opening Effects | 13, plus an off switch and Full swipe | 12 | +1 |
 | Unit Tests | 110 | 38 | +72 |
@@ -169,8 +169,9 @@
 - [x] T134 [US6] Third review: Oxanium as the default time font (Tektur added), air quality (three-wave icon) and chance of rain on the date line with one tap area over the weather and date that opens Google Weather, heart rate from the watch with a heart rate app tap, Fitbit Readiness right of the time, warning colors for heart rate and air quality, and a battery tap; fits the format's eight-slot limit tools/watch_face.py
 - [x] T136 [US6] Heart rate and Readiness halfway between the time and the ring, buttons that show the icon of any app picked in the editor, and a Temperature option (°F then °C by default, °C then °F, °F only, °C only) tools/watch_face.py
 - [x] T138 [US6] Time always shows four digits, small seconds beside the time by default with a Seconds option (small digits, ring, off), time opens Alarms and date opens Calendar, air quality and rain at full stat size, weather moved up; taps checked on the watch tools/watch_face.py
+- [x] T139 [US6] Seconds in the time color, faded; heart rate and Readiness moved into the stat row; battery percentage under the bar; larger always-on time and date; heart rate in Google Health zone colors with an age option for the zone limits tools/watch_face.py
 - [ ] T137 [US6] On the watch: confirm that WEATHER.TEMPERATURE_UNIT 2 means Fahrenheit, and set distance to miles (the Fitbit distance text follows the Fitbit app's unit setting)
-- [ ] T135 [US6] On the watch: confirm the warning colors for heart rate and air quality (Readiness default, every tap and heart rate without a permission prompt are confirmed)
+- [ ] T135 [US6] On the watch: confirm the heart rate zone colors during exercise and the air quality warning colors (Readiness default, every tap and heart rate without a permission prompt are confirmed)
 - [ ] T132 [US6] Check on the watch that every editor option (fonts, colors, effects, hour format, Seconds option, light colors) and the Flashlight, Gemini and Home buttons behave as expected, and that the weather animation matches each condition
 
 Home composition repair for T105: window-only capture excludes the wallpaper layer, while the effect shader always returns opaque output. The new capture path combines transparent foreground pixels with a copy of Lumifold's own visible wallpaper surface. It uses the exact window bounds, rejects hidden or unfinished surfaces and changed panel generations, and retains the original 500 ms capture deadline. [Android PixelCopy](https://developer.android.com/reference/android/view/PixelCopy) copies the most recently queued surface buffer; this adds no continuous recording or permission. Already queued bitmap jobs finish their cleanup on service shutdown, and canceled wallpaper callbacks recycle their buffers. Shader strength and panel-power control are unchanged.

@@ -148,25 +148,25 @@ RING_D, RING_W = 432, 4
 WX, WEATHER_Y = 46, 54
 DATE_Y, DATE_H, DATE_SIZE = 124, 30, 20
 TIME_Y, TIME_H, TIME_SIZE = 156, 108, 92
-# Always-on mode moves the date and time down so the time sits at the exact center.
-AMBIENT_SHIFT = round(C - (TIME_Y + TIME_H / 2))
-# Widest the time may be, "00:00" plus small seconds, so it clears heart rate and Readiness; wider
-# fonts are drawn smaller. Small seconds sit on the time's baseline.
-TIME_MAX_W, CLOCK_MAX_W = 250, 290
-SEC_SIZE, SEC_GAP, SEC_H = 32, 6, 40
-TIME_BASELINE = TIME_Y + TIME_H / 2 + 0.35 * TIME_SIZE
+# Always-on mode draws the date and time this much larger, with the time at the exact center.
+AOD_SCALE = 1.3
+# Widest the time may be, "00:00" plus small seconds; wider fonts are drawn smaller. Small seconds
+# sit on the time's baseline in the time's color, faded.
+TIME_MAX_W, CLOCK_MAX_W = 290, 330
+SEC_SIZE, SEC_GAP, SEC_H, SEC_ALPHA = 32, 6, 40, 150
 SECONDS_STYLES = [
     ("digits", "Small digits"),
     ("ring", "Ring"),
     ("none", "Off"),
 ]
 STAT_W, STAT_H = 76, 54
-# Heart rate and Readiness sit halfway between the seconds ring and the sides of the time.
-SIDE_Y, SIDE_X = 183, 64
-ROW_Y, ROW_DX = 262, 92
+# Five stats under the time: heart rate, calories, steps, distance, Readiness; the outer two are
+# raised to follow the curve of the face.
+ROW_Y, ROW_DX, ROW_LIFT = 262, 76, 14
 KEY_Y, KEY_D, KEY_DX = 326, 52, 78
 KEY_FILL = "#FF2A2A2E"
-BATTERY_Y, BAR_Y, BAR_W, BAR_H = 384, 408, 100, 6
+# Battery bar with the percentage under it.
+BAR_Y, BATTERY_Y, BAR_W, BAR_H = 390, 399, 100, 6
 
 ICONS = {
     "ic_heart": 0xE87E, "ic_steps": 0xF87D, "ic_calories": 0xEF55, "ic_distance": 0xF6EA,
@@ -185,7 +185,7 @@ FITBIT = "com.fitbit.FitbitMobile/"
 FITBIT_MAIN = FITBIT + "com.google.android.wearable.fitbit.mainapp.complications.offloadable."
 # Heart rate comes from the watch itself (no slot), since a face may have at most eight data slots.
 STATS = [
-    (9, "Readiness", C + (C - SIDE_X), SIDE_Y, "ic_readiness",
+    (9, "Readiness", C + 2 * ROW_DX, ROW_Y - ROW_LIFT, "ic_readiness",
      FITBIT_MAIN.replace("offloadable.", "") + "readiness.ReadinessComplicationDataSourceService", "EMPTY"),
     (3, "Calories", C - ROW_DX, ROW_Y, "ic_calories",
      FITBIT_MAIN + "calories.OffloadableCaloriesComplicationDataSourceService", "EMPTY"),
@@ -204,10 +204,17 @@ WEATHER_STATS = [
      "com.google.android.apps.weather/com.google.android.wearable.weather.pixel.ui.complications.aqi."
      "AqiComplicationService", "EMPTY"),
 ]
-# Warning colors per stat slot, highest limit first: heart rate in bpm, US air quality index.
+# Warning colors per stat slot, highest limit first: US air quality index.
 WARN, DANGER = "#FFFCD34D", "#FFF87171"
 ALERTS = {2: ((151, DANGER), (101, WARN))}
-HEART_ALERTS = ((130, DANGER), (100, WARN))
+# Heart rate zones as Google Health colors them, from Light (below the first limit) to Peak. Limits
+# are fractions of the heart rate reserve: maximum (220 - age) minus resting heart rate. The face
+# cannot read age or resting heart rate, so age is an editor option and resting is assumed.
+HEART_LIGHT = "#FF8AB4F8"
+HEART_ZONES = ((0.85, "#FFF28B82"), (0.60, "#FFFCAD70"), (0.40, "#FFFDD663"))
+RESTING_HR = 65
+AGES = [(f"age_{a}", f"{a - 4} to {a + 5}", a) for a in (25, 35, 45, 55, 65, 75)]
+DEFAULT_AGE = "age_45"
 # The flashlight app has no data source, so its slot starts empty and is set to an app shortcut once.
 SHORTCUTS = [
     (6, "Flashlight", C - KEY_DX, "ic_flashlight", None),
@@ -541,21 +548,24 @@ def time_layout(fid):
     return size, sec_size, C - (time_w * size + SEC_GAP + sec_w * sec_size) / 2 + time_w * size
 
 
-def clock(fid, hid, color, effect, seconds=False):
-    """The time as text, since TimeText's Font takes no shadow or glow; seconds adds small seconds
-    on the time's baseline."""
+def clock(fid, hid, color, effect, seconds=False, ambient=False):
+    """The time as text, since TimeText's Font takes no shadow or glow; seconds adds small, faded
+    seconds on the time's baseline, and ambient draws it larger at the exact center."""
     family, weight = face_font(fid, "time")
     size, sec_size, time_end = time_layout(fid)
+    k, yc = (AOD_SCALE, C) if ambient else (1.0, TIME_Y + TIME_H / 2)
+    top, h = round(yc - TIME_H * k / 2), round(TIME_H * k)
 
     def digits(hour):
         body = effect(color) + template("%s:%s", hour, "[MINUTE_Z]")
         if not seconds:
-            return text(20, TIME_Y, 410, TIME_H, font(size, color, weight, body, family=family))
-        sec_y = TIME_Y + TIME_H / 2 + 0.35 * (size - sec_size) - SEC_H / 2
-        sec = effect(ACCENT) + template("%s", "[SECOND_Z]")
-        return (text(10, TIME_Y, round(time_end - 10), TIME_H, font(size, color, weight, body, family=family), "END")
-                + text(round(time_end + SEC_GAP), round(sec_y), 100, SEC_H,
-                       font(sec_size, ACCENT, weight, sec, family=family), "START"))
+            return text(20, top, 410, h, font(round(size * k, 1), color, weight, body, family=family))
+        sec_y = yc + 0.35 * (size - sec_size) - SEC_H / 2
+        sec = effect(color) + template("%s", "[SECOND_Z]")
+        return (text(10, top, round(time_end - 10), h, font(size, color, weight, body, family=family), "END")
+                + group("small_seconds", text(0, 0, 100, SEC_H, font(sec_size, color, weight, sec, family=family),
+                                              "START"), round(time_end + SEC_GAP), round(sec_y), 100, SEC_H,
+                        alpha=SEC_ALPHA))
 
     h12, h24 = digits("[HOUR_1_12_Z]"), digits("[HOUR_0_23_Z]")
     if hid == "auto":
@@ -563,32 +573,37 @@ def clock(fid, hid, color, effect, seconds=False):
     return h24 if hid == "h24" else h12
 
 
-def date_text(fid, color, effect):
+def date_text(fid, color, effect, ambient=False):
     family, weight = face_font(fid, "date")
     body = (effect(color) + "<Upper>"
             + template("%s, %s %s", "[DAY_OF_WEEK_S]", "[MONTH_S]", "[DAY]") + "</Upper>")
-    return text(30, DATE_Y, 390, DATE_H, font(DATE_SIZE, color, weight, body, 0.08, family))
+    if not ambient:
+        return text(30, DATE_Y, 390, DATE_H, font(DATE_SIZE, color, weight, body, 0.08, family))
+    yc = C - (TIME_Y + TIME_H / 2 - DATE_Y - DATE_H / 2) * AOD_SCALE
+    h = round(DATE_H * AOD_SCALE)
+    return text(30, round(yc - h / 2), 390, h, font(round(DATE_SIZE * AOD_SCALE, 1), color, weight, body, 0.08, family))
 
 
 def time_and_date(effects):
-    def clocks(effect, color, seconds):
+    def clocks(effect, color, seconds, ambient=False):
         return options("time_font", [
-            (fid, options("hours", [(hid, clock(fid, hid, color, effect, seconds)) for hid, *_ in HOUR_FORMATS]))
+            (fid, options("hours", [(hid, clock(fid, hid, color, effect, seconds, ambient))
+                                    for hid, *_ in HOUR_FORMATS]))
             for fid, *_ in FONTS])
 
     def styled_clocks(effect, color):
         return options("seconds_style", [(sid, clocks(effect, color, sid == "digits")) for sid, _ in SECONDS_STYLES])
 
-    def dates(effect):
-        return options("date_font", [(fid, date_text(fid, DATE_COLOR, effect)) for fid, *_ in FONTS])
+    def dates(effect, ambient=False):
+        return options("date_font", [(fid, date_text(fid, DATE_COLOR, effect, ambient)) for fid, *_ in FONTS])
 
     shown = options("effect", [(eid, styled_clocks(fx, TIME_COLOR) + dates(fx)) for eid, _, fx in effects])
     flat = EFFECTS[-1][2]
-    ambient = clocks(flat, TIME_COLOR, False) + dates(flat)
-    taps = (group("time_tap", '<Launch target="ALARM"/>', C - 115, TIME_Y + 8, 230, TIME_H - 16)
+    ambient = clocks(flat, TIME_COLOR, False, True) + dates(flat, True)
+    taps = (group("time_tap", '<Launch target="ALARM"/>', C - 150, TIME_Y + 8, 300, TIME_H - 16)
             + group("date_tap", '<Launch target="CALENDAR"/>', C - 80, DATE_Y + 2, 160, DATE_H))
     return (group("text", AMBIENT_HIDE + shown)
-            + group("text_ambient", AMBIENT_SHOW + ambient, 0, AMBIENT_SHIFT, SIZE, SIZE - AMBIENT_SHIFT, alpha=0)
+            + group("text_ambient", AMBIENT_SHOW + ambient, alpha=0)
             + taps)
 
 
@@ -600,8 +615,9 @@ def policy(primary, primary_type, fallback, fallback_type):
             f'defaultSystemProviderType="{fallback_type}"/>')
 
 
-def stat_parts(icon, value_expr, dx=0, alerts=(), name="stat", dy=0):
-    """Icon over value; alerts are (expression, limit, color), highest limit first."""
+def stat_parts(icon, value_expr, dx=0, alerts=(), name="stat", dy=0, base=None):
+    """Icon over value; alerts are (expression, limit, color), highest limit first; base colors the
+    icon and value below every limit."""
 
     def reading(tint, color, body=None):
         body = body if body is not None else template(value_expr[0], *value_expr[1:])
@@ -612,7 +628,8 @@ def stat_parts(icon, value_expr, dx=0, alerts=(), name="stat", dy=0):
 
     cases = [(f"{name}_alert_{k}", f"{expr} >= {limit}", reading(color, color))
              for k, (expr, limit, color) in enumerate(alerts)]
-    shown = condition(cases, reading(ACCENT, "#FFFFFFFF")) if cases else reading(ACCENT, "#FFFFFFFF")
+    normal = reading(base, base) if base else reading(ACCENT, "#FFFFFFFF")
+    shown = condition(cases, normal) if cases else normal
     return shown, reading(ACCENT, "#66FFFFFF", "--")
 
 
@@ -634,12 +651,18 @@ def stat_slot(slot_id, label, xc, y, icon, primary, fallback, area=None):
 
 
 def heart_rate():
-    """The watch's own heart rate, which needs no data slot; tapping it opens the heart rate app."""
-    alerts = [("[HEART_RATE]", limit, color) for limit, color in HEART_ALERTS]
-    shown, missing = stat_parts("ic_heart", ("%s", "[HEART_RATE]"), alerts=alerts, name="heart")
-    body = condition([("heart_ready", "[HEART_RATE] > 0", shown)], missing)
+    """The watch's own heart rate in its zone color, which needs no data slot; tapping it opens the
+    heart rate app."""
+    def zones(age):
+        reserve = 220 - age - RESTING_HR
+        alerts = [("[HEART_RATE]", round(RESTING_HR + share * reserve), color) for share, color in HEART_ZONES]
+        shown, missing = stat_parts("ic_heart", ("%s", "[HEART_RATE]"), alerts=alerts, name=f"heart_{age}",
+                                    base=HEART_LIGHT)
+        return condition([(f"heart_ready_{age}", "[HEART_RATE] > 0", shown)], missing)
+
+    body = options("heart_age", [(aid, zones(age)) for aid, _, age in AGES])
     return group("heart", '<Launch target="HEALTH_HEART_RATE"/>' + AMBIENT_HIDE + body,
-                 round(SIDE_X - STAT_W / 2), SIDE_Y, STAT_W, STAT_H)
+                 round(C - 2 * ROW_DX - STAT_W / 2), ROW_Y - ROW_LIFT, STAT_W, STAT_H)
 
 
 def rain_chance():
@@ -695,7 +718,8 @@ def battery():
     label = text(f(C - 40), BATTERY_Y, 80, 22, font(15, "#CCFFFFFF", "MEDIUM", template("%s%%", "[BATTERY_PERCENT]")))
     bolt = condition([("charging", "[BATTERY_CHARGING_STATUS]",
                        image(C - 42, BATTERY_Y + 3, 16, 16, "ic_bolt", ACCENT))], "")
-    tap_area = group("battery_tap", '<Launch target="BATTERY_STATUS"/>', C - 60, BATTERY_Y - 4, 120, BAR_Y + BAR_H + 10 - BATTERY_Y)
+    tap_area = group("battery_tap", '<Launch target="BATTERY_STATUS"/>', C - 60, BAR_Y - 8, 120,
+                     BATTERY_Y + 26 - BAR_Y)
     return group("battery", AMBIENT_HIDE + track + fill + label + bolt + tap_area)
 
 
@@ -728,6 +752,7 @@ def user_configurations():
             + list_config("hours", "Time format", HOUR_FORMATS, "hours_")
             + list_config("temp_units", "Temperature", [(t, n) for t, n, _ in TEMP_UNITS], "temp_")
             + list_config("seconds_style", "Seconds", SECONDS_STYLES, "seconds_")
+            + list_config("heart_age", "Age for heart zones", [(a, n) for a, n, _ in AGES], "", DEFAULT_AGE)
             + "</UserConfigurations>")
 
 
@@ -1079,6 +1104,11 @@ def write_art(font_paths):
             else:
                 draw_text(img, (s / 2, s / 2), "12", big, (255, 255, 255))
         option_icon(draw).save(DRAWABLE + f"seconds_{sid}.png", optimize=True)
+    for aid, _, age in AGES:
+        def draw(img, s, age=age):
+            draw_text(img, (s / 2, s / 2), str(age), preview_font(font_paths, "outfit", "date", round(s * 0.34)),
+                      (255, 255, 255))
+        option_icon(draw).save(DRAWABLE + f"{aid}.png", optimize=True)
     return icons, art
 
 
@@ -1222,20 +1252,23 @@ def preview(icons, art, font_paths, ambient, scale=2):
         ImageDraw.Draw(layer).text((S(xc), S(y + h / 2)), msg, font=fnt, fill=rgb + (255,), anchor=anchor)
         canvas.alpha_composite(layer)
 
-    shift = AMBIENT_SHIFT if ambient else 0
-    draw_text(canvas, (S(C), S(DATE_Y + shift + DATE_H / 2)), "WED, DEC 9",
-              preview_font(font_paths, DATE_FONT, "date", S(DATE_SIZE)), accent, effect, 0.08)
     size, sec_size, time_end = time_layout(fid)
-    time_font = preview_font(font_paths, fid, "time", S(size))
     if ambient:
-        draw_text(canvas, (S(C), S(TIME_Y + shift + TIME_H / 2)), "10:08", time_font, white, effect)
+        gap = (TIME_Y + TIME_H / 2 - DATE_Y - DATE_H / 2) * AOD_SCALE
+        draw_text(canvas, (S(C), S(C - gap)), "WED, DEC 9",
+                  preview_font(font_paths, DATE_FONT, "date", S(DATE_SIZE * AOD_SCALE)), accent, effect, 0.08)
+        draw_text(canvas, (S(C), S(C)), "10:08", preview_font(font_paths, fid, "time", S(size * AOD_SCALE)),
+                  white, effect)
     else:
+        draw_text(canvas, (S(C), S(DATE_Y + DATE_H / 2)), "WED, DEC 9",
+                  preview_font(font_paths, DATE_FONT, "date", S(DATE_SIZE)), accent, effect, 0.08)
+        time_font = preview_font(font_paths, fid, "time", S(size))
         time_w = time_font.getlength("10:08") / scale
         draw_text(canvas, (S(time_end - time_w / 2), S(TIME_Y + TIME_H / 2)), "10:08", time_font, white, effect)
         sec_font = preview_font(font_paths, fid, "time", S(sec_size))
         sec_w = sec_font.getlength("32") / scale
         draw_text(canvas, (S(time_end + SEC_GAP + sec_w / 2), S(TIME_Y + TIME_H / 2 + 0.35 * (size - sec_size))),
-                  "32", sec_font, accent, effect)
+                  "32", sec_font, tuple(round(c * SEC_ALPHA / 255) for c in white), effect)
 
         ix = C - WX - 6
         paste(art["wx_sun_rays"], ix, WEATHER_Y, 30, 30, 235, 10)
@@ -1249,8 +1282,9 @@ def preview(icons, art, font_paths, ambient, scale=2):
             size = ICON_SIZES.get(name, 22)
             icon(name, xc - size / 2, y + 12 - size / 2, size, accent)
             label(xc, y + 25, STAT_H - 25, 18, values[slot], (255, 255, 255))
-        icon("ic_heart", SIDE_X - 11, SIDE_Y + 1, 22, accent)
-        label(SIDE_X, SIDE_Y + 25, STAT_H - 25, 18, "68", (255, 255, 255))
+        heart_x, heart_y, light = C - 2 * ROW_DX, ROW_Y - ROW_LIFT, hex_rgb8(HEART_LIGHT)[:3]
+        icon("ic_heart", heart_x - 11, heart_y + 1, 22, light)
+        label(heart_x, heart_y + 25, STAT_H - 25, 18, "68", light)
         sides = [(name, xc, values[slot]) for slot, _, xc, _, name, _, _ in WEATHER_STATS]
         for name, xc, msg in sides + [("ic_rain", C + WX_STAT_DX, "20%")]:
             icon(name, xc - 11, WX_STAT_Y + 1, 22, accent)
