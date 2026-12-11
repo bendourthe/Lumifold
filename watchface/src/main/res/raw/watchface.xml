@@ -12650,7 +12650,7 @@
       </PartImage>
     </Group>
     <ComplicationSlot slotId="6" displayName="wf_flashlight" x="121" y="326" width="52" height="52" supportedTypes="SMALL_IMAGE MONOCHROMATIC_IMAGE" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="SMALL_IMAGE" />
+      <DefaultProviderPolicy primaryProvider="com.lumifold.watchcompanion/com.lumifold.watchcompanion.FlashlightDataSourceService" primaryProviderType="MONOCHROMATIC_IMAGE" defaultSystemProvider="EMPTY" defaultSystemProviderType="SMALL_IMAGE" />
       <BoundingOval x="0" y="0" width="52" height="52" />
       <Variant mode="AMBIENT" target="alpha" value="0" />
       <Complication type="SMALL_IMAGE">
@@ -12660,7 +12660,7 @@
             <Stroke color="#38FFFFFF" thickness="1" />
           </Ellipse>
         </PartDraw>
-        <PartImage x="13" y="13" width="26" height="26" tintColor="#FFFFFFFF">
+        <PartImage x="11" y="11" width="30" height="30">
           <Image resource="[COMPLICATION.SMALL_IMAGE]" />
         </PartImage>
       </Complication>
@@ -12700,7 +12700,7 @@
             <Stroke color="#38FFFFFF" thickness="1" />
           </Ellipse>
         </PartDraw>
-        <PartImage x="13" y="13" width="26" height="26" tintColor="#FFFFFFFF">
+        <PartImage x="11" y="11" width="30" height="30">
           <Image resource="[COMPLICATION.SMALL_IMAGE]" />
         </PartImage>
       </Complication>

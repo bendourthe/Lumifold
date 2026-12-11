@@ -214,10 +214,11 @@ RESTING_HR = 65
 AGES = [(f"age_{a}", f"{a - 4} to {a + 5}", a) for a in (25, 35, 45, 55, 65, 75)]
 DEFAULT_AGE = "age_45"
 HEART = (1, "Heart rate", FITBIT_OFFLOADABLE + "heartrate.OffloadableHeartRateComplicationDataSourceService")
-# The flashlight app has no data source, so its slot starts empty and is set to an app shortcut once.
-# Heart rate takes the middle button.
+# The Flashlight app has no data source, so the companion app (module watchcompanion) provides one.
+# Heart rate sits between the buttons.
 SHORTCUTS = [
-    (6, "Flashlight", C - KEY_DX, "ic_flashlight", None),
+    (6, "Flashlight", C - KEY_DX, "ic_flashlight",
+     "com.lumifold.watchcompanion/com.lumifold.watchcompanion.FlashlightDataSourceService"),
     (8, "Home", C + KEY_DX, "ic_home",
      "com.google.android.apps.chromecast.app/com.google.android.apps.chromecast.wear.complications."
      "GhaWearComplicationProviderService"),
@@ -702,12 +703,14 @@ def shortcut_slot(slot_id, label, xc, icon, primary):
     pad = (KEY_D - icon_px) / 2
 
     # The watch draws nothing for an unset slot, so the default button is a fixed layer under the tap
-    # area; an app picked in the editor draws an opaque disc and its icon, tinted white, over it.
+    # area; an app picked in the editor draws an opaque disc and its own icon over it.
     cover = key_disc()
     button = group(f"key_{slot_id}", AMBIENT_HIDE + cover + image(pad, pad, icon_px, icon_px, icon),
                    x, KEY_Y, KEY_D, KEY_D)
+    app_px = 30
+    app_pad = (KEY_D - app_px) / 2
     body = (f'<Complication type="SMALL_IMAGE">{cover}'
-            f'{image(pad, pad, icon_px, icon_px, "[COMPLICATION.SMALL_IMAGE]", "#FFFFFFFF")}</Complication>'
+            f'{image(app_pad, app_pad, app_px, app_px, "[COMPLICATION.SMALL_IMAGE]")}</Complication>'
             f'<Complication type="MONOCHROMATIC_IMAGE">{cover}'
             f'{image(pad, pad, icon_px, icon_px, "[COMPLICATION.MONOCHROMATIC_IMAGE]", "#FFFFFFFF")}</Complication>'
             '<Complication type="EMPTY"/>')
