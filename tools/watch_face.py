@@ -164,6 +164,7 @@ STAT_W, STAT_H = 76, 54
 ROW_Y, ROW_DX = 262, 76
 KEY_Y, KEY_D, KEY_DX = 326, 52, 78
 KEY_FILL = "#FF2A2A2E"
+DATA_SOURCE_ICON_ALPHA = 101
 # Battery bar with the percentage under it.
 BAR_Y, BATTERY_Y, BAR_W, BAR_H = 390, 399, 100, 6
 
@@ -214,11 +215,11 @@ RESTING_HR = 65
 AGES = [(f"age_{a}", f"{a - 4} to {a + 5}", a) for a in (25, 35, 45, 55, 65, 75)]
 DEFAULT_AGE = "age_45"
 HEART = (1, "Heart rate", FITBIT_OFFLOADABLE + "heartrate.OffloadableHeartRateComplicationDataSourceService")
-# The Flashlight app has no data source, so the companion app (module watchcompanion) provides one.
-# Heart rate sits between the buttons.
+# The Flashlight app has no data source, so this package provides one. Heart rate sits between the
+# buttons.
 SHORTCUTS = [
     (6, "Flashlight", C - KEY_DX, "ic_flashlight",
-     "com.lumifold.watchcompanion/com.lumifold.watchcompanion.FlashlightDataSourceService"),
+     "com.lumifold.watchface/com.lumifold.watchface.FlashlightDataSourceService"),
     (8, "Home", C + KEY_DX, "ic_home",
      "com.google.android.apps.chromecast.app/com.google.android.apps.chromecast.wear.complications."
      "GhaWearComplicationProviderService"),
@@ -1019,6 +1020,10 @@ def write_art(font_paths):
     icons = {name: glyph(fnt, cp) for name, cp in ICONS.items()}
     for name, mask in icons.items():
         colored(mask, (255, 255, 255)).save(DRAWABLE + name + ".png", optimize=True)
+    # The Flashlight data source's icon, as faint as Google Home's: the face tints button icons white
+    # and keeps their opacity.
+    dim = icons["ic_flashlight"].point(lambda v: v * DATA_SOURCE_ICON_ALPHA // 255)
+    colored(dim, (255, 255, 255)).save(DRAWABLE + "ic_flashlight_source.png", optimize=True)
     art = weather_images()
     for name, img in art.items():
         img.save(DRAWABLE + name + ".png", optimize=True)

@@ -2,9 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
-// A Watch Face Format package is resources only. AGP's built-in Kotlin adds the standard library to
-// every module, and the R classes are compiled to dex; excluding the one and shrinking away the other
-// keeps code out of the APK.
+// Watch Face Format layout plus one small data source for the Flashlight button. The Play Store
+// requires watch faces without code; this face is shared as an APK download instead.
 android {
     namespace = "com.lumifold.watchface"
     compileSdk = 37
@@ -25,8 +24,15 @@ android {
             isMinifyEnabled = true
         }
     }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    lint {
+        disable += "WatchFaceFormatDeclaresHasNoCode"
+    }
 }
 
-configurations.matching { it.name.endsWith("RuntimeClasspath") }.configureEach {
-    exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
+dependencies {
+    implementation(libs.androidx.wear.complications.data.source)
 }

@@ -3,8 +3,11 @@
 
     <uses-feature android:name="android.hardware.type.watch" />
 
+    <queries>
+        <package android:name="com.google.android.clockwork.flashlight" />
+    </queries>
+
     <application
-        android:hasCode="false"
         android:icon="@drawable/preview"
         android:label="@string/watch_face_name">
 
@@ -14,6 +17,25 @@
         <property
             android:name="com.google.wear.watchface.format.publisher"
             android:value="Lumifold" />
+
+        <!-- The Flashlight app has no data source, so the face's Flashlight button uses this one. The
+             watch reads SUPPORTED_TYPES by the legacy names, so ICON means MONOCHROMATIC_IMAGE. -->
+        <service
+            android:name=".FlashlightDataSourceService"
+            android:exported="true"
+            android:icon="@drawable/ic_flashlight"
+            android:label="@string/wf_flashlight"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="ICON" />
+            <meta-data
+                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                android:value="0" />
+        </service>
 
         <meta-data
             android:name="com.google.android.wearable.standalone"

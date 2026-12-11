@@ -1,4 +1,4 @@
-package com.lumifold.watchcompanion
+package com.lumifold.watchface
 
 import android.app.PendingIntent
 import android.graphics.drawable.Icon
@@ -23,9 +23,9 @@ class FlashlightDataSourceService : ComplicationDataSourceService() {
     private fun button(): ComplicationData {
         val launch = packageManager.getLaunchIntentForPackage(FLASHLIGHT_PACKAGE)
         val tap = launch?.let { PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE) }
-        val icon = MonochromaticImage.Builder(Icon.createWithResource(this, R.drawable.ic_flashlight)).build()
+        val icon = MonochromaticImage.Builder(Icon.createWithResource(this, R.drawable.ic_flashlight_source)).build()
         return MonochromaticImageComplicationData.Builder(
-            icon, PlainComplicationText.Builder(getString(R.string.flashlight)).build()
+            icon, PlainComplicationText.Builder(getString(R.string.wf_flashlight)).build()
         ).setTapAction(tap).build()
     }
 
