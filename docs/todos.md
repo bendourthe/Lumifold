@@ -8,7 +8,7 @@
 
 | Metric | Current | Target | Delta |
 |--------|---------|--------|-------|
-| Tasks Completed | 166 | 170 | -4 |
+| Tasks Completed | 167 | 170 | -3 |
 | Wallpaper Designs | 234 (52 generative, 63 video, 119 photographs) in 11 categories; at least 10 live and 10 still each | 200 (10 live and 10 still per category) | Met |
 | Opening Effects | 13, plus an off switch and Full swipe | 12 | +1 |
 | Unit Tests | 110 | 38 | +72 |
@@ -176,7 +176,7 @@
 - [x] T137 [US6] On the watch: the temperature reads 48°F with 9°C beneath, so WEATHER.TEMPERATURE_UNIT 2 is Fahrenheit; distance follows the Fitbit app's unit setting
 - [x] T135 [US6] On the watch: zone and warning colors confirmed with a temporary low-limit build (heart rate 85 in Moderate yellow, air quality 64 in red); air quality now asks Google Weather for a ranged value, since data source text does not compare as a number
 - [x] T143 [US6] README watch face section: real screenshot, one GIF per pattern recorded on the watch from a temporary demo package (the real face and its settings untouched), feature, Customize and install lists; release APK signed with the phone app's keystore.properties README.md watchface/build.gradle.kts
-- [ ] T144 [US6] Watch face card in the phone app (picture, install steps, button to the latest GitHub release); builds and passes lint, still to be checked on the phone app/src/main/java/com/lumifold/wallpaper/ui/LumifoldScreen.kt
+- [x] T144 [US6] Watch face card in the phone app (picture, install steps, button to the latest GitHub release); checked on the phone, the button opens the release page in the browser app/src/main/java/com/lumifold/wallpaper/ui/LumifoldScreen.kt
 - [ ] T145 [US6] Attach a signed lumifold-watchface.apk to the next GitHub release (built on the signing machine, which holds the keystore)
 - [ ] T132 [US6] Check on the watch that every editor option (fonts, colors, effects, hour format, Seconds option, light colors) and the Flashlight and Home buttons behave as expected, and that the weather animation matches each condition
 
