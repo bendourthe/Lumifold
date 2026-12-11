@@ -46,14 +46,14 @@ Live wallpaper for book-style Android foldables (Pixel Fold, Pixel 9 Pro Fold an
   </tr>
 </table>
 
-## What's New in 0.7.0
+## What's New in 0.7.1
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/watch-pattern-aurora-dark.webp"><img src="docs/assets/readme/watch-pattern-aurora-light.webp" width="300" alt="Lumifold Flow recorded on a Pixel Watch 5, shown in a watch case: aurora lines circling behind the time, weather, Fitbit stats, heart rate and the Flashlight and Home buttons"></picture>
 </p>
 
-- **Lumifold Flow watch face** for the Pixel Watch: four animated light patterns, animated weather, air quality, chance of rain, Fitbit calories, steps and distance, heart rate in zone colors, and Flashlight and Home buttons that work right after install. See [Watch Face](#watch-face).
-- **Watch face page** in the phone app, opened from the watch button at the top: install steps and a button that opens the latest release, where the watch face APK is published.
+- **Watch face page** in the phone app, opened from the watch button next to the settings gear: install steps and a button that opens the latest release, where the watch face APK is published. Watch face and Advanced settings now close with an X at the top right.
+- **Lumifold Flow watch face** for the Pixel Watch, new in 0.7.0: four animated light patterns, animated weather, air quality, chance of rain, Fitbit calories, steps and distance, heart rate in zone colors, and Flashlight and Home buttons that work right after install. See [Watch Face](#watch-face).
 
 Earlier releases: [CHANGELOG.md](CHANGELOG.md).
 
