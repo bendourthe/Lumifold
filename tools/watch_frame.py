@@ -61,8 +61,8 @@ def _layers():
 
     crown_w, crown_h = 15 * u, 46 * u
     crown = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    x0 = cx + r_case - 10 * u
-    box = (x0, cy - r_case * 0.30 - crown_h / 2, x0 + crown_w, cy - r_case * 0.30 + crown_h / 2)
+    x0 = cx + r_case - 7 * u
+    box = (x0, cy - crown_h / 2, x0 + crown_w, cy + crown_h / 2)
     metal = _gradient((s, s), 90, [(0, (70, 73, 78)), (0.45, (150, 153, 160)), (1, (38, 40, 44))])
     cmask = Image.new("L", (s, s), 0)
     ImageDraw.Draw(cmask).rounded_rectangle(box, radius=6 * u, fill=255)
