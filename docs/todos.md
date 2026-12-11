@@ -1,6 +1,6 @@
 # Lumifold -- Progress Dashboard
 
-**Branch:** `develop` (post-v0.7.3)
+**Branch:** `develop` (post-v0.7.4)
 
 ---
 
@@ -8,7 +8,7 @@
 
 | Metric | Current | Target | Delta |
 |--------|---------|--------|-------|
-| Tasks Completed | 177 | 178 | -1 |
+| Tasks Completed | 178 | 179 | -1 |
 | Wallpaper Designs | 234 (52 generative, 63 video, 119 photographs) in 11 categories; at least 10 live and 10 still each | 200 (10 live and 10 still per category) | Met |
 | Opening Effects | 13, plus an off switch and Full swipe | 12 | +1 |
 | Unit Tests | 110 | 38 | +72 |
@@ -185,6 +185,7 @@
 - [x] T150 [US6] Watch face 0.2.0: Always-on brightness option (Bright, Dim, Dimmer) as a black layer over the always-on text; Dimmer checked on the watch with a temporary demo package (white time drawn at 71 of 255), real face reinstalled with live data
 - [x] T152 [US6] Still pattern: the soft glow lights fixed in place, with constant positions and no time expressions; checked on the watch by the user. Dimmer made the Always-on brightness default
 - [x] T153 [US6] Watch face 0.3.0: Still aurora, Still comets, Still ripples (Still renamed Still glow) frozen at one moment with no clock references, a static Halo pattern, and Black (plain black background); checked on the watch by the user
+- [x] T154 [US6] v0.7.4 released with lumifold-v0.7.4.apk and lumifold-watchface.apk (watch face 0.3.0, PR #22); both installed on the phone and watch
 - [x] T151 Signing key backup: C:\Users\BEDOURTHE\lumifold-signing and keystore.properties backed up off this machine (confirmed by the user)
 - [x] T132 [US6] Check on the watch that every editor option (fonts, colors, effects, hour format, Seconds option, light colors) and the Flashlight and Home buttons behave as expected, and that the weather animation matches each condition
 
