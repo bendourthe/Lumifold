@@ -11,7 +11,7 @@
   <img src="docs/assets/readme/fold-preview.gif" width="360" alt="The in-app 3D preview: the phone closes to its cover screen and opens flat again, with the Full swipe effect following the hinge">
 </p>
 
-Live wallpaper for book-style Android foldables (Pixel Fold, Pixel 9 Pro Fold and later). It recreates the iPhone Duo frosted-glass opening effect, adds twelve more hinge-driven transitions, and brings every wallpaper to life with slow, natural motion. Each frame maps the real hinge angle to an AGSL shader, so the effect follows your hand instead of playing a canned animation.
+Live wallpaper for book-style Android foldables (Pixel Fold, Pixel 9 Pro Fold and later). It recreates the iPhone Duo frosted-glass opening effect, adds twelve more hinge-driven transitions, and brings every wallpaper to life with slow, natural motion. Each frame maps the real hinge angle to an AGSL shader, so the effect follows your hand instead of playing a canned animation. Lumifold also comes with **Lumifold Flow**, an animated watch face for the Pixel Watch (see [Watch Face](#watch-face)).
 
 ## Features
 
@@ -46,10 +46,14 @@ Live wallpaper for book-style Android foldables (Pixel Fold, Pixel 9 Pro Fold an
   </tr>
 </table>
 
-## What's New in 0.6.0
+## What's New in 0.7.0
 
-- **Virtual Privacy Screen**: dims the lit panel proportionally as the viewing angle widens (like a physical privacy film) and wakes immediately on any screen tap while resetting your baseline posture. Includes zero-camera **Tilt mode** (3D motion sensor, default) and optional **Camera mode** (bundled offline ML Kit face detection with gyroscope-assisted Adaptive FPS and onlooker blackout).
-- **3D Privacy Screen preview & cleaner home layout**: added a `Fold effect` | `Privacy screen` tab in the 3D preview showing folded and unfolded yaw/pitch dimming, swapped Privacy screen into the 2x2 home toggle grid (moving Mirror effect to Advanced settings), and added an illustrated "How Privacy Screen Works" guide and Quick Settings tile.
+<p align="center">
+  <img src="docs/assets/readme/watch-pattern-aurora.gif" width="240" alt="Lumifold Flow recorded on a Pixel Watch 5: aurora lines circling behind the time, weather, Fitbit stats, heart rate and the Flashlight and Home buttons">
+</p>
+
+- **Lumifold Flow watch face** for the Pixel Watch: four animated light patterns, animated weather, air quality, chance of rain, Fitbit calories, steps and distance, heart rate in zone colors, and Flashlight and Home buttons that work right after install. See [Watch Face](#watch-face).
+- **Watch face card** in the phone app: install steps and a button that opens the latest release, where the watch face APK is published.
 
 Earlier releases: [CHANGELOG.md](CHANGELOG.md).
 
@@ -73,8 +77,8 @@ On Home, the wallpaper draws the effect itself. Over an app, the optional Lumifo
 Virtual Privacy Screen dims the lit display gradually as the viewing angle widens, similar to a physical privacy film, and restores full brightness immediately whenever you tap the screen (resetting your baseline posture). Two modes are available from the home-page guide and Advanced settings:
 
 <p align="center">
-  <img src="docs/assets/readme/privacy-screen.gif" width="360" alt="3D Pixel Fold model demonstrating Virtual Privacy Screen: folded left/right and up/down dimming, smooth unfold, and unfolded left/right and up/down dimming">
-  <br><sub>3D preview of Virtual Privacy Screen dimming smoothly as the viewing angle widens, folded and unfolded</sub>
+  <img src="docs/assets/readme/privacy-screen.gif" width="360" alt="The app's 3D Pixel Fold model turning left, right, up and down while folded, then unfolding and turning again: its screen dims to black as the viewing angle widens and clears when it faces you">
+  <br><sub>Recorded from the app's Privacy screen preview: the screen dims as the viewing angle widens, folded and unfolded</sub>
 </p>
 
 - **Tilt mode** (default, zero camera): uses Android's 3D motion sensor (`TYPE_GAME_ROTATION_VECTOR`) re-anchored on every screen tap. No camera permission, no green camera indicator, and negligible battery impact. Because it tracks phone orientation rather than faces, it does not detect onlookers if the phone stays still.
