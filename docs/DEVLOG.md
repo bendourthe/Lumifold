@@ -4,6 +4,7 @@ Index of development logs across project releases.
 
 | Version | Release Date | Summary | Log Document |
 |---|---|---|---|
+| v0.7.3 | 2026-12-11 | Watch face 0.2.0: Still pattern and Always-on brightness option, Dimmer by default | [README What's New](../README.md#whats-new-in-073) |
 | v0.7.2 | 2026-12-11 | Watch crown at 3 o'clock in the README images and the Watch face page picture | [CHANGELOG 0.7.2](../CHANGELOG.md#072---2026-12-11) |
 | v0.7.1 | 2026-12-11 | Watch face page opened from a button next to the settings gear, close X on full pages, README watch images in a round watch case | [README What's New](../README.md#whats-new-in-071) |
 | v0.7.0 | 2026-12-11 | Lumifold Flow watch face for the Pixel Watch, shared as an APK, and a Watch face card in the phone app | [README Watch Face](../README.md#watch-face) |
