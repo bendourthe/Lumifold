@@ -8,7 +8,7 @@
 
 | Metric | Current | Target | Delta |
 |--------|---------|--------|-------|
-| Tasks Completed | 175 | 177 | -2 |
+| Tasks Completed | 176 | 178 | -2 |
 | Wallpaper Designs | 234 (52 generative, 63 video, 119 photographs) in 11 categories; at least 10 live and 10 still each | 200 (10 live and 10 still per category) | Met |
 | Opening Effects | 13, plus an off switch and Full swipe | 12 | +1 |
 | Unit Tests | 110 | 38 | +72 |
@@ -184,8 +184,9 @@
 - [x] T149 [US6] v0.7.2: watch crown moved to 3 o'clock in every framed watch image (PR #20) and released with both APKs
 - [x] T150 [US6] Watch face 0.2.0: Always-on brightness option (Bright, Dim, Dimmer) as a black layer over the always-on text; Dimmer checked on the watch with a temporary demo package (white time drawn at 71 of 255), real face reinstalled with live data
 - [x] T152 [US6] Still pattern: the soft glow lights fixed in place, with constant positions and no time expressions; checked on the watch by the user. Dimmer made the Always-on brightness default
+- [ ] T153 [US6] Watch face 0.3.0: Still aurora, Still comets, Still ripples (Still renamed Still glow) frozen at one moment with no clock references, a static Halo pattern, and Black (plain black background); installed on the watch, look on the watch still to do
 - [x] T151 Signing key backup: C:\Users\BEDOURTHE\lumifold-signing and keystore.properties backed up off this machine (confirmed by the user)
-- [ ] T132 [US6] Check on the watch that every editor option (fonts, colors, effects, hour format, Seconds option, light colors) and the Flashlight and Home buttons behave as expected, and that the weather animation matches each condition
+- [x] T132 [US6] Check on the watch that every editor option (fonts, colors, effects, hour format, Seconds option, light colors) and the Flashlight and Home buttons behave as expected, and that the weather animation matches each condition
 
 Home composition repair for T105: window-only capture excludes the wallpaper layer, while the effect shader always returns opaque output. The new capture path combines transparent foreground pixels with a copy of Lumifold's own visible wallpaper surface. It uses the exact window bounds, rejects hidden or unfinished surfaces and changed panel generations, and retains the original 500 ms capture deadline. [Android PixelCopy](https://developer.android.com/reference/android/view/PixelCopy) copies the most recently queued surface buffer; this adds no continuous recording or permission. Already queued bitmap jobs finish their cleanup on service shutdown, and canceled wallpaper callbacks recycle their buffers. Shader strength and panel-power control are unchanged.
 
