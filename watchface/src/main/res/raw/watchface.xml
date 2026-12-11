@@ -89,7 +89,7 @@
       <ListOption id="ring" displayName="wf_ring" icon="seconds_ring" />
       <ListOption id="none" displayName="wf_off" icon="seconds_none" />
     </ListConfiguration>
-    <ListConfiguration id="aod_brightness" displayName="wf_always_on_brightness" defaultValue="bright">
+    <ListConfiguration id="aod_brightness" displayName="wf_always_on_brightness" defaultValue="dimmer">
       <ListOption id="bright" displayName="wf_bright" icon="aod_bright" />
       <ListOption id="dim" displayName="wf_dim" icon="aod_dim" />
       <ListOption id="dimmer" displayName="wf_dimmer" icon="aod_dimmer" />

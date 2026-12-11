@@ -159,6 +159,7 @@ AOD_LEVELS = [
     ("dim", "Dim", 110),
     ("dimmer", "Dimmer", 170),
 ]
+DEFAULT_AOD = "dimmer"
 # Widest the time may be, "00:00" plus small seconds; wider fonts are drawn smaller. Small seconds
 # sit on the time's baseline in the time's color, faded.
 TIME_MAX_W, CLOCK_MAX_W = 290, 330
@@ -794,7 +795,7 @@ def user_configurations():
             + list_config("hours", "Time format", HOUR_FORMATS, "hours_")
             + list_config("temp_units", "Temperature", [(t, n) for t, n, _ in TEMP_UNITS], "temp_")
             + list_config("seconds_style", "Seconds", SECONDS_STYLES, "seconds_")
-            + list_config("aod_brightness", "Always-on brightness", [(i, n) for i, n, _ in AOD_LEVELS], "aod_")
+            + list_config("aod_brightness", "Always-on brightness", [(i, n) for i, n, _ in AOD_LEVELS], "aod_", DEFAULT_AOD)
             + list_config("heart_age", "Age for heart zones", [(a, n) for a, n, _ in AGES], "", DEFAULT_AGE)
             + "</UserConfigurations>")
 
