@@ -32,7 +32,7 @@ Live wallpaper for book-style Android foldables (Pixel Fold, Pixel 9 Pro Fold an
 - **Home page toggles**: Fold effect, Full swipe, Live effect and Privacy screen in a clean 2x2 grid, plus a `Fold effect` | `Privacy screen` 3D preview switcher. Advanced settings hold effect strength (25 to 150 percent), Pause on Battery Saver, Mirror effect, Privacy screen mode/sensitivity/calibration, over-apps permissions, and diagnostics.
 - **Cover display stays on while opening** (Android 16 and later). See [Cover Display](#cover-display).
 - **Diagnostics**: the app reports the live hinge angle and the angles at which your device switched displays.
-- **Lumifold Flow watch face** for the Pixel Watch: animated light patterns, weather, Fitbit stats and Flashlight and Home buttons, linked from the app's **Watch face** card. See [Watch Face](#watch-face).
+- **Lumifold Flow watch face** for the Pixel Watch: animated light patterns, weather, Fitbit stats and Flashlight and Home buttons, linked from the watch button at the top of the app. See [Watch Face](#watch-face).
 
 ## Screenshots
 
@@ -46,14 +46,14 @@ Live wallpaper for book-style Android foldables (Pixel Fold, Pixel 9 Pro Fold an
   </tr>
 </table>
 
-## What's New in 0.7.0
+## What's New in 0.7.1
 
 <p align="center">
-  <img src="docs/assets/readme/watch-pattern-aurora.gif" width="240" alt="Lumifold Flow recorded on a Pixel Watch 5: aurora lines circling behind the time, weather, Fitbit stats, heart rate and the Flashlight and Home buttons">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/watch-pattern-aurora-dark.webp"><img src="docs/assets/readme/watch-pattern-aurora-light.webp" width="300" alt="Lumifold Flow recorded on a Pixel Watch 5, shown in a watch case: aurora lines circling behind the time, weather, Fitbit stats, heart rate and the Flashlight and Home buttons"></picture>
 </p>
 
-- **Lumifold Flow watch face** for the Pixel Watch: four animated light patterns, animated weather, air quality, chance of rain, Fitbit calories, steps and distance, heart rate in zone colors, and Flashlight and Home buttons that work right after install. See [Watch Face](#watch-face).
-- **Watch face card** in the phone app: install steps and a button that opens the latest release, where the watch face APK is published.
+- **Watch face page** in the phone app, opened from the watch button next to the settings gear: install steps and a button that opens the latest release, where the watch face APK is published. Watch face and Advanced settings now close with an X at the top right.
+- **Lumifold Flow watch face** for the Pixel Watch, new in 0.7.0: four animated light patterns, animated weather, air quality, chance of rain, Fitbit calories, steps and distance, heart rate in zone colors, and Flashlight and Home buttons that work right after install. See [Watch Face](#watch-face).
 
 Earlier releases: [CHANGELOG.md](CHANGELOG.md).
 
@@ -92,8 +92,8 @@ Limits:
 ## Watch Face
 
 <p align="center">
-  <img src="docs/assets/readme/watch-face.png" width="300" alt="Lumifold Flow on a Pixel Watch 5: animated weather with air quality and chance of rain on either side, the date above a large digital time with small seconds, calories, steps and distance in one row below, heart rate between flashlight and Home buttons, and a battery bar along the bottom, on black">
-  <img src="docs/assets/readme/watch-face-ambient.png" width="300" alt="Lumifold Flow in always-on mode: date and time on black">
+  <img src="docs/assets/readme/watch-face.png" width="340" alt="Lumifold Flow on a Pixel Watch 5: animated weather with air quality and chance of rain on either side, the date above a large digital time with small seconds, calories, steps and distance in one row below, heart rate between flashlight and Home buttons, and a battery bar along the bottom, on black">
+  <img src="docs/assets/readme/watch-face-ambient.png" width="340" alt="Lumifold Flow in always-on mode: date and time on black">
 </p>
 
 **Lumifold Flow** is a Wear OS watch face for the Pixel Watch (Watch Face Format 4, Wear OS 6 and later). A slow light pattern moves across its black background while the weather, your Fitbit stats and two shortcut buttons sit around a large digital time. Always-on mode shows only the date and time, larger, on black.
@@ -102,10 +102,10 @@ Limits:
 
 <table>
   <tr>
-    <td align="center"><img src="docs/assets/readme/watch-pattern-aurora.gif" width="180" alt="Aurora lines pattern recorded on the watch: thin teal strands circling the face like a northern light"><br><sub>Aurora lines (default)</sub></td>
-    <td align="center"><img src="docs/assets/readme/watch-pattern-glow.gif" width="180" alt="Soft glow pattern recorded on the watch: blurred pools of colored light drifting behind the time"><br><sub>Soft glow</sub></td>
-    <td align="center"><img src="docs/assets/readme/watch-pattern-comets.gif" width="180" alt="Comets pattern recorded on the watch: bright heads with fading tails orbiting the face"><br><sub>Comets</sub></td>
-    <td align="center"><img src="docs/assets/readme/watch-pattern-ripples.gif" width="180" alt="Ripples pattern recorded on the watch: rings of light spreading outward from the center"><br><sub>Ripples</sub></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/watch-pattern-aurora-dark.webp"><img src="docs/assets/readme/watch-pattern-aurora-light.webp" width="200" alt="Aurora lines pattern recorded on the watch, shown in a watch case: thin teal strands circling the face like a northern light"></picture><br><sub>Aurora lines (default)</sub></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/watch-pattern-glow-dark.webp"><img src="docs/assets/readme/watch-pattern-glow-light.webp" width="200" alt="Soft glow pattern recorded on the watch, shown in a watch case: blurred pools of colored light drifting behind the time"></picture><br><sub>Soft glow</sub></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/watch-pattern-comets-dark.webp"><img src="docs/assets/readme/watch-pattern-comets-light.webp" width="200" alt="Comets pattern recorded on the watch, shown in a watch case: bright heads with fading tails orbiting the face"></picture><br><sub>Comets</sub></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/watch-pattern-ripples-dark.webp"><img src="docs/assets/readme/watch-pattern-ripples-light.webp" width="200" alt="Ripples pattern recorded on the watch, shown in a watch case: rings of light spreading outward from the center"></picture><br><sub>Ripples</sub></td>
   </tr>
 </table>
 
@@ -137,7 +137,7 @@ Long-press the face and tap **Customize** to change:
 
 ### Install
 
-The face is shared as an APK on the [latest release](https://github.com/bendourthe/lumifold/releases/latest), not on the Play Store, and the Lumifold phone app links to it from its **Watch face** card. Android phones cannot install apps on a watch outside the Play Store, so the install runs once from a computer with [Android platform tools](https://developer.android.com/tools/releases/platform-tools):
+The face is shared as an APK on the [latest release](https://github.com/bendourthe/lumifold/releases/latest), not on the Play Store, and the Lumifold phone app links to it from the watch button at the top of its home page. Android phones cannot install apps on a watch outside the Play Store, so the install runs once from a computer with [Android platform tools](https://developer.android.com/tools/releases/platform-tools):
 
 1. Download `lumifold-watchface.apk` from the latest release.
 2. On the watch, open **Settings > System > About > Versions** and tap **Build number** seven times to turn on Developer options.

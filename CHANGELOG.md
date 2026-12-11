@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-11
+
+### Changed
+- The watch face card moved from the bottom of the home list to its own **Watch face page**, opened by a watch button next to the settings gear.
+- Watch face and Advanced settings close with an X at the top right instead of a Back text button.
+- README: watch face screenshots and pattern animations are shown in a round watch case with bevel, crown, glass shine and shadow (`tools/watch_frame.py`); the animations are WebPs in dark and light theme versions.
+
 ## [0.7.0] - 2026-12-11
 
 ### Added
