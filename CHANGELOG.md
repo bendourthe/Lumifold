@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-11
+
+### Fixed
+- The crown on the round watch case in the README and on the Watch face page sits at 3 o'clock, level with the center, instead of a third of the way up the edge.
+
 ## [0.7.1] - 2026-12-11
 
 ### Changed

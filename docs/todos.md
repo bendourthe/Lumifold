@@ -1,6 +1,6 @@
 # Lumifold -- Progress Dashboard
 
-**Branch:** `develop` (post-v0.7.1)
+**Branch:** `develop` (post-v0.7.2)
 
 ---
 
@@ -8,7 +8,7 @@
 
 | Metric | Current | Target | Delta |
 |--------|---------|--------|-------|
-| Tasks Completed | 171 | 173 | -2 |
+| Tasks Completed | 172 | 174 | -2 |
 | Wallpaper Designs | 234 (52 generative, 63 video, 119 photographs) in 11 categories; at least 10 live and 10 still each | 200 (10 live and 10 still per category) | Met |
 | Opening Effects | 13, plus an off switch and Full swipe | 12 | +1 |
 | Unit Tests | 110 | 38 | +72 |
@@ -181,6 +181,7 @@
 - [x] T146 [US6] README watch images in a round watch case with bevel, crown, glass shine and shadow (tools/watch_frame.py); pattern animations as dark and light theme WebPs in a picture tag, because lossy animated WebP lets transparency drift; old pattern GIFs removed
 - [x] T147 [US6] Watch button next to the settings gear opens a Watch face page; a close X replaces "Back" on Watch face and Advanced settings. Tests, lint and release build pass; checked on the phone (PR #19) app/src/main/java/com/lumifold/wallpaper/ui/LumifoldScreen.kt
 - [x] T148 [US6] v0.7.1 released with lumifold-v0.7.1.apk and lumifold-watchface.apk, signed with the 0.7.0 key, so 0.7.0 installs update in place
+- [x] T149 [US6] v0.7.2: watch crown moved to 3 o'clock in every framed watch image (PR #20) and released with both APKs
 - [ ] T132 [US6] Check on the watch that every editor option (fonts, colors, effects, hour format, Seconds option, light colors) and the Flashlight and Home buttons behave as expected, and that the weather animation matches each condition
 
 Home composition repair for T105: window-only capture excludes the wallpaper layer, while the effect shader always returns opaque output. The new capture path combines transparent foreground pixels with a copy of Lumifold's own visible wallpaper surface. It uses the exact window bounds, rejects hidden or unfinished surfaces and changed panel generations, and retains the original 500 ms capture deadline. [Android PixelCopy](https://developer.android.com/reference/android/view/PixelCopy) copies the most recently queued surface buffer; this adds no continuous recording or permission. Already queued bitmap jobs finish their cleanup on service shutdown, and canceled wallpaper callbacks recycle their buffers. Shader strength and panel-power control are unchanged.
