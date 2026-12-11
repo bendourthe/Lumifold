@@ -32,6 +32,7 @@ Live wallpaper for book-style Android foldables (Pixel Fold, Pixel 9 Pro Fold an
 - **Home page toggles**: Fold effect, Full swipe, Live effect and Privacy screen in a clean 2x2 grid, plus a `Fold effect` | `Privacy screen` 3D preview switcher. Advanced settings hold effect strength (25 to 150 percent), Pause on Battery Saver, Mirror effect, Privacy screen mode/sensitivity/calibration, over-apps permissions, and diagnostics.
 - **Cover display stays on while opening** (Android 16 and later). See [Cover Display](#cover-display).
 - **Diagnostics**: the app reports the live hinge angle and the angles at which your device switched displays.
+- **Lumifold Flow watch face** for the Pixel Watch: animated light patterns, weather, Fitbit stats and Flashlight and Home buttons, linked from the app's **Watch face** card. See [Watch Face](#watch-face).
 
 ## Screenshots
 
@@ -91,9 +92,58 @@ Limits:
   <img src="docs/assets/readme/watch-face-ambient.png" width="300" alt="Lumifold Flow in always-on mode: date and time on black">
 </p>
 
-**Lumifold Flow** is a Wear OS watch face for the Pixel Watch (Watch Face Format 4, Wear OS 6 and later). Its black background moves slowly in one of four patterns: aurora lines (thin strands circling like a northern light, the default), soft glow, comets, or ripples, in six color schemes with teal Northern as the default. The time sits at the center of the face, always with four digits (02:28). Seconds show as small, faded digits beside the time by default, as a ring that sweeps around the edge, or not at all. Tapping the time opens Alarms and tapping the date opens Calendar. The weather icon is animated for each condition (turning sun, twinkling night sky, drifting clouds, rain, snow, lightning, fog and wind) next to the temperature. Air quality and chance of rain sit on either side of the weather and the date; tapping air quality opens its page in Google Weather, and tapping the weather or the rain value opens the main forecast (Google Weather offers no way to open its precipitation page directly). Weather, air quality and chance of rain are fixed. Below the time, one row holds calories, steps and distance, then heart rate between the Flashlight and Home buttons, and a battery bar with the percentage under it that turns red at 15% or less and opens the battery screen when tapped. Heart rate takes the Google Health zone colors: blue for Light, yellow for Moderate, orange for Vigorous and red for Peak. The zones follow Google's heart rate reserve formula, using an age range chosen in the editor and a resting heart rate of 65. Air quality turns yellow, then red, when the reading is high. Heart rate, calories, steps and distance default to Fitbit, the Flashlight button to a data source built into the face (the Flashlight app has none of its own), and the Home button to Google Home; in the editor each of them can show another data source or open another app. The temperature shows °F with °C beneath it by default, or °C first, or a single unit. The editor also sets the pattern, its colors, the accent color, time and date fonts and colors, a text effect (soft shadow, 3D lift, glow or flat) and the hour format. Always-on mode shows only the date and time, larger, on black.
+**Lumifold Flow** is a Wear OS watch face for the Pixel Watch (Watch Face Format 4, Wear OS 6 and later). A slow light pattern moves across its black background while the weather, your Fitbit stats and two shortcut buttons sit around a large digital time. Always-on mode shows only the date and time, larger, on black.
 
-`python tools\watch_face.py` regenerates the face's layout, art and fonts, and `.\gradlew.bat :watchface:assembleDebug` writes `watchface\build\outputs\apk\debug\watchface-debug.apk`. Besides the layout, the APK holds one small data source for the Flashlight button, so it is shared as an APK download rather than on the Play Store, which requires watch faces without code. Install it on the watch with `adb install -r` over wireless debugging, then pick **Lumifold Flow** on the watch. Icons are from [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0), and the fonts Oxanium, Tektur, Outfit, Sora, Space Grotesk, Orbitron, DM Serif Display and JetBrains Mono are from [Google Fonts](https://fonts.google.com) (SIL Open Font License 1.1).
+### Patterns
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/assets/readme/watch-pattern-aurora.gif" width="180" alt="Aurora lines pattern recorded on the watch: thin teal strands circling the face like a northern light"><br><sub>Aurora lines (default)</sub></td>
+    <td align="center"><img src="docs/assets/readme/watch-pattern-glow.gif" width="180" alt="Soft glow pattern recorded on the watch: blurred pools of colored light drifting behind the time"><br><sub>Soft glow</sub></td>
+    <td align="center"><img src="docs/assets/readme/watch-pattern-comets.gif" width="180" alt="Comets pattern recorded on the watch: bright heads with fading tails orbiting the face"><br><sub>Comets</sub></td>
+    <td align="center"><img src="docs/assets/readme/watch-pattern-ripples.gif" width="180" alt="Ripples pattern recorded on the watch: rings of light spreading outward from the center"><br><sub>Ripples</sub></td>
+  </tr>
+</table>
+
+Each pattern comes in six color schemes: Northern (teal, the default), Midnight, Lagoon, Dusk, Orchid and Graphite.
+
+### On the Face
+
+- **Time and date**: the time always shows four digits (02:28), with seconds as small faded digits beside it, as a ring that sweeps around the edge, or not at all. Tapping the time opens Alarms, and tapping the date opens Calendar.
+- **Weather**: an animated icon for each condition (turning sun, twinkling night sky, drifting clouds, rain, snow, lightning, fog and wind) next to the temperature, in °F with °C beneath it by default. Tapping it opens Google Weather.
+- **Air quality and chance of rain**: on either side of the weather. Air quality turns yellow, then red, when the reading is high, and tapping it opens its page in Google Weather. Tapping the rain value opens the main forecast, because Google Weather offers no way to open its precipitation page directly.
+- **Calories, steps and distance**: one row from Fitbit below the time.
+- **Heart rate**: from Fitbit, between the two buttons, in the Google Health zone colors: blue for Light, yellow for Moderate, orange for Vigorous and red for Peak. The zones follow Google's heart rate reserve formula, with the age range set in the editor and a resting heart rate of 65. Tapping it opens Fitbit's heart rate screen.
+- **Flashlight and Home buttons**: the Flashlight button opens the watch's Flashlight through a small data source built into the face (the Flashlight app has none of its own), and the Home button opens Google Home.
+- **Battery**: a bar with the percentage under it, red at 15% or less. Tapping it opens the battery screen.
+
+### Customize
+
+Long-press the face and tap **Customize** to change:
+
+- **Pattern** and **Colors**: the four patterns and six color schemes shown above.
+- **Accent**, **Time color** and **Date color**: White, Ice, Aqua (the accent and date default), Mint, Amber, Rose or Lilac.
+- **Time font** and **Date font**: Oxanium (the time default), Tektur, Outfit (the date default), Google Sans, Sora, Space Grotesk, Orbitron, DM Serif or JetBrains Mono.
+- **Text effect**: Soft shadow, 3D lift, Glow or Flat.
+- **Time format**: Match phone, 12-hour or 24-hour.
+- **Temperature**: °F then °C, °C then °F, °F only, or °C only.
+- **Seconds**: Small digits, Ring or Off.
+- **Age for heart zones**: six ten-year ranges from 21 to 80, with 41 to 50 as the default.
+- **Data sources**: heart rate, calories, steps and distance can show another data source, and the Flashlight and Home buttons can open another app. Weather, air quality and chance of rain are fixed.
+
+### Install
+
+The face is shared as an APK on the [latest release](https://github.com/bendourthe/lumifold/releases/latest), not on the Play Store, and the Lumifold phone app links to it from its **Watch face** card. Android phones cannot install apps on a watch outside the Play Store, so the install runs once from a computer with [Android platform tools](https://developer.android.com/tools/releases/platform-tools):
+
+1. Download `lumifold-watchface.apk` from the latest release.
+2. On the watch, open **Settings > System > About > Versions** and tap **Build number** seven times to turn on Developer options.
+3. Open **Settings > Developer options**, turn on **ADB debugging** and **Wireless debugging**, then tap **Pair new device** to show a pairing code and an address.
+4. On the computer, in the folder holding the APK, run `adb pair ADDRESS` and enter the pairing code, then `adb connect ADDRESS` with the address shown under Wireless debugging, then `adb install lumifold-watchface.apk`.
+5. On the watch, long-press the face, swipe to **Lumifold Flow** (or tap **Add** and find it), and tap it. Turn Wireless debugging off again when you are done.
+
+### Build the Face
+
+`python tools\watch_face.py` regenerates the face's layout, art and fonts, and `.\gradlew.bat :watchface:assembleDebug` writes `watchface\build\outputs\apk\debug\watchface-debug.apk`. `assembleRelease` signs the release APK with the same `keystore.properties` as the phone app. Besides the layout, the APK holds one small data source for the Flashlight button, which is why it is shared as an APK download: the Play Store requires watch faces without code. `adb install -r` updates the face and keeps its settings. Icons are from [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0), and the fonts Oxanium, Tektur, Outfit, Sora, Space Grotesk, Orbitron, DM Serif Display and JetBrains Mono are from [Google Fonts](https://fonts.google.com) (SIL Open Font License 1.1).
 
 ## Build
 
