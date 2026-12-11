@@ -132,6 +132,7 @@ Long-press the face and tap **Customize** to change:
 - **Time format**: Match phone, 12-hour or 24-hour.
 - **Temperature**: °F then °C, °C then °F, °F only, or °C only.
 - **Seconds**: Small digits, Ring or Off.
+- **Always-on brightness**: Bright (the default), Dim or Dimmer, for the date and time shown while the screen is in always-on mode.
 - **Age for heart zones**: six ten-year ranges from 21 to 80, with 41 to 50 as the default.
 - **Data sources**: heart rate, calories, steps and distance can show another data source, and the Flashlight and Home buttons can open another app. Weather, air quality and chance of rain are fixed.
 

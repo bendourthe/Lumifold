@@ -88,6 +88,11 @@
       <ListOption id="ring" displayName="wf_ring" icon="seconds_ring" />
       <ListOption id="none" displayName="wf_off" icon="seconds_none" />
     </ListConfiguration>
+    <ListConfiguration id="aod_brightness" displayName="wf_always_on_brightness" defaultValue="bright">
+      <ListOption id="bright" displayName="wf_bright" icon="aod_bright" />
+      <ListOption id="dim" displayName="wf_dim" icon="aod_dim" />
+      <ListOption id="dimmer" displayName="wf_dimmer" icon="aod_dimmer" />
+    </ListConfiguration>
     <ListConfiguration id="heart_age" displayName="wf_age_for_heart_zones" defaultValue="age_45">
       <ListOption id="age_25" displayName="wf_21_to_30" icon="age_25" />
       <ListOption id="age_35" displayName="wf_31_to_40" icon="age_35" />
@@ -12304,6 +12309,35 @@
         </ListOption>
       </ListConfiguration>
     </Group>
+    <ListConfiguration id="aod_brightness">
+      <ListOption id="bright">
+        <Group name="aod_brightness_bright" x="0" y="0" width="450" height="450" />
+      </ListOption>
+      <ListOption id="dim">
+        <Group name="aod_brightness_dim" x="0" y="0" width="450" height="450">
+          <Group name="aod_shade" x="0" y="0" width="450" height="450" alpha="0">
+            <Variant mode="AMBIENT" target="alpha" value="110" />
+            <PartDraw x="0" y="0" width="450" height="450">
+              <Rectangle x="0" y="0" width="450" height="450">
+                <Fill color="#FF000000" />
+              </Rectangle>
+            </PartDraw>
+          </Group>
+        </Group>
+      </ListOption>
+      <ListOption id="dimmer">
+        <Group name="aod_brightness_dimmer" x="0" y="0" width="450" height="450">
+          <Group name="aod_shade" x="0" y="0" width="450" height="450" alpha="0">
+            <Variant mode="AMBIENT" target="alpha" value="170" />
+            <PartDraw x="0" y="0" width="450" height="450">
+              <Rectangle x="0" y="0" width="450" height="450">
+                <Fill color="#FF000000" />
+              </Rectangle>
+            </PartDraw>
+          </Group>
+        </Group>
+      </ListOption>
+    </ListConfiguration>
     <Group name="time_tap" x="75" y="164" width="300" height="92">
       <Launch target="ALARM" />
     </Group>
