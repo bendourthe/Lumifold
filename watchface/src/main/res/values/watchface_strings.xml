@@ -21,6 +21,7 @@
     <string name="wf_amber">Amber</string>
     <string name="wf_aqua">Aqua</string>
     <string name="wf_aurora_lines">Aurora lines</string>
+    <string name="wf_black">Black</string>
     <string name="wf_bright">Bright</string>
     <string name="wf_calories">Calories</string>
     <string name="wf_chance_of_rain">Chance of rain</string>
@@ -38,6 +39,7 @@
     <string name="wf_glow">Glow</string>
     <string name="wf_google_sans">Google Sans</string>
     <string name="wf_graphite">Graphite</string>
+    <string name="wf_halo">Halo</string>
     <string name="wf_heart_rate">Heart rate</string>
     <string name="wf_home">Home</string>
     <string name="wf_ice">Ice</string>
@@ -64,7 +66,10 @@
     <string name="wf_sora">Sora</string>
     <string name="wf_space_grotesk">Space Grotesk</string>
     <string name="wf_steps">Steps</string>
-    <string name="wf_still">Still</string>
+    <string name="wf_still_aurora">Still aurora</string>
+    <string name="wf_still_comets">Still comets</string>
+    <string name="wf_still_glow">Still glow</string>
+    <string name="wf_still_ripples">Still ripples</string>
     <string name="wf_tektur">Tektur</string>
     <string name="wf_temperature">Temperature</string>
     <string name="wf_text_effect">Text effect</string>
