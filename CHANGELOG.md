@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - README: a Watch Face section with a screenshot, one GIF per pattern recorded on the watch, and feature, Customize and install lists; What's New covers 0.7.0; the Privacy Screen animation is now recorded from the app's own 3D preview.
 - The watch face release build is signed with the same `keystore.properties` as the phone app.
+- **New signing key**: release APKs are signed with a new key because the previous one was lost. If you installed 0.5.2 or earlier from GitHub, uninstall Lumifold before installing 0.7.0; Android refuses to update an app signed with a different key.
 
 ## [0.6.4] - 2026-12-02
 
