@@ -17,15 +17,19 @@
     <string name="wf_accent">Accent</string>
     <string name="wf_age_for_heart_zones">Age for heart zones</string>
     <string name="wf_air_quality">Air quality</string>
+    <string name="wf_always_on_brightness">Always-on brightness</string>
     <string name="wf_amber">Amber</string>
     <string name="wf_aqua">Aqua</string>
     <string name="wf_aurora_lines">Aurora lines</string>
+    <string name="wf_bright">Bright</string>
     <string name="wf_calories">Calories</string>
     <string name="wf_chance_of_rain">Chance of rain</string>
     <string name="wf_colors">Colors</string>
     <string name="wf_comets">Comets</string>
     <string name="wf_date_color">Date color</string>
     <string name="wf_date_font">Date font</string>
+    <string name="wf_dim">Dim</string>
+    <string name="wf_dimmer">Dimmer</string>
     <string name="wf_distance">Distance</string>
     <string name="wf_dm_serif">DM Serif</string>
     <string name="wf_dusk">Dusk</string>
@@ -60,6 +64,7 @@
     <string name="wf_sora">Sora</string>
     <string name="wf_space_grotesk">Space Grotesk</string>
     <string name="wf_steps">Steps</string>
+    <string name="wf_still">Still</string>
     <string name="wf_tektur">Tektur</string>
     <string name="wf_temperature">Temperature</string>
     <string name="wf_text_effect">Text effect</string>

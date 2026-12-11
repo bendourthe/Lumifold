@@ -46,13 +46,14 @@ Live wallpaper for book-style Android foldables (Pixel Fold, Pixel 9 Pro Fold an
   </tr>
 </table>
 
-## What's New in 0.7.1
+## What's New in 0.7.3
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/watch-pattern-aurora-dark.webp"><img src="docs/assets/readme/watch-pattern-aurora-light.webp" width="300" alt="Lumifold Flow recorded on a Pixel Watch 5, shown in a watch case: aurora lines circling behind the time, weather, Fitbit stats, heart rate and the Flashlight and Home buttons"></picture>
 </p>
 
-- **Watch face page** in the phone app, opened from the watch button next to the settings gear: install steps and a button that opens the latest release, where the watch face APK is published. Watch face and Advanced settings now close with an X at the top right.
+- **Watch face 0.2.0**: a **Still** pattern for a background that does not move, and an **Always-on brightness** option (Bright, Dim, or Dimmer, the default) that dims the always-on date and time to save battery.
+- **Watch face page** in the phone app (0.7.1), opened from the watch button next to the settings gear: install steps and a button that opens the latest release, where the watch face APK is published. Watch face and Advanced settings now close with an X at the top right.
 - **Lumifold Flow watch face** for the Pixel Watch, new in 0.7.0: four animated light patterns, animated weather, air quality, chance of rain, Fitbit calories, steps and distance, heart rate in zone colors, and Flashlight and Home buttons that work right after install. See [Watch Face](#watch-face).
 
 Earlier releases: [CHANGELOG.md](CHANGELOG.md).
@@ -109,7 +110,7 @@ Limits:
   </tr>
 </table>
 
-Each pattern comes in six color schemes: Northern (teal, the default), Midnight, Lagoon, Dusk, Orchid and Graphite.
+Each pattern comes in six color schemes: Northern (teal, the default), Midnight, Lagoon, Dusk, Orchid and Graphite. A fifth pattern, **Still**, shows the soft glow lights fixed in place, for a background that does not move.
 
 ### On the Face
 
@@ -125,13 +126,14 @@ Each pattern comes in six color schemes: Northern (teal, the default), Midnight,
 
 Long-press the face and tap **Customize** to change:
 
-- **Pattern** and **Colors**: the four patterns and six color schemes shown above.
+- **Pattern** and **Colors**: the four animated patterns or Still, and the six color schemes shown above.
 - **Accent**, **Time color** and **Date color**: White, Ice, Aqua (the accent and date default), Mint, Amber, Rose or Lilac.
 - **Time font** and **Date font**: Oxanium (the time default), Tektur, Outfit (the date default), Google Sans, Sora, Space Grotesk, Orbitron, DM Serif or JetBrains Mono.
 - **Text effect**: Soft shadow, 3D lift, Glow or Flat.
 - **Time format**: Match phone, 12-hour or 24-hour.
 - **Temperature**: °F then °C, °C then °F, °F only, or °C only.
 - **Seconds**: Small digits, Ring or Off.
+- **Always-on brightness**: Bright, Dim or Dimmer (the default), for the date and time shown while the screen is in always-on mode.
 - **Age for heart zones**: six ten-year ranges from 21 to 80, with 41 to 50 as the default.
 - **Data sources**: heart rate, calories, steps and distance can show another data source, and the Flashlight and Home buttons can open another app. Weather, air quality and chance of rain are fixed.
 

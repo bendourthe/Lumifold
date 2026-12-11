@@ -124,7 +124,10 @@ PATTERNS = [
     ("glow", "Soft glow"),
     ("comets", "Comets"),
     ("ripples", "Ripples"),
+    ("still", "Still"),
 ]
+# Still draws the soft glow lights fixed where they are at this second of the day.
+STILL_T = 52000.0
 # Aurora ribbons, one per palette color: oval width and height, center offset (x, y), arc length and
 # start in degrees, turning rate in degrees per second (negative turns the other way).
 RIBBONS = [
@@ -150,6 +153,13 @@ DATE_Y, DATE_H, DATE_SIZE = 124, 30, 20
 TIME_Y, TIME_H, TIME_SIZE = 156, 108, 92
 # Always-on mode draws the date and time this much larger, with the time at the exact center.
 AOD_SCALE = 1.3
+# Always-on brightness: id, editor label, alpha of the black layer drawn over the always-on text.
+AOD_LEVELS = [
+    ("bright", "Bright", 0),
+    ("dim", "Dim", 110),
+    ("dimmer", "Dimmer", 170),
+]
+DEFAULT_AOD = "dimmer"
 # Widest the time may be, "00:00" plus small seconds; wider fonts are drawn smaller. Small seconds
 # sit on the time's baseline in the time's color, faded.
 TIME_MAX_W, CLOCK_MAX_W = 290, 330
@@ -310,12 +320,14 @@ def light_motion(i):
     }
 
 
-def light(i, rgb):
+def light(i, rgb, t=None):
+    """Light i drifting with the time of day, or fixed where it is at t seconds into the day."""
     r = LIGHTS[i][0]
     moves = ""
     for target, (base, amp, w, phase, fn) in light_motion(i).items():
         trig = "sin" if fn is math.sin else "cos"
-        moves += transform(target, f"{f(base)} + {f(amp)} * {trig}({T} * {f(w)} + {f(phase)})")
+        value = f(base + amp * fn(t * w + phase)) if t is not None else f"{f(base)} + {f(amp)} * {trig}({T} * {f(w)} + {f(phase)})"
+        moves += transform(target, value)
     colors = " ".join(argb(rgb, a) for _, a in LIGHT_STOPS)
     positions = " ".join(f(p) for p, _ in LIGHT_STOPS)
     return (f'<PartDraw x="{f(C - r)}" y="{f(C - r)}" width="{2 * r}" height="{2 * r}">{moves}'
@@ -384,7 +396,8 @@ def ripple(i, rgb):
     return rings
 
 
-PATTERN_PARTS = {"aurora": aurora, "glow": light, "comets": comet, "ripples": ripple}
+PATTERN_PARTS = {"aurora": aurora, "glow": light, "comets": comet, "ripples": ripple,
+                 "still": lambda i, rgb: light(i, rgb, STILL_T)}
 
 
 def background():
@@ -601,9 +614,13 @@ def time_and_date(effects):
     ambient = clocks(flat, TIME_COLOR, False, True) + dates(flat, True)
     taps = (group("time_tap", '<Launch target="ALARM"/>', C - 150, TIME_Y + 8, 300, TIME_H - 16)
             + group("date_tap", '<Launch target="CALENDAR"/>', C - 80, DATE_Y + 2, 160, DATE_H))
+    shade = full_draw('<Rectangle x="0" y="0" width="450" height="450"><Fill color="#FF000000"/></Rectangle>')
+    dim = options("aod_brightness", [
+        (lid, group("aod_shade", f'<Variant mode="AMBIENT" target="alpha" value="{a}"/>' + shade, alpha=0) if a else "")
+        for lid, _, a in AOD_LEVELS])
     return (group("text", AMBIENT_HIDE + shown)
             + group("text_ambient", AMBIENT_SHOW + ambient, alpha=0)
-            + taps)
+            + dim + taps)
 
 
 # ------------------------------------------------------------------------------------- data slots
@@ -778,6 +795,7 @@ def user_configurations():
             + list_config("hours", "Time format", HOUR_FORMATS, "hours_")
             + list_config("temp_units", "Temperature", [(t, n) for t, n, _ in TEMP_UNITS], "temp_")
             + list_config("seconds_style", "Seconds", SECONDS_STYLES, "seconds_")
+            + list_config("aod_brightness", "Always-on brightness", [(i, n) for i, n, _ in AOD_LEVELS], "aod_", DEFAULT_AOD)
             + list_config("heart_age", "Age for heart zones", [(a, n) for a, n, _ in AGES], "", DEFAULT_AGE)
             + "</UserConfigurations>")
 
@@ -1089,6 +1107,10 @@ def write_art(font_paths):
             else:
                 draw_text(img, (s / 2, s / 2), "12", big, (255, 255, 255))
         option_icon(draw).save(DRAWABLE + f"seconds_{sid}.png", optimize=True)
+    for lid, _, a in AOD_LEVELS:
+        def draw(img, s, v=round(255 * (1 - a / 255))):
+            draw_text(img, (s / 2, s / 2), "12", preview_font(font_paths, "outfit", "time", round(s * 0.44)), (v, v, v))
+        option_icon(draw).save(DRAWABLE + f"aod_{lid}.png", optimize=True)
     for aid, _, age in AGES:
         def draw(img, s, age=age):
             draw_text(img, (s / 2, s / 2), str(age), preview_font(font_paths, "outfit", "date", round(s * 0.34)),
@@ -1128,8 +1150,8 @@ def fade_at(stops, u):
 
 def render_pattern(pattern, pid, px, real_t):
     """What the watch draws for pattern and palette pid at real_t seconds into the day, at px pixels square."""
-    if pattern == "glow":
-        return render_background(pid, px, real_t)
+    if pattern in ("glow", "still"):
+        return render_background(pid, px, STILL_T if pattern == "still" else real_t)
     _, _, lights = next(p for p in PALETTES if p[0] == pid)
     s = px / SIZE
     canvas = Image.new("RGBA", (px, px), (0, 0, 0, 255))
