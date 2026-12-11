@@ -31,10 +31,10 @@
     <string name="wf_dusk">Dusk</string>
     <string name="wf_flashlight">Flashlight</string>
     <string name="wf_flat">Flat</string>
-    <string name="wf_gemini">Gemini</string>
     <string name="wf_glow">Glow</string>
     <string name="wf_google_sans">Google Sans</string>
     <string name="wf_graphite">Graphite</string>
+    <string name="wf_heart_rate">Heart rate</string>
     <string name="wf_home">Home</string>
     <string name="wf_ice">Ice</string>
     <string name="wf_jetbrains_mono">JetBrains Mono</string>
@@ -50,7 +50,6 @@
     <string name="wf_outfit">Outfit</string>
     <string name="wf_oxanium">Oxanium</string>
     <string name="wf_pattern">Pattern</string>
-    <string name="wf_readiness">Readiness</string>
     <string name="wf_ring">Ring</string>
     <string name="wf_ripples">Ripples</string>
     <string name="wf_rose">Rose</string>
@@ -60,6 +59,7 @@
     <string name="wf_soft_shadow">Soft shadow</string>
     <string name="wf_sora">Sora</string>
     <string name="wf_space_grotesk">Space Grotesk</string>
+    <string name="wf_steps">Steps</string>
     <string name="wf_tektur">Tektur</string>
     <string name="wf_temperature">Temperature</string>
     <string name="wf_text_effect">Text effect</string>

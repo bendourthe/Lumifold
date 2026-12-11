@@ -12310,527 +12310,6 @@
     <Group name="date_tap" x="145" y="126" width="160" height="30">
       <Launch target="CALENDAR" />
     </Group>
-    <Group name="heart" x="35" y="248" width="76" height="54">
-      <Launch target="HEALTH_HEART_RATE" />
-      <Variant mode="AMBIENT" target="alpha" value="0" />
-      <ListConfiguration id="heart_age">
-        <ListOption id="age_25">
-          <Group name="heart_age_age_25" x="0" y="0" width="450" height="450">
-            <Condition>
-              <Expressions>
-                <Expression name="heart_ready_25">[HEART_RATE] &gt; 0</Expression>
-              </Expressions>
-              <Compare expression="heart_ready_25">
-                <Condition>
-                  <Expressions>
-                    <Expression name="heart_25_alert_0">[HEART_RATE] &gt;= 176</Expression>
-                    <Expression name="heart_25_alert_1">[HEART_RATE] &gt;= 143</Expression>
-                    <Expression name="heart_25_alert_2">[HEART_RATE] &gt;= 117</Expression>
-                  </Expressions>
-                  <Compare expression="heart_25_alert_0">
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFF28B82">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFF28B82">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Compare>
-                  <Compare expression="heart_25_alert_1">
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFCAD70">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFCAD70">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Compare>
-                  <Compare expression="heart_25_alert_2">
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFDD663">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFDD663">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Compare>
-                  <Default>
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FF8AB4F8">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FF8AB4F8">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Default>
-                </Condition>
-              </Compare>
-              <Default>
-                <PartImage x="27" y="1" width="22" height="22" tintColor="[CONFIGURATION.accent.0]" alpha="110">
-                  <Image resource="ic_heart" />
-                </PartImage>
-                <PartText x="0" y="25" width="76" height="29">
-                  <Text align="CENTER">
-                    <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#66FFFFFF">--</Font>
-                  </Text>
-                </PartText>
-              </Default>
-            </Condition>
-          </Group>
-        </ListOption>
-        <ListOption id="age_35">
-          <Group name="heart_age_age_35" x="0" y="0" width="450" height="450">
-            <Condition>
-              <Expressions>
-                <Expression name="heart_ready_35">[HEART_RATE] &gt; 0</Expression>
-              </Expressions>
-              <Compare expression="heart_ready_35">
-                <Condition>
-                  <Expressions>
-                    <Expression name="heart_35_alert_0">[HEART_RATE] &gt;= 167</Expression>
-                    <Expression name="heart_35_alert_1">[HEART_RATE] &gt;= 137</Expression>
-                    <Expression name="heart_35_alert_2">[HEART_RATE] &gt;= 113</Expression>
-                  </Expressions>
-                  <Compare expression="heart_35_alert_0">
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFF28B82">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFF28B82">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Compare>
-                  <Compare expression="heart_35_alert_1">
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFCAD70">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFCAD70">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Compare>
-                  <Compare expression="heart_35_alert_2">
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFDD663">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFDD663">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Compare>
-                  <Default>
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FF8AB4F8">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FF8AB4F8">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Default>
-                </Condition>
-              </Compare>
-              <Default>
-                <PartImage x="27" y="1" width="22" height="22" tintColor="[CONFIGURATION.accent.0]" alpha="110">
-                  <Image resource="ic_heart" />
-                </PartImage>
-                <PartText x="0" y="25" width="76" height="29">
-                  <Text align="CENTER">
-                    <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#66FFFFFF">--</Font>
-                  </Text>
-                </PartText>
-              </Default>
-            </Condition>
-          </Group>
-        </ListOption>
-        <ListOption id="age_45">
-          <Group name="heart_age_age_45" x="0" y="0" width="450" height="450">
-            <Condition>
-              <Expressions>
-                <Expression name="heart_ready_45">[HEART_RATE] &gt; 0</Expression>
-              </Expressions>
-              <Compare expression="heart_ready_45">
-                <Condition>
-                  <Expressions>
-                    <Expression name="heart_45_alert_0">[HEART_RATE] &gt;= 158</Expression>
-                    <Expression name="heart_45_alert_1">[HEART_RATE] &gt;= 131</Expression>
-                    <Expression name="heart_45_alert_2">[HEART_RATE] &gt;= 109</Expression>
-                  </Expressions>
-                  <Compare expression="heart_45_alert_0">
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFF28B82">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFF28B82">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Compare>
-                  <Compare expression="heart_45_alert_1">
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFCAD70">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFCAD70">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Compare>
-                  <Compare expression="heart_45_alert_2">
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFDD663">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFDD663">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Compare>
-                  <Default>
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FF8AB4F8">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FF8AB4F8">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Default>
-                </Condition>
-              </Compare>
-              <Default>
-                <PartImage x="27" y="1" width="22" height="22" tintColor="[CONFIGURATION.accent.0]" alpha="110">
-                  <Image resource="ic_heart" />
-                </PartImage>
-                <PartText x="0" y="25" width="76" height="29">
-                  <Text align="CENTER">
-                    <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#66FFFFFF">--</Font>
-                  </Text>
-                </PartText>
-              </Default>
-            </Condition>
-          </Group>
-        </ListOption>
-        <ListOption id="age_55">
-          <Group name="heart_age_age_55" x="0" y="0" width="450" height="450">
-            <Condition>
-              <Expressions>
-                <Expression name="heart_ready_55">[HEART_RATE] &gt; 0</Expression>
-              </Expressions>
-              <Compare expression="heart_ready_55">
-                <Condition>
-                  <Expressions>
-                    <Expression name="heart_55_alert_0">[HEART_RATE] &gt;= 150</Expression>
-                    <Expression name="heart_55_alert_1">[HEART_RATE] &gt;= 125</Expression>
-                    <Expression name="heart_55_alert_2">[HEART_RATE] &gt;= 105</Expression>
-                  </Expressions>
-                  <Compare expression="heart_55_alert_0">
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFF28B82">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFF28B82">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Compare>
-                  <Compare expression="heart_55_alert_1">
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFCAD70">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFCAD70">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Compare>
-                  <Compare expression="heart_55_alert_2">
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFDD663">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFDD663">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Compare>
-                  <Default>
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FF8AB4F8">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FF8AB4F8">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Default>
-                </Condition>
-              </Compare>
-              <Default>
-                <PartImage x="27" y="1" width="22" height="22" tintColor="[CONFIGURATION.accent.0]" alpha="110">
-                  <Image resource="ic_heart" />
-                </PartImage>
-                <PartText x="0" y="25" width="76" height="29">
-                  <Text align="CENTER">
-                    <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#66FFFFFF">--</Font>
-                  </Text>
-                </PartText>
-              </Default>
-            </Condition>
-          </Group>
-        </ListOption>
-        <ListOption id="age_65">
-          <Group name="heart_age_age_65" x="0" y="0" width="450" height="450">
-            <Condition>
-              <Expressions>
-                <Expression name="heart_ready_65">[HEART_RATE] &gt; 0</Expression>
-              </Expressions>
-              <Compare expression="heart_ready_65">
-                <Condition>
-                  <Expressions>
-                    <Expression name="heart_65_alert_0">[HEART_RATE] &gt;= 142</Expression>
-                    <Expression name="heart_65_alert_1">[HEART_RATE] &gt;= 119</Expression>
-                    <Expression name="heart_65_alert_2">[HEART_RATE] &gt;= 101</Expression>
-                  </Expressions>
-                  <Compare expression="heart_65_alert_0">
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFF28B82">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFF28B82">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Compare>
-                  <Compare expression="heart_65_alert_1">
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFCAD70">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFCAD70">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Compare>
-                  <Compare expression="heart_65_alert_2">
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFDD663">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFDD663">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Compare>
-                  <Default>
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FF8AB4F8">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FF8AB4F8">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Default>
-                </Condition>
-              </Compare>
-              <Default>
-                <PartImage x="27" y="1" width="22" height="22" tintColor="[CONFIGURATION.accent.0]" alpha="110">
-                  <Image resource="ic_heart" />
-                </PartImage>
-                <PartText x="0" y="25" width="76" height="29">
-                  <Text align="CENTER">
-                    <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#66FFFFFF">--</Font>
-                  </Text>
-                </PartText>
-              </Default>
-            </Condition>
-          </Group>
-        </ListOption>
-        <ListOption id="age_75">
-          <Group name="heart_age_age_75" x="0" y="0" width="450" height="450">
-            <Condition>
-              <Expressions>
-                <Expression name="heart_ready_75">[HEART_RATE] &gt; 0</Expression>
-              </Expressions>
-              <Compare expression="heart_ready_75">
-                <Condition>
-                  <Expressions>
-                    <Expression name="heart_75_alert_0">[HEART_RATE] &gt;= 133</Expression>
-                    <Expression name="heart_75_alert_1">[HEART_RATE] &gt;= 113</Expression>
-                    <Expression name="heart_75_alert_2">[HEART_RATE] &gt;= 97</Expression>
-                  </Expressions>
-                  <Compare expression="heart_75_alert_0">
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFF28B82">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFF28B82">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Compare>
-                  <Compare expression="heart_75_alert_1">
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFCAD70">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFCAD70">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Compare>
-                  <Compare expression="heart_75_alert_2">
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFDD663">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFDD663">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Compare>
-                  <Default>
-                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FF8AB4F8">
-                      <Image resource="ic_heart" />
-                    </PartImage>
-                    <PartText x="0" y="25" width="76" height="29">
-                      <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FF8AB4F8">
-                          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
-                        </Font>
-                      </Text>
-                    </PartText>
-                  </Default>
-                </Condition>
-              </Compare>
-              <Default>
-                <PartImage x="27" y="1" width="22" height="22" tintColor="[CONFIGURATION.accent.0]" alpha="110">
-                  <Image resource="ic_heart" />
-                </PartImage>
-                <PartText x="0" y="25" width="76" height="29">
-                  <Text align="CENTER">
-                    <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#66FFFFFF">--</Font>
-                  </Text>
-                </PartText>
-              </Default>
-            </Condition>
-          </Group>
-        </ListOption>
-      </ListConfiguration>
-    </Group>
-    <Group name="steps" x="187" y="262" width="76" height="54">
-      <Launch target="HEALTH_HEART_RATE" />
-      <Variant mode="AMBIENT" target="alpha" value="0" />
-      <Condition>
-        <Expressions>
-          <Expression name="steps_hundreds">[STEP_COUNT] &gt;= 1000 &amp;&amp; ([STEP_COUNT] % 1000) &gt;= 100</Expression>
-          <Expression name="steps_tens">[STEP_COUNT] &gt;= 1000 &amp;&amp; ([STEP_COUNT] % 1000) &gt;= 10</Expression>
-          <Expression name="steps_ones">[STEP_COUNT] &gt;= 1000</Expression>
-        </Expressions>
-        <Compare expression="steps_hundreds">
-          <PartImage x="27" y="1" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
-            <Image resource="ic_steps" />
-          </PartImage>
-          <PartText x="0" y="25" width="76" height="29">
-            <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFFFFFF">
-                <Template>%s,%s<Parameter expression="floor([STEP_COUNT] / 1000)" /><Parameter expression="([STEP_COUNT] % 1000)" /></Template>
-              </Font>
-            </Text>
-          </PartText>
-        </Compare>
-        <Compare expression="steps_tens">
-          <PartImage x="27" y="1" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
-            <Image resource="ic_steps" />
-          </PartImage>
-          <PartText x="0" y="25" width="76" height="29">
-            <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFFFFFF">
-                <Template>%s,0%s<Parameter expression="floor([STEP_COUNT] / 1000)" /><Parameter expression="([STEP_COUNT] % 1000)" /></Template>
-              </Font>
-            </Text>
-          </PartText>
-        </Compare>
-        <Compare expression="steps_ones">
-          <PartImage x="27" y="1" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
-            <Image resource="ic_steps" />
-          </PartImage>
-          <PartText x="0" y="25" width="76" height="29">
-            <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFFFFFF">
-                <Template>%s,00%s<Parameter expression="floor([STEP_COUNT] / 1000)" /><Parameter expression="([STEP_COUNT] % 1000)" /></Template>
-              </Font>
-            </Text>
-          </PartText>
-        </Compare>
-        <Default>
-          <PartImage x="27" y="1" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
-            <Image resource="ic_steps" />
-          </PartImage>
-          <PartText x="0" y="25" width="76" height="29">
-            <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFFFFFF">
-                <Template>%s<Parameter expression="[STEP_COUNT]" /></Template>
-              </Font>
-            </Text>
-          </PartText>
-        </Default>
-      </Condition>
-    </Group>
     <Group name="rain" x="299" y="78" width="76" height="54">
       <Variant mode="AMBIENT" target="alpha" value="0" />
       <Condition>
@@ -12851,57 +12330,6 @@
         </Compare>
       </Condition>
     </Group>
-    <ComplicationSlot slotId="9" displayName="wf_readiness" x="339" y="248" width="76" height="54" supportedTypes="SHORT_TEXT RANGED_VALUE GOAL_PROGRESS" isCustomizable="TRUE">
-      <DefaultProviderPolicy primaryProvider="com.fitbit.FitbitMobile/com.google.android.wearable.fitbit.mainapp.complications.readiness.ReadinessComplicationDataSourceService" primaryProviderType="SHORT_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT" />
-      <BoundingBox x="0" y="0" width="76" height="54" />
-      <Variant mode="AMBIENT" target="alpha" value="0" />
-      <Complication type="SHORT_TEXT">
-        <PartImage x="21" y="-5" width="34" height="34" tintColor="[CONFIGURATION.accent.0]">
-          <Image resource="ic_readiness" />
-        </PartImage>
-        <PartText x="0" y="25" width="76" height="29">
-          <Text align="CENTER">
-            <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFFFFFF">
-              <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
-            </Font>
-          </Text>
-        </PartText>
-      </Complication>
-      <Complication type="RANGED_VALUE">
-        <PartImage x="21" y="-5" width="34" height="34" tintColor="[CONFIGURATION.accent.0]">
-          <Image resource="ic_readiness" />
-        </PartImage>
-        <PartText x="0" y="25" width="76" height="29">
-          <Text align="CENTER">
-            <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFFFFFF">
-              <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
-            </Font>
-          </Text>
-        </PartText>
-      </Complication>
-      <Complication type="GOAL_PROGRESS">
-        <PartImage x="21" y="-5" width="34" height="34" tintColor="[CONFIGURATION.accent.0]">
-          <Image resource="ic_readiness" />
-        </PartImage>
-        <PartText x="0" y="25" width="76" height="29">
-          <Text align="CENTER">
-            <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFFFFFF">
-              <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
-            </Font>
-          </Text>
-        </PartText>
-      </Complication>
-      <Complication type="EMPTY">
-        <PartImage x="21" y="-5" width="34" height="34" tintColor="[CONFIGURATION.accent.0]" alpha="110">
-          <Image resource="ic_readiness" />
-        </PartImage>
-        <PartText x="0" y="25" width="76" height="29">
-          <Text align="CENTER">
-            <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#66FFFFFF">--</Font>
-          </Text>
-        </PartText>
-      </Complication>
-    </ComplicationSlot>
     <ComplicationSlot slotId="3" displayName="wf_calories" x="111" y="262" width="76" height="54" supportedTypes="SHORT_TEXT RANGED_VALUE GOAL_PROGRESS" isCustomizable="TRUE">
       <DefaultProviderPolicy primaryProvider="com.fitbit.FitbitMobile/com.google.android.wearable.fitbit.mainapp.complications.offloadable.calories.OffloadableCaloriesComplicationDataSourceService" primaryProviderType="SHORT_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT" />
       <BoundingBox x="0" y="0" width="76" height="54" />
@@ -12945,6 +12373,57 @@
       <Complication type="EMPTY">
         <PartImage x="27" y="1" width="22" height="22" tintColor="[CONFIGURATION.accent.0]" alpha="110">
           <Image resource="ic_calories" />
+        </PartImage>
+        <PartText x="0" y="25" width="76" height="29">
+          <Text align="CENTER">
+            <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#66FFFFFF">--</Font>
+          </Text>
+        </PartText>
+      </Complication>
+    </ComplicationSlot>
+    <ComplicationSlot slotId="4" displayName="wf_steps" x="187" y="262" width="76" height="54" supportedTypes="SHORT_TEXT RANGED_VALUE GOAL_PROGRESS" isCustomizable="TRUE">
+      <DefaultProviderPolicy primaryProvider="com.fitbit.FitbitMobile/com.fitbit.complications.offloadable.steps.OffloadableStepsComplicationDataSourceService" primaryProviderType="GOAL_PROGRESS" defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="SHORT_TEXT" />
+      <BoundingBox x="0" y="0" width="76" height="54" />
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <Complication type="SHORT_TEXT">
+        <PartImage x="27" y="1" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
+          <Image resource="ic_steps" />
+        </PartImage>
+        <PartText x="0" y="25" width="76" height="29">
+          <Text align="CENTER">
+            <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFFFFFF">
+              <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="RANGED_VALUE">
+        <PartImage x="27" y="1" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
+          <Image resource="ic_steps" />
+        </PartImage>
+        <PartText x="0" y="25" width="76" height="29">
+          <Text align="CENTER">
+            <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFFFFFF">
+              <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="GOAL_PROGRESS">
+        <PartImage x="27" y="1" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
+          <Image resource="ic_steps" />
+        </PartImage>
+        <PartText x="0" y="25" width="76" height="29">
+          <Text align="CENTER">
+            <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFFFFFF">
+              <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+      <Complication type="EMPTY">
+        <PartImage x="27" y="1" width="22" height="22" tintColor="[CONFIGURATION.accent.0]" alpha="110">
+          <Image resource="ic_steps" />
         </PartImage>
         <PartText x="0" y="25" width="76" height="29">
           <Text align="CENTER">
@@ -13004,7 +12483,7 @@
         </PartText>
       </Complication>
     </ComplicationSlot>
-    <ComplicationSlot slotId="2" displayName="wf_air_quality" x="75" y="78" width="76" height="54" supportedTypes="SHORT_TEXT RANGED_VALUE GOAL_PROGRESS" isCustomizable="TRUE">
+    <ComplicationSlot slotId="2" displayName="wf_air_quality" x="75" y="78" width="76" height="54" supportedTypes="SHORT_TEXT RANGED_VALUE GOAL_PROGRESS" isCustomizable="FALSE">
       <DefaultProviderPolicy primaryProvider="com.google.android.apps.weather/com.google.android.wearable.weather.pixel.ui.complications.aqi.AqiComplicationService" primaryProviderType="SHORT_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT" />
       <BoundingBox x="0" y="0" width="76" height="54" />
       <Variant mode="AMBIENT" target="alpha" value="0" />
@@ -13181,47 +12660,7 @@
             <Stroke color="#38FFFFFF" thickness="1" />
           </Ellipse>
         </PartDraw>
-        <PartImage x="11" y="11" width="30" height="30">
-          <Image resource="[COMPLICATION.SMALL_IMAGE]" />
-        </PartImage>
-      </Complication>
-      <Complication type="MONOCHROMATIC_IMAGE">
-        <PartDraw x="0" y="0" width="52" height="52">
-          <Ellipse x="2" y="2" width="48" height="48">
-            <Fill color="#FF2A2A2E" />
-            <Stroke color="#38FFFFFF" thickness="1" />
-          </Ellipse>
-        </PartDraw>
         <PartImage x="13" y="13" width="26" height="26" tintColor="#FFFFFFFF">
-          <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
-        </PartImage>
-      </Complication>
-      <Complication type="EMPTY" />
-    </ComplicationSlot>
-    <Group name="key_7" x="199" y="326" width="52" height="52">
-      <Variant mode="AMBIENT" target="alpha" value="0" />
-      <PartDraw x="0" y="0" width="52" height="52">
-        <Ellipse x="2" y="2" width="48" height="48">
-          <Fill color="#FF2A2A2E" />
-          <Stroke color="#38FFFFFF" thickness="1" />
-        </Ellipse>
-      </PartDraw>
-      <PartImage x="13" y="13" width="26" height="26">
-        <Image resource="ic_gemini" />
-      </PartImage>
-    </Group>
-    <ComplicationSlot slotId="7" displayName="wf_gemini" x="199" y="326" width="52" height="52" supportedTypes="SMALL_IMAGE MONOCHROMATIC_IMAGE" isCustomizable="TRUE">
-      <DefaultProviderPolicy primaryProvider="com.google.android.wearable.assistant/com.google.android.wearable.assistant.complications.AssistantComplicationService" primaryProviderType="MONOCHROMATIC_IMAGE" defaultSystemProvider="EMPTY" defaultSystemProviderType="SMALL_IMAGE" />
-      <BoundingOval x="0" y="0" width="52" height="52" />
-      <Variant mode="AMBIENT" target="alpha" value="0" />
-      <Complication type="SMALL_IMAGE">
-        <PartDraw x="0" y="0" width="52" height="52">
-          <Ellipse x="2" y="2" width="48" height="48">
-            <Fill color="#FF2A2A2E" />
-            <Stroke color="#38FFFFFF" thickness="1" />
-          </Ellipse>
-        </PartDraw>
-        <PartImage x="11" y="11" width="30" height="30">
           <Image resource="[COMPLICATION.SMALL_IMAGE]" />
         </PartImage>
       </Complication>
@@ -13261,7 +12700,7 @@
             <Stroke color="#38FFFFFF" thickness="1" />
           </Ellipse>
         </PartDraw>
-        <PartImage x="11" y="11" width="30" height="30">
+        <PartImage x="13" y="13" width="26" height="26" tintColor="#FFFFFFFF">
           <Image resource="[COMPLICATION.SMALL_IMAGE]" />
         </PartImage>
       </Complication>
@@ -13277,6 +12716,741 @@
         </PartImage>
       </Complication>
       <Complication type="EMPTY" />
+    </ComplicationSlot>
+    <ComplicationSlot slotId="1" displayName="wf_heart_rate" x="187" y="325" width="76" height="54" supportedTypes="SHORT_TEXT RANGED_VALUE" isCustomizable="TRUE">
+      <DefaultProviderPolicy primaryProvider="com.fitbit.FitbitMobile/com.fitbit.complications.offloadable.heartrate.OffloadableHeartRateComplicationDataSourceService" primaryProviderType="SHORT_TEXT" defaultSystemProvider="HEART_RATE" defaultSystemProviderType="SHORT_TEXT" />
+      <BoundingBox x="0" y="0" width="76" height="54" />
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <Complication type="SHORT_TEXT">
+        <Group name="heart_zones" x="0" y="0" width="76" height="54">
+          <ListConfiguration id="heart_age">
+            <ListOption id="age_25">
+              <Group name="heart_age_age_25" x="0" y="0" width="450" height="450">
+                <Condition>
+                  <Expressions>
+                    <Expression name="heart_25_alert_0">[HEART_RATE] &gt;= 176</Expression>
+                    <Expression name="heart_25_alert_1">[HEART_RATE] &gt;= 143</Expression>
+                    <Expression name="heart_25_alert_2">[HEART_RATE] &gt;= 117</Expression>
+                  </Expressions>
+                  <Compare expression="heart_25_alert_0">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFF28B82">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFF28B82">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_25_alert_1">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFCAD70">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFCAD70">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_25_alert_2">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFDD663">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFDD663">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FF8AB4F8">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FF8AB4F8">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
+              </Group>
+            </ListOption>
+            <ListOption id="age_35">
+              <Group name="heart_age_age_35" x="0" y="0" width="450" height="450">
+                <Condition>
+                  <Expressions>
+                    <Expression name="heart_35_alert_0">[HEART_RATE] &gt;= 167</Expression>
+                    <Expression name="heart_35_alert_1">[HEART_RATE] &gt;= 137</Expression>
+                    <Expression name="heart_35_alert_2">[HEART_RATE] &gt;= 113</Expression>
+                  </Expressions>
+                  <Compare expression="heart_35_alert_0">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFF28B82">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFF28B82">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_35_alert_1">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFCAD70">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFCAD70">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_35_alert_2">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFDD663">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFDD663">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FF8AB4F8">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FF8AB4F8">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
+              </Group>
+            </ListOption>
+            <ListOption id="age_45">
+              <Group name="heart_age_age_45" x="0" y="0" width="450" height="450">
+                <Condition>
+                  <Expressions>
+                    <Expression name="heart_45_alert_0">[HEART_RATE] &gt;= 158</Expression>
+                    <Expression name="heart_45_alert_1">[HEART_RATE] &gt;= 131</Expression>
+                    <Expression name="heart_45_alert_2">[HEART_RATE] &gt;= 109</Expression>
+                  </Expressions>
+                  <Compare expression="heart_45_alert_0">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFF28B82">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFF28B82">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_45_alert_1">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFCAD70">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFCAD70">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_45_alert_2">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFDD663">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFDD663">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FF8AB4F8">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FF8AB4F8">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
+              </Group>
+            </ListOption>
+            <ListOption id="age_55">
+              <Group name="heart_age_age_55" x="0" y="0" width="450" height="450">
+                <Condition>
+                  <Expressions>
+                    <Expression name="heart_55_alert_0">[HEART_RATE] &gt;= 150</Expression>
+                    <Expression name="heart_55_alert_1">[HEART_RATE] &gt;= 125</Expression>
+                    <Expression name="heart_55_alert_2">[HEART_RATE] &gt;= 105</Expression>
+                  </Expressions>
+                  <Compare expression="heart_55_alert_0">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFF28B82">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFF28B82">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_55_alert_1">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFCAD70">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFCAD70">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_55_alert_2">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFDD663">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFDD663">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FF8AB4F8">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FF8AB4F8">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
+              </Group>
+            </ListOption>
+            <ListOption id="age_65">
+              <Group name="heart_age_age_65" x="0" y="0" width="450" height="450">
+                <Condition>
+                  <Expressions>
+                    <Expression name="heart_65_alert_0">[HEART_RATE] &gt;= 142</Expression>
+                    <Expression name="heart_65_alert_1">[HEART_RATE] &gt;= 119</Expression>
+                    <Expression name="heart_65_alert_2">[HEART_RATE] &gt;= 101</Expression>
+                  </Expressions>
+                  <Compare expression="heart_65_alert_0">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFF28B82">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFF28B82">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_65_alert_1">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFCAD70">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFCAD70">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_65_alert_2">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFDD663">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFDD663">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FF8AB4F8">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FF8AB4F8">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
+              </Group>
+            </ListOption>
+            <ListOption id="age_75">
+              <Group name="heart_age_age_75" x="0" y="0" width="450" height="450">
+                <Condition>
+                  <Expressions>
+                    <Expression name="heart_75_alert_0">[HEART_RATE] &gt;= 133</Expression>
+                    <Expression name="heart_75_alert_1">[HEART_RATE] &gt;= 113</Expression>
+                    <Expression name="heart_75_alert_2">[HEART_RATE] &gt;= 97</Expression>
+                  </Expressions>
+                  <Compare expression="heart_75_alert_0">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFF28B82">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFF28B82">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_75_alert_1">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFCAD70">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFCAD70">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_75_alert_2">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFDD663">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFDD663">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FF8AB4F8">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FF8AB4F8">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
+              </Group>
+            </ListOption>
+          </ListConfiguration>
+        </Group>
+      </Complication>
+      <Complication type="RANGED_VALUE">
+        <Group name="heart_zones" x="0" y="0" width="76" height="54">
+          <ListConfiguration id="heart_age">
+            <ListOption id="age_25">
+              <Group name="heart_age_age_25" x="0" y="0" width="450" height="450">
+                <Condition>
+                  <Expressions>
+                    <Expression name="heart_25_alert_0">[HEART_RATE] &gt;= 176</Expression>
+                    <Expression name="heart_25_alert_1">[HEART_RATE] &gt;= 143</Expression>
+                    <Expression name="heart_25_alert_2">[HEART_RATE] &gt;= 117</Expression>
+                  </Expressions>
+                  <Compare expression="heart_25_alert_0">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFF28B82">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFF28B82">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_25_alert_1">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFCAD70">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFCAD70">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_25_alert_2">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFDD663">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFDD663">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FF8AB4F8">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FF8AB4F8">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
+              </Group>
+            </ListOption>
+            <ListOption id="age_35">
+              <Group name="heart_age_age_35" x="0" y="0" width="450" height="450">
+                <Condition>
+                  <Expressions>
+                    <Expression name="heart_35_alert_0">[HEART_RATE] &gt;= 167</Expression>
+                    <Expression name="heart_35_alert_1">[HEART_RATE] &gt;= 137</Expression>
+                    <Expression name="heart_35_alert_2">[HEART_RATE] &gt;= 113</Expression>
+                  </Expressions>
+                  <Compare expression="heart_35_alert_0">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFF28B82">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFF28B82">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_35_alert_1">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFCAD70">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFCAD70">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_35_alert_2">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFDD663">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFDD663">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FF8AB4F8">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FF8AB4F8">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
+              </Group>
+            </ListOption>
+            <ListOption id="age_45">
+              <Group name="heart_age_age_45" x="0" y="0" width="450" height="450">
+                <Condition>
+                  <Expressions>
+                    <Expression name="heart_45_alert_0">[HEART_RATE] &gt;= 158</Expression>
+                    <Expression name="heart_45_alert_1">[HEART_RATE] &gt;= 131</Expression>
+                    <Expression name="heart_45_alert_2">[HEART_RATE] &gt;= 109</Expression>
+                  </Expressions>
+                  <Compare expression="heart_45_alert_0">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFF28B82">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFF28B82">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_45_alert_1">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFCAD70">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFCAD70">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_45_alert_2">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFDD663">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFDD663">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FF8AB4F8">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FF8AB4F8">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
+              </Group>
+            </ListOption>
+            <ListOption id="age_55">
+              <Group name="heart_age_age_55" x="0" y="0" width="450" height="450">
+                <Condition>
+                  <Expressions>
+                    <Expression name="heart_55_alert_0">[HEART_RATE] &gt;= 150</Expression>
+                    <Expression name="heart_55_alert_1">[HEART_RATE] &gt;= 125</Expression>
+                    <Expression name="heart_55_alert_2">[HEART_RATE] &gt;= 105</Expression>
+                  </Expressions>
+                  <Compare expression="heart_55_alert_0">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFF28B82">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFF28B82">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_55_alert_1">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFCAD70">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFCAD70">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_55_alert_2">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFDD663">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFDD663">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FF8AB4F8">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FF8AB4F8">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
+              </Group>
+            </ListOption>
+            <ListOption id="age_65">
+              <Group name="heart_age_age_65" x="0" y="0" width="450" height="450">
+                <Condition>
+                  <Expressions>
+                    <Expression name="heart_65_alert_0">[HEART_RATE] &gt;= 142</Expression>
+                    <Expression name="heart_65_alert_1">[HEART_RATE] &gt;= 119</Expression>
+                    <Expression name="heart_65_alert_2">[HEART_RATE] &gt;= 101</Expression>
+                  </Expressions>
+                  <Compare expression="heart_65_alert_0">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFF28B82">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFF28B82">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_65_alert_1">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFCAD70">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFCAD70">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_65_alert_2">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFDD663">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFDD663">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FF8AB4F8">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FF8AB4F8">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
+              </Group>
+            </ListOption>
+            <ListOption id="age_75">
+              <Group name="heart_age_age_75" x="0" y="0" width="450" height="450">
+                <Condition>
+                  <Expressions>
+                    <Expression name="heart_75_alert_0">[HEART_RATE] &gt;= 133</Expression>
+                    <Expression name="heart_75_alert_1">[HEART_RATE] &gt;= 113</Expression>
+                    <Expression name="heart_75_alert_2">[HEART_RATE] &gt;= 97</Expression>
+                  </Expressions>
+                  <Compare expression="heart_75_alert_0">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFF28B82">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFF28B82">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_75_alert_1">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFCAD70">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFCAD70">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Compare expression="heart_75_alert_2">
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFDD663">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFDD663">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartImage x="27" y="1" width="22" height="22" tintColor="#FF8AB4F8">
+                      <Image resource="ic_heart" />
+                    </PartImage>
+                    <PartText x="0" y="25" width="76" height="29">
+                      <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FF8AB4F8">
+                          <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
+              </Group>
+            </ListOption>
+          </ListConfiguration>
+        </Group>
+      </Complication>
+      <Complication type="EMPTY">
+        <PartImage x="27" y="1" width="22" height="22" tintColor="[CONFIGURATION.accent.0]" alpha="110">
+          <Image resource="ic_heart" />
+        </PartImage>
+        <PartText x="0" y="25" width="76" height="29">
+          <Text align="CENTER">
+            <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#66FFFFFF">--</Font>
+          </Text>
+        </PartText>
+      </Complication>
     </ComplicationSlot>
     <Group name="battery" x="0" y="0" width="450" height="450">
       <Variant mode="AMBIENT" target="alpha" value="0" />

@@ -160,9 +160,8 @@ SECONDS_STYLES = [
     ("none", "Off"),
 ]
 STAT_W, STAT_H = 76, 54
-# Five stats under the time: heart rate, calories, steps, distance, Readiness; the outer two are
-# raised to follow the curve of the face.
-ROW_Y, ROW_DX, ROW_LIFT = 262, 76, 14
+# Three stats under the time: calories, steps, distance.
+ROW_Y, ROW_DX = 262, 76
 KEY_Y, KEY_D, KEY_DX = 326, 52, 78
 KEY_FILL = "#FF2A2A2E"
 # Battery bar with the percentage under it.
@@ -177,21 +176,21 @@ ICONS = {
 # (the widest dates reach about 72 px from the center).
 WX_STAT_Y, WX_STAT_DX = 78, 112
 ICON_PX = 96
-# Stat icons drawn larger than 22 px: the warrior figure is wide and low, so it needs a wider box.
-ICON_SIZES = {"ic_readiness": 34}
 
 # Default data sources found on a Pixel Watch 5; the system source is the fallback when they are missing.
 FITBIT = "com.fitbit.FitbitMobile/"
 FITBIT_MAIN = FITBIT + "com.google.android.wearable.fitbit.mainapp.complications.offloadable."
-# Heart rate comes from the watch itself (no slot), since a face may have at most eight data slots.
+FITBIT_OFFLOADABLE = FITBIT + "com.fitbit.complications.offloadable."
 STATS = [
-    (9, "Readiness", C + 2 * ROW_DX, ROW_Y - ROW_LIFT, "ic_readiness",
-     FITBIT_MAIN.replace("offloadable.", "") + "readiness.ReadinessComplicationDataSourceService", "EMPTY"),
     (3, "Calories", C - ROW_DX, ROW_Y, "ic_calories",
      FITBIT_MAIN + "calories.OffloadableCaloriesComplicationDataSourceService", "EMPTY"),
+    (4, "Steps", C, ROW_Y, "ic_steps",
+     FITBIT_OFFLOADABLE + "steps.OffloadableStepsComplicationDataSourceService", "STEP_COUNT"),
     (5, "Distance", C + ROW_DX, ROW_Y, "ic_distance",
      FITBIT_MAIN + "distance.OffloadableDistanceComplicationDataSourceService", "EMPTY"),
 ]
+# Fitbit's steps source sends a goal progress, not short text.
+PRIMARY_TYPES = {4: "GOAL_PROGRESS"}
 # Chance of rain and the weather come from the watch, so this hidden slot only gives them a tap that
 # opens Google Weather's rain forecast; it covers both and stops where the date's tap area starts.
 RAIN_TAP = (10, "Chance of rain",
@@ -214,12 +213,11 @@ HEART_ZONES = ((0.85, "#FFF28B82"), (0.60, "#FFFCAD70"), (0.40, "#FFFDD663"))
 RESTING_HR = 65
 AGES = [(f"age_{a}", f"{a - 4} to {a + 5}", a) for a in (25, 35, 45, 55, 65, 75)]
 DEFAULT_AGE = "age_45"
+HEART = (1, "Heart rate", FITBIT_OFFLOADABLE + "heartrate.OffloadableHeartRateComplicationDataSourceService")
 # The flashlight app has no data source, so its slot starts empty and is set to an app shortcut once.
+# Heart rate takes the middle button.
 SHORTCUTS = [
     (6, "Flashlight", C - KEY_DX, "ic_flashlight", None),
-    (7, "Gemini", C, "ic_gemini",
-     "com.google.android.wearable.assistant/com.google.android.wearable.assistant.complications."
-     "AssistantComplicationService"),
     (8, "Home", C + KEY_DX, "ic_home",
      "com.google.android.apps.chromecast.app/com.google.android.apps.chromecast.wear.complications."
      "GhaWearComplicationProviderService"),
@@ -621,7 +619,7 @@ def stat_parts(icon, value_expr, dx=0, alerts=(), name="stat", dy=0, base=None):
     def reading(tint, color, body=None):
         body = body if body is not None else template(value_expr[0], *value_expr[1:])
         dim = 110 if body == "--" else None
-        icon_px = ICON_SIZES.get(icon, 22)
+        icon_px = 22
         return (image(dx + (STAT_W - icon_px) / 2, dy + 12 - icon_px / 2, icon_px, icon_px, icon, tint, dim)
                 + text(dx, dy + 25, STAT_W, STAT_H - 25, font(18, color, "MEDIUM", body)))
 
@@ -632,7 +630,7 @@ def stat_parts(icon, value_expr, dx=0, alerts=(), name="stat", dy=0, base=None):
     return shown, reading(ACCENT, "#66FFFFFF", "--")
 
 
-def stat_slot(slot_id, label, xc, y, icon, primary, fallback, area=None):
+def stat_slot(slot_id, label, xc, y, icon, primary, fallback, area=None, customizable=True):
     """A data slot drawn at (xc, y); area (x, y, width, height) widens its tap area."""
     x = round(xc - STAT_W / 2)
     box_x, box_y, box_w, h_box = area if area else (x, y, STAT_W, STAT_H)
@@ -644,24 +642,40 @@ def stat_slot(slot_id, label, xc, y, icon, primary, fallback, area=None):
     body = "".join(f'<Complication type="{t}">{shown}</Complication>' for t in types)
     body += f'<Complication type="EMPTY">{missing}</Complication>'
     return (f'<ComplicationSlot slotId="{slot_id}" displayName="{res_string(label)}" x="{box_x}" y="{y}" '
-            f'width="{box_w}" height="{h}" supportedTypes="{" ".join(types)}" isCustomizable="TRUE">'
-            + policy(primary, "SHORT_TEXT", fallback, "SHORT_TEXT")
+            f'width="{box_w}" height="{h}" supportedTypes="{" ".join(types)}" '
+            f'isCustomizable="{"TRUE" if customizable else "FALSE"}">'
+            + policy(primary, PRIMARY_TYPES.get(slot_id, "SHORT_TEXT"), fallback, "SHORT_TEXT")
             + f'<BoundingBox x="0" y="0" width="{box_w}" height="{h}"/>{AMBIENT_HIDE}{body}</ComplicationSlot>')
 
 
-def heart_rate():
-    """The watch's own heart rate in its zone color, which needs no data slot; tapping it opens the
-    heart rate app."""
+def key_disc(fill=KEY_FILL):
+    return (f'<PartDraw x="0" y="0" width="{KEY_D}" height="{KEY_D}"><Ellipse x="2" y="2" width="{KEY_D - 4}" '
+            f'height="{KEY_D - 4}"><Fill color="{fill}"/><Stroke color="#38FFFFFF" thickness="1"/>'
+            f"</Ellipse></PartDraw>")
+
+
+def heart_button():
+    """Heart rate between the buttons, drawn like a stat in its zone color. Data source text does not
+    compare as a number, so the zone follows the watch's own heart rate reading."""
+    slot_id, label, primary = HEART
+    x, y = round(C - STAT_W / 2), KEY_Y - 1
+
     def zones(age):
         reserve = 220 - age - RESTING_HR
         alerts = [("[HEART_RATE]", round(RESTING_HR + share * reserve), color) for share, color in HEART_ZONES]
-        shown, missing = stat_parts("ic_heart", ("%s", "[HEART_RATE]"), alerts=alerts, name=f"heart_{age}",
-                                    base=HEART_LIGHT)
-        return condition([(f"heart_ready_{age}", "[HEART_RATE] > 0", shown)], missing)
+        return stat_parts("ic_heart", ("%s", "[COMPLICATION.TEXT]"), alerts=alerts, name=f"heart_{age}",
+                          base=HEART_LIGHT)[0]
 
-    body = options("heart_age", [(aid, zones(age)) for aid, _, age in AGES])
-    return group("heart", '<Launch target="HEALTH_HEART_RATE"/>' + AMBIENT_HIDE + body,
-                 round(C - 2 * ROW_DX - STAT_W / 2), ROW_Y - ROW_LIFT, STAT_W, STAT_H)
+    shown = group("heart_zones", options("heart_age", [(aid, zones(age)) for aid, _, age in AGES]),
+                  0, 0, STAT_W, STAT_H)
+    missing = stat_parts("ic_heart", ("%s", "--"))[1]
+    types = ("SHORT_TEXT", "RANGED_VALUE")
+    body = "".join(f'<Complication type="{t}">{shown}</Complication>' for t in types)
+    body += f'<Complication type="EMPTY">{missing}</Complication>'
+    return (f'<ComplicationSlot slotId="{slot_id}" displayName="{res_string(label)}" x="{x}" y="{y}" '
+            f'width="{STAT_W}" height="{STAT_H}" supportedTypes="{" ".join(types)}" isCustomizable="TRUE">'
+            + policy(primary, "SHORT_TEXT", "HEART_RATE", "SHORT_TEXT")
+            + f'<BoundingBox x="0" y="0" width="{STAT_W}" height="{STAT_H}"/>{AMBIENT_HIDE}{body}</ComplicationSlot>')
 
 
 def rain_chance():
@@ -682,38 +696,18 @@ def rain_tap():
             + f'<BoundingBox x="0" y="0" width="{w}" height="{h}"/>{body}</ComplicationSlot>')
 
 
-def steps():
-    """The watch's own step count with thousands separators, which needs no data slot; tapping it
-    opens Fitbit Today, as the heart rate action does."""
-    n, k = "[STEP_COUNT]", "floor([STEP_COUNT] / 1000)"
-    rest = "([STEP_COUNT] % 1000)"
-    cases = [("steps_hundreds", f"{n} >= 1000 && {rest} >= 100", ("%s,%s", k, rest)),
-             ("steps_tens", f"{n} >= 1000 && {rest} >= 10", ("%s,0%s", k, rest)),
-             ("steps_ones", f"{n} >= 1000", ("%s,00%s", k, rest))]
-    body = condition([(name, expr, stat_parts("ic_steps", value, name=name)[0]) for name, expr, value in cases],
-                     stat_parts("ic_steps", ("%s", n), name="steps_small")[0])
-    return group("steps", '<Launch target="HEALTH_HEART_RATE"/>' + AMBIENT_HIDE + body,
-                 round(C - STAT_W / 2), ROW_Y, STAT_W, STAT_H)
-
-
 def shortcut_slot(slot_id, label, xc, icon, primary):
     x = round(xc - KEY_D / 2)
     icon_px = 26
     pad = (KEY_D - icon_px) / 2
-    def disc(fill):
-        return (f'<PartDraw x="0" y="0" width="{KEY_D}" height="{KEY_D}"><Ellipse x="2" y="2" width="{KEY_D - 4}" '
-                f'height="{KEY_D - 4}"><Fill color="{fill}"/><Stroke color="#38FFFFFF" thickness="1"/>'
-                f"</Ellipse></PartDraw>")
 
     # The watch draws nothing for an unset slot, so the default button is a fixed layer under the tap
-    # area; an app picked in the editor draws an opaque disc and its own icon over it.
-    cover = disc(KEY_FILL)
+    # area; an app picked in the editor draws an opaque disc and its icon, tinted white, over it.
+    cover = key_disc()
     button = group(f"key_{slot_id}", AMBIENT_HIDE + cover + image(pad, pad, icon_px, icon_px, icon),
                    x, KEY_Y, KEY_D, KEY_D)
-    app_px = 30
-    app_pad = (KEY_D - app_px) / 2
     body = (f'<Complication type="SMALL_IMAGE">{cover}'
-            f'{image(app_pad, app_pad, app_px, app_px, "[COMPLICATION.SMALL_IMAGE]")}</Complication>'
+            f'{image(pad, pad, icon_px, icon_px, "[COMPLICATION.SMALL_IMAGE]", "#FFFFFFFF")}</Complication>'
             f'<Complication type="MONOCHROMATIC_IMAGE">{cover}'
             f'{image(pad, pad, icon_px, icon_px, "[COMPLICATION.MONOCHROMATIC_IMAGE]", "#FFFFFFFF")}</Complication>'
             '<Complication type="EMPTY"/>')
@@ -783,10 +777,11 @@ def user_configurations():
 
 def watchface_xml():
     scene = (background() + seconds_ring() + weather() + time_and_date(EFFECTS)
-             + heart_rate() + steps() + rain_chance()
-             + "".join(stat_slot(*s) for s in STATS + WEATHER_STATS)
+             + rain_chance()
+             + "".join(stat_slot(*s) for s in STATS)
+             + "".join(stat_slot(*s, customizable=False) for s in WEATHER_STATS)
              + rain_tap()
-             + "".join(shortcut_slot(*s) for s in SHORTCUTS)
+             + "".join(shortcut_slot(*s) for s in SHORTCUTS) + heart_button()
              + battery())
     return ('<?xml version="1.0" encoding="utf-8"?>\n'
             f'<WatchFace width="{SIZE}" height="{SIZE}" clipShape="CIRCLE">'
@@ -878,50 +873,6 @@ def sparkle(px=ICON_PX, k=3.4, r=0.46):
         pts.append((big / 2 + big * r * math.copysign(abs(cx) ** k, cx),
                     big / 2 + big * r * math.copysign(abs(sy) ** k, sy)))
     ImageDraw.Draw(img).polygon(pts, fill=255)
-    return img.resize((px, px), Image.LANCZOS)
-
-
-# Outline of a figure in a warrior yoga pose as cubic Bezier segments (start, control, control, end):
-# arms sweep out to points, the front knee is bent over a small foot, the back leg tapers to a point.
-WARRIOR_PATH = [
-    ((248, 337), (330, 375), (450, 385), (530, 385)),
-    ((530, 385), (620, 385), (740, 375), (810, 337)),
-    ((810, 337), (730, 400), (610, 410), (590, 445)),
-    ((590, 445), (580, 470), (580, 500), (582, 515)),
-    ((582, 515), (600, 515), (625, 510), (640, 512)),
-    ((640, 512), (655, 514), (657, 530), (655, 550)),
-    ((655, 550), (652, 580), (645, 615), (648, 640)),
-    ((648, 640), (650, 655), (655, 665), (665, 668)),
-    ((665, 668), (645, 670), (628, 665), (625, 655)),
-    ((625, 655), (612, 630), (612, 600), (608, 585)),
-    ((608, 585), (604, 578), (598, 576), (590, 577)),
-    ((590, 577), (500, 590), (300, 640), (168, 692)),
-    ((168, 692), (330, 620), (450, 570), (470, 520)),
-    ((470, 520), (480, 495), (480, 465), (468, 450)),
-    ((468, 450), (420, 410), (320, 390), (248, 337)),
-]
-WARRIOR_HEAD = ((530, 330), 45)
-
-
-def warrior(px=ICON_PX, pad=0.01):
-    """The warrior silhouette, scaled to fit px square and drawn large for smooth edges."""
-    big = px * 4
-    pts = []
-    for p0, p1, p2, p3 in WARRIOR_PATH:
-        for n in range(24):
-            t = n / 24
-            pts.append(tuple((1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d
-                             for a, b, c, d in zip(p0, p1, p2, p3)))
-    (hx, hy), hr = WARRIOR_HEAD
-    x0, x1 = min(x for x, _ in pts), max(x for x, _ in pts)
-    y0, y1 = min(min(y for _, y in pts), hy - hr), max(y for _, y in pts)
-    scale = big * (1 - 2 * pad) / max(x1 - x0, y1 - y0)
-    ox, oy = (big - (x1 - x0) * scale) / 2 - x0 * scale, (big - (y1 - y0) * scale) / 2 - y0 * scale
-    img = Image.new("L", (big, big), 0)
-    draw = ImageDraw.Draw(img)
-    draw.polygon([(x * scale + ox, y * scale + oy) for x, y in pts], fill=255)
-    draw.ellipse(((hx - hr) * scale + ox, (hy - hr) * scale + oy, (hx + hr) * scale + ox, (hy + hr) * scale + oy),
-                 fill=255)
     return img.resize((px, px), Image.LANCZOS)
 
 
@@ -1063,8 +1014,6 @@ def write_art(font_paths):
     os.makedirs(DRAWABLE)
     fnt = icon_font()
     icons = {name: glyph(fnt, cp) for name, cp in ICONS.items()}
-    icons["ic_gemini"] = sparkle()
-    icons["ic_readiness"] = warrior()
     for name, mask in icons.items():
         colored(mask, (255, 255, 255)).save(DRAWABLE + name + ".png", optimize=True)
     art = weather_images()
@@ -1302,16 +1251,10 @@ def preview(icons, art, font_paths, ambient, scale=2):
         label(C, WEATHER_Y, 30, 28, "57°F", (255, 255, 255), 500, "lm")
         label(C + 2, WEATHER_Y + 30, 16, 14, "14°C", (153, 153, 153), 500, "lm")
 
-        values = {1: "68", 2: "42", 3: "1,284", 4: "8,432", 5: "5.2 km", 9: "24", 10: "8 mph"}
+        values = {2: "42", 3: "1,284", 4: "8,432", 5: "5.2 km"}
         for slot, _, xc, y, name, _, _ in STATS:
-            size = ICON_SIZES.get(name, 22)
-            icon(name, xc - size / 2, y + 12 - size / 2, size, accent)
+            icon(name, xc - 11, y + 1, 22, accent)
             label(xc, y + 25, STAT_H - 25, 18, values[slot], (255, 255, 255))
-        heart_x, heart_y, light = C - 2 * ROW_DX, ROW_Y - ROW_LIFT, hex_rgb8(HEART_LIGHT)[:3]
-        icon("ic_heart", heart_x - 11, heart_y + 1, 22, light)
-        label(heart_x, heart_y + 25, STAT_H - 25, 18, "68", light)
-        icon("ic_steps", C - 11, ROW_Y + 1, 22, accent)
-        label(C, ROW_Y + 25, STAT_H - 25, 18, "8,432", (255, 255, 255))
         sides = [(name, xc, values[slot]) for slot, _, xc, _, name, _, _ in WEATHER_STATS]
         for name, xc, msg in sides + [("ic_rain", C + WX_STAT_DX, "20%")]:
             icon(name, xc - 11, WX_STAT_Y + 1, 22, accent)
@@ -1323,6 +1266,9 @@ def preview(icons, art, font_paths, ambient, scale=2):
                                          fill=hex_rgb8(KEY_FILL), outline=(255, 255, 255, 56), width=S(1))
             canvas.alpha_composite(disc)
             icon(name, xc - 13, KEY_Y + 13, 26, (255, 255, 255))
+        light = hex_rgb8(HEART_LIGHT)[:3]
+        icon("ic_heart", C - 11, KEY_Y, 22, light)
+        label(C, KEY_Y + 24, STAT_H - 25, 18, "68", light)
         level = 72
         label(C, BATTERY_Y, 22, 15, f"{level}%", (204, 204, 204))
         x0 = C - BAR_W / 2
