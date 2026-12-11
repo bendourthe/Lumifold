@@ -8,6 +8,7 @@
       <ListOption id="glow" displayName="wf_soft_glow" icon="pattern_glow" />
       <ListOption id="comets" displayName="wf_comets" icon="pattern_comets" />
       <ListOption id="ripples" displayName="wf_ripples" icon="pattern_ripples" />
+      <ListOption id="still" displayName="wf_still" icon="pattern_still" />
     </ListConfiguration>
     <ListConfiguration id="palette" displayName="wf_colors" defaultValue="northern">
       <ListOption id="northern" displayName="wf_northern" icon="swatch_northern" />
@@ -3010,6 +3011,366 @@
                       <Transform target="height" value="20 + 450 * fract(([SECONDS_IN_DAY] + [MILLISECOND] / 1000.0) * 0.03846 + 0.9)" />
                       <Stroke color="#BF52525B" thickness="1.5" />
                     </Arc>
+                  </PartDraw>
+                </Group>
+              </ListOption>
+            </ListConfiguration>
+          </Group>
+        </ListOption>
+        <ListOption id="still">
+          <Group name="pattern_still" x="0" y="0" width="450" height="450">
+            <ListConfiguration id="palette">
+              <ListOption id="northern">
+                <Group name="palette_northern" x="0" y="0" width="450" height="450">
+                  <PartDraw x="95" y="95" width="260" height="260">
+                    <Transform target="x" value="152.0883" />
+                    <Transform target="y" value="192.27314" />
+                    <Transform target="scaleX" value="1.10427" />
+                    <Transform target="scaleY" value="0.88885" />
+                    <Ellipse x="0" y="0" width="260" height="260">
+                      <Fill color="#FF14B8A6">
+                        <RadialGradient centerX="130" centerY="130" radius="130" colors="#9E14B8A6 #7014B8A6 #2914B8A6 #0014B8A6" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="115" y="115" width="220" height="220">
+                    <Transform target="x" value="194.65948" />
+                    <Transform target="y" value="138.67265" />
+                    <Transform target="scaleX" value="0.93788" />
+                    <Transform target="scaleY" value="0.96982" />
+                    <Ellipse x="0" y="0" width="220" height="220">
+                      <Fill color="#FF10B981">
+                        <RadialGradient centerX="110" centerY="110" radius="110" colors="#9E10B981 #7010B981 #2910B981 #0010B981" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="75" y="75" width="300" height="300">
+                    <Transform target="x" value="13.84854" />
+                    <Transform target="y" value="190.533" />
+                    <Transform target="scaleX" value="0.86249" />
+                    <Transform target="scaleY" value="1.06498" />
+                    <Ellipse x="0" y="0" width="300" height="300">
+                      <Fill color="#FF22D3EE">
+                        <RadialGradient centerX="150" centerY="150" radius="150" colors="#9E22D3EE #7022D3EE #2922D3EE #0022D3EE" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="125" y="125" width="200" height="200">
+                    <Transform target="x" value="137.78096" />
+                    <Transform target="y" value="138.63569" />
+                    <Transform target="scaleX" value="0.98856" />
+                    <Transform target="scaleY" value="1.12959" />
+                    <Ellipse x="0" y="0" width="200" height="200">
+                      <Fill color="#FF2DD4BF">
+                        <RadialGradient centerX="100" centerY="100" radius="100" colors="#9E2DD4BF #702DD4BF #292DD4BF #002DD4BF" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="105" y="105" width="240" height="240">
+                    <Transform target="x" value="62.89719" />
+                    <Transform target="y" value="131.32285" />
+                    <Transform target="scaleX" value="1.13139" />
+                    <Transform target="scaleY" value="1.13324" />
+                    <Ellipse x="0" y="0" width="240" height="240">
+                      <Fill color="#FF6366F1">
+                        <RadialGradient centerX="120" centerY="120" radius="120" colors="#9E6366F1 #706366F1 #296366F1 #006366F1" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                </Group>
+              </ListOption>
+              <ListOption id="midnight">
+                <Group name="palette_midnight" x="0" y="0" width="450" height="450">
+                  <PartDraw x="95" y="95" width="260" height="260">
+                    <Transform target="x" value="152.0883" />
+                    <Transform target="y" value="192.27314" />
+                    <Transform target="scaleX" value="1.10427" />
+                    <Transform target="scaleY" value="0.88885" />
+                    <Ellipse x="0" y="0" width="260" height="260">
+                      <Fill color="#FF2563EB">
+                        <RadialGradient centerX="130" centerY="130" radius="130" colors="#9E2563EB #702563EB #292563EB #002563EB" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="115" y="115" width="220" height="220">
+                    <Transform target="x" value="194.65948" />
+                    <Transform target="y" value="138.67265" />
+                    <Transform target="scaleX" value="0.93788" />
+                    <Transform target="scaleY" value="0.96982" />
+                    <Ellipse x="0" y="0" width="220" height="220">
+                      <Fill color="#FF4F46E5">
+                        <RadialGradient centerX="110" centerY="110" radius="110" colors="#9E4F46E5 #704F46E5 #294F46E5 #004F46E5" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="75" y="75" width="300" height="300">
+                    <Transform target="x" value="13.84854" />
+                    <Transform target="y" value="190.533" />
+                    <Transform target="scaleX" value="0.86249" />
+                    <Transform target="scaleY" value="1.06498" />
+                    <Ellipse x="0" y="0" width="300" height="300">
+                      <Fill color="#FF1E40AF">
+                        <RadialGradient centerX="150" centerY="150" radius="150" colors="#9E1E40AF #701E40AF #291E40AF #001E40AF" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="125" y="125" width="200" height="200">
+                    <Transform target="x" value="137.78096" />
+                    <Transform target="y" value="138.63569" />
+                    <Transform target="scaleX" value="0.98856" />
+                    <Transform target="scaleY" value="1.12959" />
+                    <Ellipse x="0" y="0" width="200" height="200">
+                      <Fill color="#FF3B82F6">
+                        <RadialGradient centerX="100" centerY="100" radius="100" colors="#9E3B82F6 #703B82F6 #293B82F6 #003B82F6" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="105" y="105" width="240" height="240">
+                    <Transform target="x" value="62.89719" />
+                    <Transform target="y" value="131.32285" />
+                    <Transform target="scaleX" value="1.13139" />
+                    <Transform target="scaleY" value="1.13324" />
+                    <Ellipse x="0" y="0" width="240" height="240">
+                      <Fill color="#FF312E81">
+                        <RadialGradient centerX="120" centerY="120" radius="120" colors="#9E312E81 #70312E81 #29312E81 #00312E81" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                </Group>
+              </ListOption>
+              <ListOption id="lagoon">
+                <Group name="palette_lagoon" x="0" y="0" width="450" height="450">
+                  <PartDraw x="95" y="95" width="260" height="260">
+                    <Transform target="x" value="152.0883" />
+                    <Transform target="y" value="192.27314" />
+                    <Transform target="scaleX" value="1.10427" />
+                    <Transform target="scaleY" value="0.88885" />
+                    <Ellipse x="0" y="0" width="260" height="260">
+                      <Fill color="#FF0891B2">
+                        <RadialGradient centerX="130" centerY="130" radius="130" colors="#9E0891B2 #700891B2 #290891B2 #000891B2" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="115" y="115" width="220" height="220">
+                    <Transform target="x" value="194.65948" />
+                    <Transform target="y" value="138.67265" />
+                    <Transform target="scaleX" value="0.93788" />
+                    <Transform target="scaleY" value="0.96982" />
+                    <Ellipse x="0" y="0" width="220" height="220">
+                      <Fill color="#FF0077B6">
+                        <RadialGradient centerX="110" centerY="110" radius="110" colors="#9E0077B6 #700077B6 #290077B6 #000077B6" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="75" y="75" width="300" height="300">
+                    <Transform target="x" value="13.84854" />
+                    <Transform target="y" value="190.533" />
+                    <Transform target="scaleX" value="0.86249" />
+                    <Transform target="scaleY" value="1.06498" />
+                    <Ellipse x="0" y="0" width="300" height="300">
+                      <Fill color="#FF22D3EE">
+                        <RadialGradient centerX="150" centerY="150" radius="150" colors="#9E22D3EE #7022D3EE #2922D3EE #0022D3EE" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="125" y="125" width="200" height="200">
+                    <Transform target="x" value="137.78096" />
+                    <Transform target="y" value="138.63569" />
+                    <Transform target="scaleX" value="0.98856" />
+                    <Transform target="scaleY" value="1.12959" />
+                    <Ellipse x="0" y="0" width="200" height="200">
+                      <Fill color="#FF0E7490">
+                        <RadialGradient centerX="100" centerY="100" radius="100" colors="#9E0E7490 #700E7490 #290E7490 #000E7490" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="105" y="105" width="240" height="240">
+                    <Transform target="x" value="62.89719" />
+                    <Transform target="y" value="131.32285" />
+                    <Transform target="scaleX" value="1.13139" />
+                    <Transform target="scaleY" value="1.13324" />
+                    <Ellipse x="0" y="0" width="240" height="240">
+                      <Fill color="#FF48CAE4">
+                        <RadialGradient centerX="120" centerY="120" radius="120" colors="#9E48CAE4 #7048CAE4 #2948CAE4 #0048CAE4" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                </Group>
+              </ListOption>
+              <ListOption id="dusk">
+                <Group name="palette_dusk" x="0" y="0" width="450" height="450">
+                  <PartDraw x="95" y="95" width="260" height="260">
+                    <Transform target="x" value="152.0883" />
+                    <Transform target="y" value="192.27314" />
+                    <Transform target="scaleX" value="1.10427" />
+                    <Transform target="scaleY" value="0.88885" />
+                    <Ellipse x="0" y="0" width="260" height="260">
+                      <Fill color="#FFF97316">
+                        <RadialGradient centerX="130" centerY="130" radius="130" colors="#9EF97316 #70F97316 #29F97316 #00F97316" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="115" y="115" width="220" height="220">
+                    <Transform target="x" value="194.65948" />
+                    <Transform target="y" value="138.67265" />
+                    <Transform target="scaleX" value="0.93788" />
+                    <Transform target="scaleY" value="0.96982" />
+                    <Ellipse x="0" y="0" width="220" height="220">
+                      <Fill color="#FF7C3AED">
+                        <RadialGradient centerX="110" centerY="110" radius="110" colors="#9E7C3AED #707C3AED #297C3AED #007C3AED" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="75" y="75" width="300" height="300">
+                    <Transform target="x" value="13.84854" />
+                    <Transform target="y" value="190.533" />
+                    <Transform target="scaleX" value="0.86249" />
+                    <Transform target="scaleY" value="1.06498" />
+                    <Ellipse x="0" y="0" width="300" height="300">
+                      <Fill color="#FFDB2777">
+                        <RadialGradient centerX="150" centerY="150" radius="150" colors="#9EDB2777 #70DB2777 #29DB2777 #00DB2777" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="125" y="125" width="200" height="200">
+                    <Transform target="x" value="137.78096" />
+                    <Transform target="y" value="138.63569" />
+                    <Transform target="scaleX" value="0.98856" />
+                    <Transform target="scaleY" value="1.12959" />
+                    <Ellipse x="0" y="0" width="200" height="200">
+                      <Fill color="#FF0EA5E9">
+                        <RadialGradient centerX="100" centerY="100" radius="100" colors="#9E0EA5E9 #700EA5E9 #290EA5E9 #000EA5E9" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="105" y="105" width="240" height="240">
+                    <Transform target="x" value="62.89719" />
+                    <Transform target="y" value="131.32285" />
+                    <Transform target="scaleX" value="1.13139" />
+                    <Transform target="scaleY" value="1.13324" />
+                    <Ellipse x="0" y="0" width="240" height="240">
+                      <Fill color="#FFC2410C">
+                        <RadialGradient centerX="120" centerY="120" radius="120" colors="#9EC2410C #70C2410C #29C2410C #00C2410C" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                </Group>
+              </ListOption>
+              <ListOption id="orchid">
+                <Group name="palette_orchid" x="0" y="0" width="450" height="450">
+                  <PartDraw x="95" y="95" width="260" height="260">
+                    <Transform target="x" value="152.0883" />
+                    <Transform target="y" value="192.27314" />
+                    <Transform target="scaleX" value="1.10427" />
+                    <Transform target="scaleY" value="0.88885" />
+                    <Ellipse x="0" y="0" width="260" height="260">
+                      <Fill color="#FFC026D3">
+                        <RadialGradient centerX="130" centerY="130" radius="130" colors="#9EC026D3 #70C026D3 #29C026D3 #00C026D3" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="115" y="115" width="220" height="220">
+                    <Transform target="x" value="194.65948" />
+                    <Transform target="y" value="138.67265" />
+                    <Transform target="scaleX" value="0.93788" />
+                    <Transform target="scaleY" value="0.96982" />
+                    <Ellipse x="0" y="0" width="220" height="220">
+                      <Fill color="#FFA855F7">
+                        <RadialGradient centerX="110" centerY="110" radius="110" colors="#9EA855F7 #70A855F7 #29A855F7 #00A855F7" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="75" y="75" width="300" height="300">
+                    <Transform target="x" value="13.84854" />
+                    <Transform target="y" value="190.533" />
+                    <Transform target="scaleX" value="0.86249" />
+                    <Transform target="scaleY" value="1.06498" />
+                    <Ellipse x="0" y="0" width="300" height="300">
+                      <Fill color="#FF7E22CE">
+                        <RadialGradient centerX="150" centerY="150" radius="150" colors="#9E7E22CE #707E22CE #297E22CE #007E22CE" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="125" y="125" width="200" height="200">
+                    <Transform target="x" value="137.78096" />
+                    <Transform target="y" value="138.63569" />
+                    <Transform target="scaleX" value="0.98856" />
+                    <Transform target="scaleY" value="1.12959" />
+                    <Ellipse x="0" y="0" width="200" height="200">
+                      <Fill color="#FFFB7185">
+                        <RadialGradient centerX="100" centerY="100" radius="100" colors="#9EFB7185 #70FB7185 #29FB7185 #00FB7185" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="105" y="105" width="240" height="240">
+                    <Transform target="x" value="62.89719" />
+                    <Transform target="y" value="131.32285" />
+                    <Transform target="scaleX" value="1.13139" />
+                    <Transform target="scaleY" value="1.13324" />
+                    <Ellipse x="0" y="0" width="240" height="240">
+                      <Fill color="#FFDB2777">
+                        <RadialGradient centerX="120" centerY="120" radius="120" colors="#9EDB2777 #70DB2777 #29DB2777 #00DB2777" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                </Group>
+              </ListOption>
+              <ListOption id="graphite">
+                <Group name="palette_graphite" x="0" y="0" width="450" height="450">
+                  <PartDraw x="95" y="95" width="260" height="260">
+                    <Transform target="x" value="152.0883" />
+                    <Transform target="y" value="192.27314" />
+                    <Transform target="scaleX" value="1.10427" />
+                    <Transform target="scaleY" value="0.88885" />
+                    <Ellipse x="0" y="0" width="260" height="260">
+                      <Fill color="#FF6B7280">
+                        <RadialGradient centerX="130" centerY="130" radius="130" colors="#9E6B7280 #706B7280 #296B7280 #006B7280" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="115" y="115" width="220" height="220">
+                    <Transform target="x" value="194.65948" />
+                    <Transform target="y" value="138.67265" />
+                    <Transform target="scaleX" value="0.93788" />
+                    <Transform target="scaleY" value="0.96982" />
+                    <Ellipse x="0" y="0" width="220" height="220">
+                      <Fill color="#FF4B5563">
+                        <RadialGradient centerX="110" centerY="110" radius="110" colors="#9E4B5563 #704B5563 #294B5563 #004B5563" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="75" y="75" width="300" height="300">
+                    <Transform target="x" value="13.84854" />
+                    <Transform target="y" value="190.533" />
+                    <Transform target="scaleX" value="0.86249" />
+                    <Transform target="scaleY" value="1.06498" />
+                    <Ellipse x="0" y="0" width="300" height="300">
+                      <Fill color="#FF9CA3AF">
+                        <RadialGradient centerX="150" centerY="150" radius="150" colors="#9E9CA3AF #709CA3AF #299CA3AF #009CA3AF" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="125" y="125" width="200" height="200">
+                    <Transform target="x" value="137.78096" />
+                    <Transform target="y" value="138.63569" />
+                    <Transform target="scaleX" value="0.98856" />
+                    <Transform target="scaleY" value="1.12959" />
+                    <Ellipse x="0" y="0" width="200" height="200">
+                      <Fill color="#FF374151">
+                        <RadialGradient centerX="100" centerY="100" radius="100" colors="#9E374151 #70374151 #29374151 #00374151" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
+                  </PartDraw>
+                  <PartDraw x="105" y="105" width="240" height="240">
+                    <Transform target="x" value="62.89719" />
+                    <Transform target="y" value="131.32285" />
+                    <Transform target="scaleX" value="1.13139" />
+                    <Transform target="scaleY" value="1.13324" />
+                    <Ellipse x="0" y="0" width="240" height="240">
+                      <Fill color="#FF52525B">
+                        <RadialGradient centerX="120" centerY="120" radius="120" colors="#9E52525B #7052525B #2952525B #0052525B" positions="0 0.3 0.62 1" />
+                      </Fill>
+                    </Ellipse>
                   </PartDraw>
                 </Group>
               </ListOption>

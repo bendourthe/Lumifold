@@ -124,7 +124,10 @@ PATTERNS = [
     ("glow", "Soft glow"),
     ("comets", "Comets"),
     ("ripples", "Ripples"),
+    ("still", "Still"),
 ]
+# Still draws the soft glow lights fixed where they are at this second of the day.
+STILL_T = 52000.0
 # Aurora ribbons, one per palette color: oval width and height, center offset (x, y), arc length and
 # start in degrees, turning rate in degrees per second (negative turns the other way).
 RIBBONS = [
@@ -316,12 +319,14 @@ def light_motion(i):
     }
 
 
-def light(i, rgb):
+def light(i, rgb, t=None):
+    """Light i drifting with the time of day, or fixed where it is at t seconds into the day."""
     r = LIGHTS[i][0]
     moves = ""
     for target, (base, amp, w, phase, fn) in light_motion(i).items():
         trig = "sin" if fn is math.sin else "cos"
-        moves += transform(target, f"{f(base)} + {f(amp)} * {trig}({T} * {f(w)} + {f(phase)})")
+        value = f(base + amp * fn(t * w + phase)) if t is not None else f"{f(base)} + {f(amp)} * {trig}({T} * {f(w)} + {f(phase)})"
+        moves += transform(target, value)
     colors = " ".join(argb(rgb, a) for _, a in LIGHT_STOPS)
     positions = " ".join(f(p) for p, _ in LIGHT_STOPS)
     return (f'<PartDraw x="{f(C - r)}" y="{f(C - r)}" width="{2 * r}" height="{2 * r}">{moves}'
@@ -390,7 +395,8 @@ def ripple(i, rgb):
     return rings
 
 
-PATTERN_PARTS = {"aurora": aurora, "glow": light, "comets": comet, "ripples": ripple}
+PATTERN_PARTS = {"aurora": aurora, "glow": light, "comets": comet, "ripples": ripple,
+                 "still": lambda i, rgb: light(i, rgb, STILL_T)}
 
 
 def background():
@@ -1143,8 +1149,8 @@ def fade_at(stops, u):
 
 def render_pattern(pattern, pid, px, real_t):
     """What the watch draws for pattern and palette pid at real_t seconds into the day, at px pixels square."""
-    if pattern == "glow":
-        return render_background(pid, px, real_t)
+    if pattern in ("glow", "still"):
+        return render_background(pid, px, STILL_T if pattern == "still" else real_t)
     _, _, lights = next(p for p in PALETTES if p[0] == pid)
     s = px / SIZE
     canvas = Image.new("RGBA", (px, px), (0, 0, 0, 255))

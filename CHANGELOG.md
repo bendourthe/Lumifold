@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Watch face 0.2.0: an **Always-on brightness** option (Bright, Dim, Dimmer) dims the date and time in always-on mode.
+- Watch face: a **Still** pattern shows the soft glow lights fixed in place, a static background with no animation.
 
 ## [0.7.2] - 2026-12-11
 

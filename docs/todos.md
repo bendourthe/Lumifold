@@ -8,7 +8,7 @@
 
 | Metric | Current | Target | Delta |
 |--------|---------|--------|-------|
-| Tasks Completed | 174 | 176 | -2 |
+| Tasks Completed | 174 | 177 | -3 |
 | Wallpaper Designs | 234 (52 generative, 63 video, 119 photographs) in 11 categories; at least 10 live and 10 still each | 200 (10 live and 10 still per category) | Met |
 | Opening Effects | 13, plus an off switch and Full swipe | 12 | +1 |
 | Unit Tests | 110 | 38 | +72 |
@@ -183,6 +183,7 @@
 - [x] T148 [US6] v0.7.1 released with lumifold-v0.7.1.apk and lumifold-watchface.apk, signed with the 0.7.0 key, so 0.7.0 installs update in place
 - [x] T149 [US6] v0.7.2: watch crown moved to 3 o'clock in every framed watch image (PR #20) and released with both APKs
 - [x] T150 [US6] Watch face 0.2.0: Always-on brightness option (Bright, Dim, Dimmer) as a black layer over the always-on text; Dimmer checked on the watch with a temporary demo package (white time drawn at 71 of 255), real face reinstalled with live data
+- [ ] T152 [US6] Still pattern: the soft glow lights fixed in place, with constant positions and no time expressions; check on the watch that it does not move
 - [x] T151 Signing key backup: C:\Users\BEDOURTHE\lumifold-signing and keystore.properties backed up off this machine (confirmed by the user)
 - [ ] T132 [US6] Check on the watch that every editor option (fonts, colors, effects, hour format, Seconds option, light colors) and the Flashlight and Home buttons behave as expected, and that the weather animation matches each condition
 
