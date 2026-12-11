@@ -110,7 +110,7 @@ Limits:
   </tr>
 </table>
 
-Each pattern comes in six color schemes: Northern (teal, the default), Midnight, Lagoon, Dusk, Orchid and Graphite. A fifth pattern, **Still**, shows the soft glow lights fixed in place, for a background that does not move.
+Each pattern comes in six color schemes: Northern (teal, the default), Midnight, Lagoon, Dusk, Orchid and Graphite. For a background that does not move, **Still aurora**, **Still glow**, **Still comets** and **Still ripples** freeze each pattern at one moment, **Halo** draws soft arcs of light around the edge, and **Black** is a plain black background.
 
 ### On the Face
 
@@ -126,7 +126,7 @@ Each pattern comes in six color schemes: Northern (teal, the default), Midnight,
 
 Long-press the face and tap **Customize** to change:
 
-- **Pattern** and **Colors**: the four animated patterns or Still, and the six color schemes shown above.
+- **Pattern** and **Colors**: the four animated patterns, their four still versions, Halo or Black, and the six color schemes shown above.
 - **Accent**, **Time color** and **Date color**: White, Ice, Aqua (the accent and date default), Mint, Amber, Rose or Lilac.
 - **Time font** and **Date font**: Oxanium (the time default), Tektur, Outfit (the date default), Google Sans, Sora, Space Grotesk, Orbitron, DM Serif or JetBrains Mono.
 - **Text effect**: Soft shadow, 3D lift, Glow or Flat.

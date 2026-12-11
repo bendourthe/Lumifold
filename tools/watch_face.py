@@ -124,10 +124,21 @@ PATTERNS = [
     ("glow", "Soft glow"),
     ("comets", "Comets"),
     ("ripples", "Ripples"),
-    ("still", "Still"),
+    ("still_aurora", "Still aurora"),
+    ("still", "Still glow"),
+    ("still_comets", "Still comets"),
+    ("still_ripples", "Still ripples"),
+    ("halo", "Halo"),
+    ("black", "Black"),
 ]
-# Still draws the soft glow lights fixed where they are at this second of the day.
+# Still patterns draw their animated pattern frozen at this second of the day; Halo never moves, and
+# Black draws nothing over the black background.
 STILL_T = 52000.0
+STILL_OF = {"still": "glow", "still_aurora": "aurora", "still_comets": "comets", "still_ripples": "ripples"}
+# Halo: one arc of light per palette color around the edge: diameter, arc length in degrees, and
+# strands as (thickness, peak alpha), the first a wide soft haze.
+HALO_D, HALO_SWEEP = 404, 64
+HALO_STRANDS = ((18, 0.22), (3, 0.9))
 # Aurora ribbons, one per palette color: oval width and height, center offset (x, y), arc length and
 # start in degrees, turning rate in degrees per second (negative turns the other way).
 RIBBONS = [
@@ -320,14 +331,12 @@ def light_motion(i):
     }
 
 
-def light(i, rgb, t=None):
-    """Light i drifting with the time of day, or fixed where it is at t seconds into the day."""
+def light(i, rgb):
     r = LIGHTS[i][0]
     moves = ""
     for target, (base, amp, w, phase, fn) in light_motion(i).items():
         trig = "sin" if fn is math.sin else "cos"
-        value = f(base + amp * fn(t * w + phase)) if t is not None else f"{f(base)} + {f(amp)} * {trig}({T} * {f(w)} + {f(phase)})"
-        moves += transform(target, value)
+        moves += transform(target, f"{f(base)} + {f(amp)} * {trig}({T} * {f(w)} + {f(phase)})")
     colors = " ".join(argb(rgb, a) for _, a in LIGHT_STOPS)
     positions = " ".join(f(p) for p, _ in LIGHT_STOPS)
     return (f'<PartDraw x="{f(C - r)}" y="{f(C - r)}" width="{2 * r}" height="{2 * r}">{moves}'
@@ -396,15 +405,35 @@ def ripple(i, rgb):
     return rings
 
 
-PATTERN_PARTS = {"aurora": aurora, "glow": light, "comets": comet, "ripples": ripple,
-                 "still": lambda i, rgb: light(i, rgb, STILL_T)}
+def halo(i, rgb):
+    start = i * 360 / len(PALETTES[0][2])
+    arcs = "".join(f'<Arc centerX="{f(C)}" centerY="{f(C)}" width="{HALO_D}" height="{HALO_D}" startAngle="{f(start)}" '
+                   f'endAngle="{f(start + HALO_SWEEP)}">{faded_stroke(rgb, a, w, C, C, start, HALO_SWEEP)}</Arc>'
+                   for w, a in HALO_STRANDS)
+    return full_draw(arcs)
+
+
+def frozen(part):
+    """part drawn with the time of day fixed at STILL_T, so every transform is a constant."""
+    def draw(i, rgb):
+        global T
+        moving, T = T, f(STILL_T)
+        try:
+            return part(i, rgb)
+        finally:
+            T = moving
+    return draw
+
+
+PATTERN_PARTS = {"aurora": aurora, "glow": light, "comets": comet, "ripples": ripple, "halo": halo}
+PATTERN_PARTS.update({still: frozen(PATTERN_PARTS[moving]) for still, moving in STILL_OF.items()})
 
 
 def background():
     def palettes(part):
         return options("palette", [(pid, "".join(part(i, rgb) for i, rgb in enumerate(lights)))
                                    for pid, _, lights in PALETTES])
-    items = [(pat, palettes(PATTERN_PARTS[pat])) for pat, _ in PATTERNS]
+    items = [(pat, palettes(PATTERN_PARTS[pat]) if pat != "black" else "") for pat, _ in PATTERNS]
     return group("flow", AMBIENT_HIDE + options("pattern", items))
 
 
@@ -1056,7 +1085,10 @@ def write_art(font_paths):
         swatch.putalpha(mask.resize((96, 96), Image.LANCZOS))
         swatch.save(DRAWABLE + f"swatch_{pid}.png", optimize=True)
     for pat, _ in PATTERNS:
-        icon = render_pattern(pat, PALETTES[0][0], 96 * 4, 37000.0).resize((96, 96), Image.LANCZOS)
+        icon = render_pattern(pat, PALETTES[0][0], 96 * 4, 37000.0)
+        if pat == "black":
+            ImageDraw.Draw(icon).ellipse((14, 14, 96 * 4 - 14, 96 * 4 - 14), outline=(90, 90, 96), width=8)
+        icon = icon.resize((96, 96), Image.LANCZOS)
         mask = Image.new("L", (96 * 4, 96 * 4), 0)
         ImageDraw.Draw(mask).ellipse((4, 4, 96 * 4 - 4, 96 * 4 - 4), fill=255)
         icon.putalpha(mask.resize((96, 96), Image.LANCZOS))
@@ -1150,8 +1182,12 @@ def fade_at(stops, u):
 
 def render_pattern(pattern, pid, px, real_t):
     """What the watch draws for pattern and palette pid at real_t seconds into the day, at px pixels square."""
-    if pattern in ("glow", "still"):
-        return render_background(pid, px, STILL_T if pattern == "still" else real_t)
+    if pattern in STILL_OF:
+        pattern, real_t = STILL_OF[pattern], STILL_T
+    if pattern == "glow":
+        return render_background(pid, px, real_t)
+    if pattern == "black":
+        return Image.new("RGB", (px, px), 0)
     _, _, lights = next(p for p in PALETTES if p[0] == pid)
     s = px / SIZE
     canvas = Image.new("RGBA", (px, px), (0, 0, 0, 255))
@@ -1199,6 +1235,13 @@ def render_pattern(pattern, pid, px, real_t):
             ImageDraw.Draw(head).ellipse(((hx - 2) * s, (hy - 2) * s, (hx + 2) * s, (hy + 2) * s),
                                          fill=(255, 255, 255, 255))
             canvas.alpha_composite(head)
+        elif pattern == "halo":
+            start = i * 360 / len(lights)
+            us = np.linspace(0, 1, 60)
+            pts = [(C + HALO_D / 2 * math.sin(math.radians(start + u * HALO_SWEEP)),
+                    C - HALO_D / 2 * math.cos(math.radians(start + u * HALO_SWEEP))) for u in us]
+            for w, a in HALO_STRANDS:
+                stroke(pts, [a * fade_at(ARC_FADE, u) for u in us[1:]], rgb, w, 4 if w > 10 else 0)
         else:
             n = len(lights)
             for k in range(2):

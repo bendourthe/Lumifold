@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Watch face 0.3.0: still versions of every pattern (**Still aurora**, **Still comets**, **Still ripples**, with **Still** renamed **Still glow**) and a new static **Halo** pattern with soft arcs of light around the edge, and **Black**, a plain black background. Still patterns use fixed positions only, so nothing moves.
+
 ## [0.7.3] - 2026-12-11
 
 ### Added
