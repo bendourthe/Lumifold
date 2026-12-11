@@ -271,6 +271,7 @@ fun LumifoldScreen(
     var category by rememberSaveable { mutableStateOf<WallpaperCategory?>(null) }
     var liveOnly by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var showWatchFace by rememberSaveable { mutableStateOf(false) }
     var setupSeen by remember { mutableStateOf(WallpaperRepository.isOverAppsSetupSeen(context)) }
     val access = rememberOverAppsAccess()
     if (!setupSeen && !(access.overlay && access.accessibility)) {
@@ -292,10 +293,14 @@ fun LumifoldScreen(
     val handoff = if (foldEffect) COVER_AWAKE_HANDOFF else STOCK_HANDOFF
     if (detailId != null) lastDetailId = detailId
 
-    PredictiveBackHandler(enabled = detailId != null || showSettings) { events: Flow<BackEventCompat> ->
+    PredictiveBackHandler(enabled = detailId != null || showSettings || showWatchFace) { events: Flow<BackEventCompat> ->
         try {
             events.collect { backProgress = it.progress }
-            if (detailId != null) detailId = null else showSettings = false
+            when {
+                detailId != null -> detailId = null
+                showWatchFace -> showWatchFace = false
+                else -> showSettings = false
+            }
         } catch (e: CancellationException) {
             backProgress = 0f
         }
@@ -392,15 +397,6 @@ fun LumifoldScreen(
         items(items, key = { it.id }) { item ->
             WallpaperTile(item = item, selected = item.id == activeId, onClick = { detailId = item.id })
         }
-        fullSpan {
-            SectionTitle("Watch face", "Lumifold Flow for Pixel Watch, shared as an APK on GitHub.")
-        }
-        fullSpan {
-            WatchFaceCard(onOpenRelease = {
-                val intent = Intent(Intent.ACTION_VIEW, WATCH_FACE_RELEASE.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                runCatching { context.startActivity(intent) }
-            })
-        }
         fullSpan { Spacer(Modifier.height(8.dp)) }
     }
 
@@ -412,7 +408,7 @@ fun LumifoldScreen(
                     Column(
                         Modifier.weight(0.46f).fillMaxHeight().padding(start = 20.dp, top = 12.dp, bottom = 16.dp)
                     ) {
-                        Header { showSettings = true }
+                        Header(onWatchFace = { showWatchFace = true }, onSettings = { showSettings = true })
                         Spacer(Modifier.height(12.dp))
                         quickToggles()
                         Spacer(Modifier.height(12.dp))
@@ -439,7 +435,7 @@ fun LumifoldScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        fullSpan { Header { showSettings = true } }
+                        fullSpan { Header(onWatchFace = { showWatchFace = true }, onSettings = { showSettings = true }) }
                         fullSpan { quickToggles() }
                         fullSpan { preview(Modifier.fillMaxWidth().height(460.dp)) }
                         controls(3)
@@ -473,6 +469,20 @@ fun LumifoldScreen(
                     onSymmetricInner = {
                         symmetricInner = it
                         WallpaperRepository.setSymmetricInner(context, it)
+                    }
+                )
+            }
+
+            AnimatedVisibility(
+                visible = showWatchFace && detailId == null,
+                enter = slideInHorizontally { it / 3 } + fadeIn(),
+                exit = slideOutHorizontally { it / 3 } + fadeOut()
+            ) {
+                WatchFacePage(
+                    onClose = { showWatchFace = false },
+                    onOpenRelease = {
+                        val intent = Intent(Intent.ACTION_VIEW, WATCH_FACE_RELEASE.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        runCatching { context.startActivity(intent) }
                     }
                 )
             }
@@ -516,7 +526,7 @@ private fun LazyGridScope.fullSpan(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Header(onSettings: () -> Unit) {
+private fun Header(onWatchFace: () -> Unit, onSettings: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
         Image(
             painter = painterResource(R.drawable.app_icon_art),
@@ -529,6 +539,17 @@ private fun Header(onSettings: () -> Unit) {
                 "Hinge-driven wallpapers for foldables",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        IconButton(
+            onClick = onWatchFace,
+            modifier = Modifier.size(48.dp)
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_watch),
+                contentDescription = "Watch face",
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(26.dp)
             )
         }
         IconButton(
@@ -730,16 +751,51 @@ private fun SettingsPage(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack, contentPadding = PaddingValues(horizontal = 0.dp)) { Text("Back") }
-                Text("Advanced settings", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 8.dp))
-            }
+            PageTopBar("Advanced settings", onBack)
             TuningCard(
                 effect, intensity, onIntensity, onIntensityDone,
                 hingeAngle, hasHingeSensor, measuredOpen, measuredClose,
                 pauseOnSaver, onPauseOnSaver,
                 fullSwipe, symmetricInner, onSymmetricInner
             )
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun PageTopBar(title: String, onClose: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp)) {
+        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+        IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
+            Icon(
+                painterResource(R.drawable.ic_close),
+                contentDescription = "Close",
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(28.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun WatchFacePage(onClose: () -> Unit, onOpenRelease: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        ) {
+            PageTopBar("Watch face", onClose)
+            Text(
+                "Lumifold Flow for Pixel Watch, shared as an APK on GitHub.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
+            WatchFaceCard(onOpenRelease)
             Spacer(Modifier.height(24.dp))
         }
     }
@@ -1725,20 +1781,16 @@ private fun WatchFaceCard(onOpenRelease: () -> Unit) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Image(
-                    painter = painterResource(R.drawable.watch_face_preview),
-                    contentDescription = "Lumifold Flow watch face",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(96.dp).clip(CircleShape)
-                )
-                Text(
-                    "Animated light patterns, weather, air quality, rain, Fitbit stats, heart rate zones and Flashlight and Home buttons.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f).padding(start = 16.dp)
-                )
-            }
+            Image(
+                painter = painterResource(R.drawable.watch_face_preview),
+                contentDescription = "Lumifold Flow watch face",
+                modifier = Modifier.size(220.dp).align(Alignment.CenterHorizontally)
+            )
+            Text(
+                "Animated light patterns, weather, air quality, rain, Fitbit stats, heart rate zones and Flashlight and Home buttons.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             WATCH_FACE_STEPS.forEachIndexed { index, step ->
                 Row {
                     Text("${index + 1}.", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, modifier = Modifier.width(20.dp))
