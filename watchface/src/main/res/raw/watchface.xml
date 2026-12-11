@@ -12484,60 +12484,28 @@
       </Complication>
     </ComplicationSlot>
     <ComplicationSlot slotId="2" displayName="wf_air_quality" x="75" y="78" width="76" height="54" supportedTypes="SHORT_TEXT RANGED_VALUE GOAL_PROGRESS" isCustomizable="FALSE">
-      <DefaultProviderPolicy primaryProvider="com.google.android.apps.weather/com.google.android.wearable.weather.pixel.ui.complications.aqi.AqiComplicationService" primaryProviderType="SHORT_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT" />
+      <DefaultProviderPolicy primaryProvider="com.google.android.apps.weather/com.google.android.wearable.weather.pixel.ui.complications.aqi.AqiComplicationService" primaryProviderType="RANGED_VALUE" defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT" />
       <BoundingBox x="0" y="0" width="76" height="54" />
       <Variant mode="AMBIENT" target="alpha" value="0" />
       <Complication type="SHORT_TEXT">
-        <Condition>
-          <Expressions>
-            <Expression name="slot_2_alert_0">[COMPLICATION.TEXT] &gt;= 151</Expression>
-            <Expression name="slot_2_alert_1">[COMPLICATION.TEXT] &gt;= 101</Expression>
-          </Expressions>
-          <Compare expression="slot_2_alert_0">
-            <PartImage x="27" y="1" width="22" height="22" tintColor="#FFF87171">
-              <Image resource="ic_air" />
-            </PartImage>
-            <PartText x="0" y="25" width="76" height="29">
-              <Text align="CENTER">
-                <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFF87171">
-                  <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
-                </Font>
-              </Text>
-            </PartText>
-          </Compare>
-          <Compare expression="slot_2_alert_1">
-            <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFCD34D">
-              <Image resource="ic_air" />
-            </PartImage>
-            <PartText x="0" y="25" width="76" height="29">
-              <Text align="CENTER">
-                <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFCD34D">
-                  <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
-                </Font>
-              </Text>
-            </PartText>
-          </Compare>
-          <Default>
-            <PartImage x="27" y="1" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
-              <Image resource="ic_air" />
-            </PartImage>
-            <PartText x="0" y="25" width="76" height="29">
-              <Text align="CENTER">
-                <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFFFFFF">
-                  <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
-                </Font>
-              </Text>
-            </PartText>
-          </Default>
-        </Condition>
+        <PartImage x="27" y="1" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
+          <Image resource="ic_air" />
+        </PartImage>
+        <PartText x="0" y="25" width="76" height="29">
+          <Text align="CENTER">
+            <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFFFFFF">
+              <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+            </Font>
+          </Text>
+        </PartText>
       </Complication>
       <Complication type="RANGED_VALUE">
         <Condition>
           <Expressions>
-            <Expression name="slot_2_alert_0">[COMPLICATION.TEXT] &gt;= 151</Expression>
-            <Expression name="slot_2_alert_1">[COMPLICATION.TEXT] &gt;= 101</Expression>
+            <Expression name="slot_2_ranged_alert_0">[COMPLICATION.RANGED_VALUE_VALUE] &gt;= 151</Expression>
+            <Expression name="slot_2_ranged_alert_1">[COMPLICATION.RANGED_VALUE_VALUE] &gt;= 101</Expression>
           </Expressions>
-          <Compare expression="slot_2_alert_0">
+          <Compare expression="slot_2_ranged_alert_0">
             <PartImage x="27" y="1" width="22" height="22" tintColor="#FFF87171">
               <Image resource="ic_air" />
             </PartImage>
@@ -12549,7 +12517,7 @@
               </Text>
             </PartText>
           </Compare>
-          <Compare expression="slot_2_alert_1">
+          <Compare expression="slot_2_ranged_alert_1">
             <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFCD34D">
               <Image resource="ic_air" />
             </PartImage>
@@ -12576,48 +12544,16 @@
         </Condition>
       </Complication>
       <Complication type="GOAL_PROGRESS">
-        <Condition>
-          <Expressions>
-            <Expression name="slot_2_alert_0">[COMPLICATION.TEXT] &gt;= 151</Expression>
-            <Expression name="slot_2_alert_1">[COMPLICATION.TEXT] &gt;= 101</Expression>
-          </Expressions>
-          <Compare expression="slot_2_alert_0">
-            <PartImage x="27" y="1" width="22" height="22" tintColor="#FFF87171">
-              <Image resource="ic_air" />
-            </PartImage>
-            <PartText x="0" y="25" width="76" height="29">
-              <Text align="CENTER">
-                <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFF87171">
-                  <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
-                </Font>
-              </Text>
-            </PartText>
-          </Compare>
-          <Compare expression="slot_2_alert_1">
-            <PartImage x="27" y="1" width="22" height="22" tintColor="#FFFCD34D">
-              <Image resource="ic_air" />
-            </PartImage>
-            <PartText x="0" y="25" width="76" height="29">
-              <Text align="CENTER">
-                <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFCD34D">
-                  <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
-                </Font>
-              </Text>
-            </PartText>
-          </Compare>
-          <Default>
-            <PartImage x="27" y="1" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
-              <Image resource="ic_air" />
-            </PartImage>
-            <PartText x="0" y="25" width="76" height="29">
-              <Text align="CENTER">
-                <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFFFFFF">
-                  <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
-                </Font>
-              </Text>
-            </PartText>
-          </Default>
-        </Condition>
+        <PartImage x="27" y="1" width="22" height="22" tintColor="[CONFIGURATION.accent.0]">
+          <Image resource="ic_air" />
+        </PartImage>
+        <PartText x="0" y="25" width="76" height="29">
+          <Text align="CENTER">
+            <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFFFFFFF">
+              <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+            </Font>
+          </Text>
+        </PartText>
       </Complication>
       <Complication type="EMPTY">
         <PartImage x="27" y="1" width="22" height="22" tintColor="[CONFIGURATION.accent.0]" alpha="110">

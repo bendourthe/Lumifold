@@ -190,8 +190,8 @@ STATS = [
     (5, "Distance", C + ROW_DX, ROW_Y, "ic_distance",
      FITBIT_MAIN + "distance.OffloadableDistanceComplicationDataSourceService", "EMPTY"),
 ]
-# Fitbit's steps source sends a goal progress, not short text.
-PRIMARY_TYPES = {4: "GOAL_PROGRESS"}
+# Fitbit's steps source sends a goal progress; air quality asks for a ranged value for its warning colors.
+PRIMARY_TYPES = {4: "GOAL_PROGRESS", 2: "RANGED_VALUE"}
 # Chance of rain and the weather come from the watch, so this hidden slot only gives them a tap that
 # opens Google Weather's rain forecast; it covers both and stops where the date's tap area starts.
 RAIN_TAP = (10, "Chance of rain",
@@ -636,12 +636,15 @@ def stat_slot(slot_id, label, xc, y, icon, primary, fallback, area=None, customi
     """A data slot drawn at (xc, y); area (x, y, width, height) widens its tap area."""
     x = round(xc - STAT_W / 2)
     box_x, box_y, box_w, h_box = area if area else (x, y, STAT_W, STAT_H)
-    alerts = [("[COMPLICATION.TEXT]", limit, color) for limit, color in ALERTS.get(slot_id, ())]
-    shown, missing = stat_parts(icon, ("%s", "[COMPLICATION.TEXT]"), x - box_x, alerts, f"slot_{slot_id}",
-                                y - box_y)
+    # Text does not compare as a number, so warning colors need a ranged value.
+    alerts = [("[COMPLICATION.RANGED_VALUE_VALUE]", limit, color) for limit, color in ALERTS.get(slot_id, ())]
+    shown, missing = stat_parts(icon, ("%s", "[COMPLICATION.TEXT]"), x - box_x, (), f"slot_{slot_id}", y - box_y)
+    ranged = stat_parts(icon, ("%s", "[COMPLICATION.TEXT]"), x - box_x, alerts, f"slot_{slot_id}_ranged",
+                        y - box_y)[0]
     y, h = box_y, h_box
     types = ("SHORT_TEXT", "RANGED_VALUE", "GOAL_PROGRESS")
-    body = "".join(f'<Complication type="{t}">{shown}</Complication>' for t in types)
+    body = "".join(f'<Complication type="{t}">{ranged if t == "RANGED_VALUE" else shown}</Complication>'
+                   for t in types)
     body += f'<Complication type="EMPTY">{missing}</Complication>'
     return (f'<ComplicationSlot slotId="{slot_id}" displayName="{res_string(label)}" x="{box_x}" y="{y}" '
             f'width="{box_w}" height="{h}" supportedTypes="{" ".join(types)}" '
