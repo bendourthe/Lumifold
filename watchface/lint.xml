@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- res/raw/watchface.xml names its drawables and strings as plain text, which lint cannot see. -->
+    <issue id="UnusedResources" severity="ignore" />
+    <!-- Resource shrinking would strip those same resources; only code shrinking is wanted. -->
+    <issue id="NotShrinkingResources" severity="ignore" />
+</lint>

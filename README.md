@@ -11,7 +11,7 @@
   <img src="docs/assets/readme/fold-preview.gif" width="360" alt="The in-app 3D preview: the phone closes to its cover screen and opens flat again, with the Full swipe effect following the hinge">
 </p>
 
-Live wallpaper for book-style Android foldables (Pixel Fold, Pixel 9 Pro Fold and later). It recreates the iPhone Duo frosted-glass opening effect, adds twelve more hinge-driven transitions, and brings every wallpaper to life with slow, natural motion. Each frame maps the real hinge angle to an AGSL shader, so the effect follows your hand instead of playing a canned animation.
+Live wallpaper for book-style Android foldables (Pixel Fold, Pixel 9 Pro Fold and later). It recreates the iPhone Duo frosted-glass opening effect, adds twelve more hinge-driven transitions, and brings every wallpaper to life with slow, natural motion. Each frame maps the real hinge angle to an AGSL shader, so the effect follows your hand instead of playing a canned animation. Lumifold also comes with **Lumifold Flow**, an animated watch face for the Pixel Watch (see [Watch Face](#watch-face)).
 
 ## Features
 
@@ -32,6 +32,7 @@ Live wallpaper for book-style Android foldables (Pixel Fold, Pixel 9 Pro Fold an
 - **Home page toggles**: Fold effect, Full swipe, Live effect and Privacy screen in a clean 2x2 grid, plus a `Fold effect` | `Privacy screen` 3D preview switcher. Advanced settings hold effect strength (25 to 150 percent), Pause on Battery Saver, Mirror effect, Privacy screen mode/sensitivity/calibration, over-apps permissions, and diagnostics.
 - **Cover display stays on while opening** (Android 16 and later). See [Cover Display](#cover-display).
 - **Diagnostics**: the app reports the live hinge angle and the angles at which your device switched displays.
+- **Lumifold Flow watch face** for the Pixel Watch: animated light patterns, weather, Fitbit stats and Flashlight and Home buttons, linked from the app's **Watch face** card. See [Watch Face](#watch-face).
 
 ## Screenshots
 
@@ -45,10 +46,14 @@ Live wallpaper for book-style Android foldables (Pixel Fold, Pixel 9 Pro Fold an
   </tr>
 </table>
 
-## What's New in 0.6.0
+## What's New in 0.7.0
 
-- **Virtual Privacy Screen**: dims the lit panel proportionally as the viewing angle widens (like a physical privacy film) and wakes immediately on any screen tap while resetting your baseline posture. Includes zero-camera **Tilt mode** (3D motion sensor, default) and optional **Camera mode** (bundled offline ML Kit face detection with gyroscope-assisted Adaptive FPS and onlooker blackout).
-- **3D Privacy Screen preview & cleaner home layout**: added a `Fold effect` | `Privacy screen` tab in the 3D preview showing folded and unfolded yaw/pitch dimming, swapped Privacy screen into the 2x2 home toggle grid (moving Mirror effect to Advanced settings), and added an illustrated "How Privacy Screen Works" guide and Quick Settings tile.
+<p align="center">
+  <img src="docs/assets/readme/watch-pattern-aurora.gif" width="240" alt="Lumifold Flow recorded on a Pixel Watch 5: aurora lines circling behind the time, weather, Fitbit stats, heart rate and the Flashlight and Home buttons">
+</p>
+
+- **Lumifold Flow watch face** for the Pixel Watch: four animated light patterns, animated weather, air quality, chance of rain, Fitbit calories, steps and distance, heart rate in zone colors, and Flashlight and Home buttons that work right after install. See [Watch Face](#watch-face).
+- **Watch face card** in the phone app: install steps and a button that opens the latest release, where the watch face APK is published.
 
 Earlier releases: [CHANGELOG.md](CHANGELOG.md).
 
@@ -72,8 +77,8 @@ On Home, the wallpaper draws the effect itself. Over an app, the optional Lumifo
 Virtual Privacy Screen dims the lit display gradually as the viewing angle widens, similar to a physical privacy film, and restores full brightness immediately whenever you tap the screen (resetting your baseline posture). Two modes are available from the home-page guide and Advanced settings:
 
 <p align="center">
-  <img src="docs/assets/readme/privacy-screen.gif" width="360" alt="3D Pixel Fold model demonstrating Virtual Privacy Screen: folded left/right and up/down dimming, smooth unfold, and unfolded left/right and up/down dimming">
-  <br><sub>3D preview of Virtual Privacy Screen dimming smoothly as the viewing angle widens, folded and unfolded</sub>
+  <img src="docs/assets/readme/privacy-screen.gif" width="360" alt="The app's 3D Pixel Fold model turning left, right, up and down while folded, then unfolding and turning again: its screen dims to black as the viewing angle widens and clears when it faces you">
+  <br><sub>Recorded from the app's Privacy screen preview: the screen dims as the viewing angle widens, folded and unfolded</sub>
 </p>
 
 - **Tilt mode** (default, zero camera): uses Android's 3D motion sensor (`TYPE_GAME_ROTATION_VECTOR`) re-anchored on every screen tap. No camera permission, no green camera indicator, and negligible battery impact. Because it tracks phone orientation rather than faces, it does not detect onlookers if the phone stays still.
@@ -83,6 +88,66 @@ Limits:
 - Neither mode narrows the display's hardware viewing angle; for true optical side-angle blocking while you look at the screen, use a louver privacy film.
 - Camera mode does not perform owner face recognition and does not detect onlookers outside the front camera's field of view.
 - Android does not allow camera foreground services to restart automatically after a reboot or process death; open Lumifold and tap the toggle to resume Camera mode.
+
+## Watch Face
+
+<p align="center">
+  <img src="docs/assets/readme/watch-face.png" width="300" alt="Lumifold Flow on a Pixel Watch 5: animated weather with air quality and chance of rain on either side, the date above a large digital time with small seconds, calories, steps and distance in one row below, heart rate between flashlight and Home buttons, and a battery bar along the bottom, on black">
+  <img src="docs/assets/readme/watch-face-ambient.png" width="300" alt="Lumifold Flow in always-on mode: date and time on black">
+</p>
+
+**Lumifold Flow** is a Wear OS watch face for the Pixel Watch (Watch Face Format 4, Wear OS 6 and later). A slow light pattern moves across its black background while the weather, your Fitbit stats and two shortcut buttons sit around a large digital time. Always-on mode shows only the date and time, larger, on black.
+
+### Patterns
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/assets/readme/watch-pattern-aurora.gif" width="180" alt="Aurora lines pattern recorded on the watch: thin teal strands circling the face like a northern light"><br><sub>Aurora lines (default)</sub></td>
+    <td align="center"><img src="docs/assets/readme/watch-pattern-glow.gif" width="180" alt="Soft glow pattern recorded on the watch: blurred pools of colored light drifting behind the time"><br><sub>Soft glow</sub></td>
+    <td align="center"><img src="docs/assets/readme/watch-pattern-comets.gif" width="180" alt="Comets pattern recorded on the watch: bright heads with fading tails orbiting the face"><br><sub>Comets</sub></td>
+    <td align="center"><img src="docs/assets/readme/watch-pattern-ripples.gif" width="180" alt="Ripples pattern recorded on the watch: rings of light spreading outward from the center"><br><sub>Ripples</sub></td>
+  </tr>
+</table>
+
+Each pattern comes in six color schemes: Northern (teal, the default), Midnight, Lagoon, Dusk, Orchid and Graphite.
+
+### On the Face
+
+- **Time and date**: the time always shows four digits (02:28), with seconds as small faded digits beside it, as a ring that sweeps around the edge, or not at all. Tapping the time opens Alarms, and tapping the date opens Calendar.
+- **Weather**: an animated icon for each condition (turning sun, twinkling night sky, drifting clouds, rain, snow, lightning, fog and wind) next to the temperature, in °F with °C beneath it by default. Tapping it opens Google Weather.
+- **Air quality and chance of rain**: on either side of the weather. Air quality turns yellow, then red, when the reading is high, and tapping it opens its page in Google Weather. Tapping the rain value opens the main forecast, because Google Weather offers no way to open its precipitation page directly.
+- **Calories, steps and distance**: one row from Fitbit below the time.
+- **Heart rate**: from Fitbit, between the two buttons, in the Google Health zone colors: blue for Light, yellow for Moderate, orange for Vigorous and red for Peak. The zones follow Google's heart rate reserve formula, with the age range set in the editor and a resting heart rate of 65. Tapping it opens Fitbit's heart rate screen.
+- **Flashlight and Home buttons**: the Flashlight button opens the watch's Flashlight through a small data source built into the face (the Flashlight app has none of its own), and the Home button opens Google Home.
+- **Battery**: a bar with the percentage under it, red at 15% or less. Tapping it opens the battery screen.
+
+### Customize
+
+Long-press the face and tap **Customize** to change:
+
+- **Pattern** and **Colors**: the four patterns and six color schemes shown above.
+- **Accent**, **Time color** and **Date color**: White, Ice, Aqua (the accent and date default), Mint, Amber, Rose or Lilac.
+- **Time font** and **Date font**: Oxanium (the time default), Tektur, Outfit (the date default), Google Sans, Sora, Space Grotesk, Orbitron, DM Serif or JetBrains Mono.
+- **Text effect**: Soft shadow, 3D lift, Glow or Flat.
+- **Time format**: Match phone, 12-hour or 24-hour.
+- **Temperature**: °F then °C, °C then °F, °F only, or °C only.
+- **Seconds**: Small digits, Ring or Off.
+- **Age for heart zones**: six ten-year ranges from 21 to 80, with 41 to 50 as the default.
+- **Data sources**: heart rate, calories, steps and distance can show another data source, and the Flashlight and Home buttons can open another app. Weather, air quality and chance of rain are fixed.
+
+### Install
+
+The face is shared as an APK on the [latest release](https://github.com/bendourthe/lumifold/releases/latest), not on the Play Store, and the Lumifold phone app links to it from its **Watch face** card. Android phones cannot install apps on a watch outside the Play Store, so the install runs once from a computer with [Android platform tools](https://developer.android.com/tools/releases/platform-tools):
+
+1. Download `lumifold-watchface.apk` from the latest release.
+2. On the watch, open **Settings > System > About > Versions** and tap **Build number** seven times to turn on Developer options.
+3. Open **Settings > Developer options**, turn on **ADB debugging** and **Wireless debugging**, then tap **Pair new device** to show a pairing code and an address.
+4. On the computer, in the folder holding the APK, run `adb pair ADDRESS` and enter the pairing code, then `adb connect ADDRESS` with the address shown under Wireless debugging, then `adb install lumifold-watchface.apk`.
+5. On the watch, long-press the face, swipe to **Lumifold Flow** (or tap **Add** and find it), and tap it. Turn Wireless debugging off again when you are done.
+
+### Build the Face
+
+`python tools\watch_face.py` regenerates the face's layout, art and fonts, and `.\gradlew.bat :watchface:assembleDebug` writes `watchface\build\outputs\apk\debug\watchface-debug.apk`. `assembleRelease` signs the release APK with the same `keystore.properties` as the phone app. Besides the layout, the APK holds one small data source for the Flashlight button, which is why it is shared as an APK download: the Play Store requires watch faces without code. `adb install -r` updates the face and keeps its settings. Icons are from [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0), and the fonts Oxanium, Tektur, Outfit, Sora, Space Grotesk, Orbitron, DM Serif Display and JetBrains Mono are from [Google Fonts](https://fonts.google.com) (SIL Open Font License 1.1).
 
 ## Build
 

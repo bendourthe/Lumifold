@@ -392,6 +392,15 @@ fun LumifoldScreen(
         items(items, key = { it.id }) { item ->
             WallpaperTile(item = item, selected = item.id == activeId, onClick = { detailId = item.id })
         }
+        fullSpan {
+            SectionTitle("Watch face", "Lumifold Flow for Pixel Watch, shared as an APK on GitHub.")
+        }
+        fullSpan {
+            WatchFaceCard(onOpenRelease = {
+                val intent = Intent(Intent.ACTION_VIEW, WATCH_FACE_RELEASE.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                runCatching { context.startActivity(intent) }
+            })
+        }
         fullSpan { Spacer(Modifier.height(8.dp)) }
     }
 
@@ -1697,6 +1706,52 @@ internal fun WallpaperThumbnail(item: WallpaperItem, modifier: Modifier) {
         },
         modifier = modifier
     )
+}
+
+private const val WATCH_FACE_RELEASE = "https://github.com/bendourthe/Lumifold/releases/latest"
+
+private val WATCH_FACE_STEPS = listOf(
+    "Download lumifold-watchface.apk from the latest release.",
+    "On the watch, turn on Developer options, then Wireless debugging.",
+    "Install it from a computer with adb install lumifold-watchface.apk, then long-press the watch face and pick Lumifold Flow."
+)
+
+@Composable
+private fun WatchFaceCard(onOpenRelease: () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Image(
+                    painter = painterResource(R.drawable.watch_face_preview),
+                    contentDescription = "Lumifold Flow watch face",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(96.dp).clip(CircleShape)
+                )
+                Text(
+                    "Animated light patterns, weather, air quality, rain, Fitbit stats, heart rate zones and Flashlight and Home buttons.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f).padding(start = 16.dp)
+                )
+            }
+            WATCH_FACE_STEPS.forEachIndexed { index, step ->
+                Row {
+                    Text("${index + 1}.", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, modifier = Modifier.width(20.dp))
+                    Text(step, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Button(
+                onClick = onOpenRelease,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp)
+            ) { Text("Open the GitHub release") }
+        }
+    }
 }
 
 @Composable

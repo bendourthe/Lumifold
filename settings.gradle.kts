@@ -21,3 +21,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "lumifold"
 include(":app")
+include(":watchface")
