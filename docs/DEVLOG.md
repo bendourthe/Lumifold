@@ -4,6 +4,7 @@ Index of development logs across project releases.
 
 | Version | Release Date | Summary | Log Document |
 |---|---|---|---|
+| v0.7.0 | 2026-12-11 | Lumifold Flow watch face for the Pixel Watch, shared as an APK, and a Watch face card in the phone app | [README Watch Face](../README.md#watch-face) |
 | v0.6.4 | 2026-12-02 | Touch-absorbing Privacy Screen wake taps (no accidental clicks underneath) and hardened GitHub Actions CI | [v0.6.0 Known Gaps](releases/v0/v0.6/development/v0.6.0-known-gaps.md) |
 | v0.6.3 | 2026-12-01 | Adjusted default 50% Angle sensitivity to 30-45 deg (45-60 deg at 0%, 15-30 deg at 100%) | [v0.6.0 Known Gaps](releases/v0/v0.6/development/v0.6.0-known-gaps.md) |
 | v0.6.2 | 2026-11-30 | 3D screen-normal Tilt tracking (X/Y dim in portrait and landscape, Z spin ignored) and 50% (20-40 deg) default Angle sensitivity | [v0.6.0 Known Gaps](releases/v0/v0.6/development/v0.6.0-known-gaps.md) |

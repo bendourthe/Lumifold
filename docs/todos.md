@@ -1,6 +1,6 @@
 # Lumifold -- Progress Dashboard
 
-**Branch:** `develop` (post-v0.6.4)
+**Branch:** `develop` (post-v0.7.0)
 
 ---
 
